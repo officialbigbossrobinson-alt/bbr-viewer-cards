@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BBR Viewer Cards</title>
 <link rel="stylesheet" href="/card.css">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0e1013;--panel:#171a1f;--line:#262b33;--text:#eef1f4;--muted:#9aa4af;--acc:var(--ui);--tw:#a970ff;--kk:#53fc18;--yt:#ff4a5a}
 *{box-sizing:border-box}
@@ -124,6 +124,18 @@ details summary{cursor:pointer;font-weight:600}.dp-page{margin-top:14px}.dp-keys
 .gm-prev iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
 .th-card{border:1px solid var(--line,#2b313b);border-radius:14px;overflow:hidden;background:#181c22}.th-card.on{border:3px solid #ffd400}
 .th-pv{height:170px;position:relative;overflow:hidden}
+.th-pv.th-chat{background:#F4F1EC;color:#1F1D1A;font-family:Inter,sans-serif}
+.th-pv.th-chat .b1{position:absolute;left:-40px;top:-50px;width:200px;height:200px;border-radius:50%;background:#F1C9A8;filter:blur(30px);opacity:.7}
+.th-pv.th-chat .b2{position:absolute;right:-60px;bottom:-70px;width:220px;height:220px;border-radius:50%;background:#C9D8C5;filter:blur(30px);opacity:.7}
+.th-pv.th-chat span{position:absolute;left:16px;top:14px;background:#1F1D1A;color:#F4F1EC;border-radius:999px;font-size:11px;font-weight:700;padding:3px 9px}
+.th-pv.th-chat b{position:absolute;left:16px;top:58px;font-size:34px;font-weight:700;letter-spacing:-1.5px}
+.th-pv.th-chat em{position:absolute;left:16px;top:104px;font-style:normal;font-size:12.5px;color:#7A746B}
+.th-pv.th-quest{background:linear-gradient(180deg,#0B1B2E,#173A4A 40%,#2E5B4B 62%,#14301F)}
+.th-pv.th-quest .moon{position:absolute;right:30px;top:16px;width:34px;height:34px;border-radius:50%;background:#F3E3B0;box-shadow:0 0 30px rgba(255,240,190,.5)}
+.th-pv.th-quest .mtn{position:absolute;left:0;right:0;bottom:40px;height:80px;background:#1B3B3A;clip-path:polygon(0 100%,10% 50%,22% 70%,36% 20%,50% 60%,64% 30%,80% 65%,92% 35%,100% 55%,100% 100%)}
+.th-pv.th-quest .trees{position:absolute;left:0;right:0;bottom:0;height:60px;background:#0C2416;clip-path:polygon(0 100%,0 40%,5% 10%,10% 45%,16% 5%,22% 42%,30% 15%,37% 45%,45% 18%,52% 44%,61% 10%,70% 45%,78% 18%,86% 48%,93% 12%,100% 40%,100% 100%)}
+.th-pv.th-quest b{position:absolute;left:14px;top:22px;font:800 17px Cinzel,Georgia,serif;letter-spacing:2px;color:#F0D98A;text-shadow:0 2px 0 #2A1D0E}
+.th-pv.th-quest em{position:absolute;left:14px;bottom:10px;font:700 11px Cinzel,Georgia,serif;font-style:normal;letter-spacing:3px;color:#3B2A16;background:#F3E8C8;padding:2px 8px}
 .th-foot{background:#0c1a44}.th-foot b{position:absolute;left:16px;top:16px;background:#e3132c;color:#fff;font:800 16px 'Barlow Condensed',sans-serif;padding:4px 10px}.th-card .th-foot span{position:absolute;left:16px;top:56px;color:#fff;font:800 40px 'Barlow Condensed',sans-serif}.th-foot i{position:absolute;left:0;right:0;bottom:0;height:26px;background:#fff;color:#0c1a44;font:800 13px 'Barlow Condensed',sans-serif;font-style:normal;padding:5px 10px;box-sizing:border-box}
 .th-pv.th-elite{background:radial-gradient(120% 120% at 20% 10%,#1d1a14,#0b0b0c 60%,#050506);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin-top:0}.th-elite b{font-size:20px;letter-spacing:4px;white-space:nowrap;background:linear-gradient(135deg,#8a6a24 0%,#f6e3a1 22%,#c9a24a 45%,#fff2c2 58%,#b48a33 78%,#6e5219 100%);-webkit-background-clip:text;background-clip:text;color:transparent}.th-elite em{font-style:normal;font-size:11px;letter-spacing:4px;color:#F3E7C9}
 .po-card{border-color:rgba(217,180,90,.45)!important}.po-card h2{display:flex;align-items:center;gap:10px}
@@ -513,6 +525,42 @@ button.sm{min-height:30px;padding:0 10px;font-size:12.5px}
 .ea-var .row4 input,.ea-var .row4 select{padding:6px 8px}
 .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .ea-closed{display:none!important}
+.mu-del{color:#FF8F99;border-color:rgba(255,77,94,.4)}
+.mm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:1200px){.mm-grid{grid-template-columns:1fr}}
+/* v45 screen switches */
+.sw-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+@media(max-width:1000px){.sw-presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sw-pre{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#161A1F;text-align:left;min-height:72px;position:relative}
+.sw-pre b{font-size:15px;font-weight:600}.sw-pre small{color:var(--muted);font-size:12px;font-weight:400}
+.sw-pre.panic{border-color:rgba(255,77,94,.5)}.sw-pre.panic b{color:#FF8F99}.sw-pre.panic.on{background:#FF4D5E;border-color:#FF4D5E}.sw-pre.panic.on b,.sw-pre.panic.on small{color:#fff}
+.sw-pre.mine{border-style:dashed}
+.sw-pw{position:relative;display:flex}.sw-pw .sw-pre{flex:1}
+.sw-pw .del{position:absolute;right:6px;top:6px;min-height:26px;width:26px;padding:0;border-radius:6px;font-size:14px;line-height:1}
+.sw-map{position:relative;aspect-ratio:16/9;max-height:560px;width:100%;border-radius:14px;background:linear-gradient(160deg,#1b2a3a,#0f1720);border:1px solid var(--line);overflow:hidden}
+.sw-map::before{content:"YOUR GAME / CAMERA";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 13px Inter,sans-serif;letter-spacing:4px;color:rgba(255,255,255,.08)}
+.sw-zone{position:absolute;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.sw-zone[data-z=top]{left:26%;right:26%;top:3%;justify-content:center}
+.sw-zone[data-z=topleft]{left:2%;top:3%;width:22%}
+.sw-zone[data-z=topright]{right:2%;top:3%;width:22%;justify-content:flex-end}
+.sw-zone[data-z=left]{left:2%;top:28%;width:22%}
+.sw-zone[data-z=right]{right:2%;top:28%;width:22%;justify-content:flex-end}
+.sw-zone[data-z=middle]{left:27%;right:27%;top:24%;bottom:24%;justify-content:center;align-content:center;border:1px dashed rgba(255,255,255,.08);border-radius:12px;padding:8px}
+.sw-zone[data-z=bottomleft]{left:2%;bottom:16%;width:22%}
+.sw-zone[data-z=bottomright]{right:2%;bottom:16%;width:22%;justify-content:flex-end}
+.sw-zone[data-z=bottom]{left:2%;right:2%;bottom:3%;justify-content:center}
+.sw-chip{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.14);background:rgba(10,12,15,.6);color:#8E98A5;white-space:nowrap}
+.sw-chip::before{content:"";width:8px;height:8px;border-radius:50%;background:#4A525C}
+.sw-chip.on{background:rgba(61,214,140,.16);border-color:rgba(61,214,140,.6);color:#E9EDF2}.sw-chip.on::before{background:#3DD68C;box-shadow:0 0 8px #3DD68C}
+.sw-map.panic .sw-chip{opacity:.35}
+.sw-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:1100px){.sw-cols{grid-template-columns:1fr}}
+.sw-grp h3{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sw-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#14181D;margin-bottom:6px;text-align:left}
+.sw-row b{display:block;font-size:13.5px;font-weight:600}.sw-row small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.sw-row .t{margin-left:auto;width:40px;height:22px;border-radius:999px;background:#2C333C;position:relative;flex:0 0 auto}
+.sw-row .t::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#C9D1DB;transition:left .15s}
+.sw-row.on .t{background:#3DD68C}.sw-row.on .t::after{left:21px;background:#0B1020}
+
 /* v44 rearrange */
 .topbar .ds-box{flex:1 1 150px}
 @media(max-width:1600px){.topbar .pills>*{padding:0 8px!important}}
@@ -565,6 +613,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
   </nav>
   <nav class="side" id="tabs" aria-label="Pages">
     <button data-go="home" data-grp="live" type="button">Live desk</button>
+    <button data-go="switches" data-grp="live" type="button">Screen switches <em class="newtag">NEW</em></button>
     <button data-go="alerts" data-grp="live" type="button">Alerts <em class="newtag">NEW</em></button>
     <button data-go="onscreen" data-grp="live" type="button">On screen</button>
     <button data-go="replay" data-grp="live" type="button">Replay</button>
@@ -1681,6 +1730,11 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <h3 class="sub">Music &amp; sounds</h3><div id="mdMusic" class="md-list"></div>
       <h3 class="sub">Videos</h3><div id="mdVideos" class="md-list"></div>
     </section>
+    <section data-tab="media" class="card wide" id="mmCard">
+      <h2>Music on your screens</h2>
+      <p class="help">Tick a song to play it on that screen, untick to take it off (it saves by itself). <b>+ Add songs</b> uploads and adds them straight away; <b>Delete</b> removes a song from the app.</p>
+      <div class="mm-grid"><div><h3 class="sub">Starting Soon</h3><div id="mmStart"></div></div><div><h3 class="sub">Be Right Back</h3><div id="mmBrb"></div></div><div><h3 class="sub">Big Cam</h3><div id="mmBig"></div></div></div>
+    </section>
     <!-- ===== v30: Be right back ===== -->
     <section data-tab="brb" class="card">
       <h2>Be Right Back</h2>
@@ -1947,8 +2001,10 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
         <div class="th-card" id="thEts"><div class="th-pv th-ets"><div class="sg"><small>BBR HAULAGE</small><b>DEPARTING SOON</b></div><em>E40</em><i></i></div><div class="th-row"><span><b>Euro Truck Simulator</b><br><small>Motorway signs · BBR Haulage · CB radio chat</small></span><button data-theme="ets">Use</button></div></div>
         <div class="th-card" id="thElite"><div class="th-pv th-elite"><span id="thEliteCrest"></span><b>ELITE PLAYOFFS</b><em>PLAYOFF NIGHT</em></div><div class="th-row"><span><b>Elite Playoffs</b><br><small>Football in black &amp; gold · playoff tracker</small></span><button data-theme="elite">Use</button></div></div>
         <div class="th-card" id="thHeist"><div class="th-pv th-heist"><div class="sun"></div><div class="city"></div><b>THE JOB STARTS SOON</b><em>COAST NEWS 24</em></div><div class="th-row"><span><b>Sunset Heist (GTA-style)</b><br><small>Sunset &amp; neon · crew-file cards · burner-phone chat</small></span><button data-theme="heist">Use</button></div></div>
+        <div class="th-card" id="thChat"><div class="th-pv th-chat"><i class="b1"></i><i class="b2"></i><span>BBR</span><b>Starting soon</b><em>Grab a drink and pull up a chair</em></div><div class="th-row"><span><b>Just Chatting</b><br><small>Clean &amp; minimal · warm white · one accent · no ticker</small></span><button data-theme="chat">Use</button></div></div>
+        <div class="th-card" id="thQuest"><div class="th-pv th-quest"><i class="moon"></i><i class="mtn"></i><i class="trees"></i><b>THE QUEST BEGINS SOON</b><em>QUEST LOG</em></div><div class="th-row"><span><b>Hero's Quest (for Zelda)</b><br><small>Fantasy adventure · parchment &amp; gold · hearts countdown</small></span><button data-theme="quest">Use</button></div></div>
       </div>
-      <label class="tog"><input type="checkbox" id="thAuto"> <span>Switch by itself: a truck game on Twitch / Kick (Euro Truck Simulator 2, American Truck Simulator) picks the ETS theme, Grand Theft Auto picks Sunset Heist, a football game picks Football</span></label>
+      <label class="tog"><input type="checkbox" id="thAuto"> <span>Switch by itself: a truck game on Twitch / Kick (Euro Truck Simulator 2, American Truck Simulator) picks the ETS theme, Grand Theft Auto picks Sunset Heist, Just Chatting picks Just Chatting, a Zelda game picks Hero's Quest, a football game picks Football</span></label>
       <p class="help" id="thNow"></p>
     </section>
     <section data-tab="theme" class="card">
@@ -2309,6 +2365,25 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <p class="help">Reconnects chat and OBS, resets a stuck battle and puts your OBS scene back if something goes wrong. Every fix is listed on the Diagnostics page.</p>
     </section>
 
+
+    <!-- ===== v45: Screen switches ===== -->
+    <section data-tab="switches" class="card wide" id="swxTop">
+      <h2>What's on screen</h2>
+      <p class="help">Tap anything to take it off the screen or put it back. Lit up = showing. The picture is your stream: each thing sits roughly where it appears.</p>
+      <div class="sw-presets" id="swxPresets" role="group" aria-label="One-tap screens"></div>
+      <div class="sw-map" id="swxMap" aria-label="Your stream screen"></div>
+      <div class="actions"><span class="state" id="swxMsg" role="status" aria-live="polite"></span></div>
+    </section>
+    <section data-tab="switches" class="card wide" id="swxList">
+      <h2>Every switch</h2>
+      <div class="sw-cols" id="swxCols"></div>
+    </section>
+    <section data-tab="switches" class="card" id="swxSave">
+      <h2>Save this screen</h2>
+      <p class="help">Set the switches how you like them, then save it as a one-tap button (it also goes on the Stream Deck and in the dock).</p>
+      <div class="row"><div><label for="swxName">Name</label><input id="swxName" type="text" maxlength="24" placeholder="e.g. Pro Clubs night" autocomplete="off"></div></div>
+      <div class="actions"><button type="button" class="primary" id="swxSaveBtn">Save</button><span class="state" id="swxSaveMsg"></span></div>
+    </section>
     <!-- ===== v44: BBR alerts (instead of Streamlabs) ===== -->
     <section data-tab="alerts" class="card wide" id="eaTop">
       <h2>Your alerts, played by BBR</h2>
@@ -2959,7 +3034,7 @@ function musicPicker(el, m, o) {
   m = m || {}; o = o || el._mo || {}; el._mo = o;
   const T = MD.list.filter((x) => x.kind === 'music'), sel = Array.isArray(m.tracks) ? m.tracks : [];
   el.innerHTML = '<div class="mu-box">' + (T.length ? T.map((x) => '<div class="mu-row"><label class="tog" style="margin:0;flex:1"><input type="checkbox" data-mu="' + esc(x.id) + '"' + (sel.includes(x.id) ? ' checked' : '') + '> <span>' + esc(x.name) + '</span></label>' +
-      '<button type="button" data-mupv="' + esc(x.url) + '" title="Listen here first">▶ Listen</button>' + (o.where ? '<button type="button" data-munow="' + esc(x.id) + '" title="Put this song on the screen right now">Play on screen now</button>' : '') + '</div>').join('') : '<p class="help" style="margin:0">No music yet: add a song below.</p>') +
+      '<button type="button" data-mupv="' + esc(x.url) + '" title="Listen here first">▶ Listen</button>' + (o.where ? '<button type="button" data-munow="' + esc(x.id) + '" title="Put this song on the screen right now">Play on screen now</button>' : '') + '<button type="button" class="mu-del" data-mudel="' + esc(x.id) + '" data-muname="' + esc(x.name) + '" aria-label="Delete ' + esc(x.name) + '" title="Delete this song from the app (every screen)">Delete</button></div>').join('') : '<p class="help" style="margin:0">No music yet: add a song below.</p>') +
     '<div class="actions" style="margin:4px 0 0"><label class="up-btn" style="margin:0">+ Add songs <input type="file" data-muadd multiple accept="audio/mpeg,audio/ogg,audio/mp4,audio/wav,.mp3,.m4a,.ogg,.wav"></label><span class="state" data-mumsg></span></div>' +
     '<div class="actions" style="margin:4px 0 0"><label style="margin:0">Volume <input type="range" min="0" max="100" data-muvol value="' + (m.vol != null ? m.vol : 40) + '" style="vertical-align:middle"></label><label class="tog" style="margin:0"><input type="checkbox" data-mushuf' + (m.shuffle ? ' checked' : '') + '> <span>Shuffle</span></label><label class="tog" style="margin:0"><input type="checkbox" data-muon' + (m.on !== false ? ' checked' : '') + '> <span>Music on</span></label></div>' +
     (o.where ? '<div class="actions" style="margin:4px 0 0"><span class="help">On the screen now:</span><button type="button" data-muctl="music-skip?where=' + o.where + '">Next song</button><button type="button" data-muctl="music-stopsong?where=' + o.where + '">Stop this song</button><button type="button" data-muctl="music-mute">Mute / unmute all music</button></div>' : '') +
@@ -2981,6 +3056,18 @@ function musicPicker(el, m, o) {
     muPrev = new Audio(b.dataset.mupv); muPrev._u = b.dataset.mupv; muPrev.volume = (+(el.querySelector('[data-muvol]') || {}).value || 40) / 100; muPrev.play().catch(() => msg('Your browser blocked the sound: click again')); b.textContent = '■ Stop';
     muPrev.onended = () => { b.textContent = '▶ Listen'; };
   }; });
+  // v45: ticking / unticking a song (and the volume, shuffle, on) saves straight away; Delete removes the song from the app
+  const autosave = () => { if (!o.save) { msg('Press Save to keep it'); return; } clearTimeout(el._t); el._t = setTimeout(async () => { const r = await o.save(musicRead(el)); msg(r && r.error ? r.error : 'Saved'); }, 350); };
+  el.querySelectorAll('[data-mu],[data-mushuf],[data-muon]').forEach((i) => { i.addEventListener('change', autosave); });
+  { const v = el.querySelector('[data-muvol]'); if (v) v.addEventListener('change', autosave); }
+  el.querySelectorAll('[data-mudel]').forEach((b) => { b.onclick = async () => {
+    if (!await ask('Delete "' + b.dataset.muname + '"? It comes off every screen that plays it.', { ok: 'Delete' })) return;
+    const keep = musicRead(el); keep.tracks = keep.tracks.filter((t) => t !== b.dataset.mudel);
+    await post('/api/media', { action: 'remove', id: b.dataset.mudel }); await mdLoad();
+    musicPicker(el, keep, o); if (o.save) await o.save(keep); const m2 = el.querySelector('[data-mumsg]'); if (m2) m2.textContent = 'Deleted "' + b.dataset.muname + '"';
+    document.querySelectorAll('.mu-host').forEach((h) => { if (h !== el && h._mo && h._reload) h._reload(); });
+  }; });
+  el.classList.add('mu-host');
   el.querySelectorAll('[data-munow]').forEach((b) => { b.onclick = async () => { msg(await fetch('/control/music-play?id=' + encodeURIComponent(b.dataset.munow) + '&where=' + o.where).then((x) => x.text()).catch(() => 'App not running?')); }; });
   el.querySelectorAll('[data-muctl]').forEach((b) => { b.onclick = async () => { msg(await fetch('/control/' + b.dataset.muctl).then((x) => x.text()).catch(() => 'App not running?')); }; });
 }
@@ -3106,10 +3193,10 @@ $('dpTxt').onclick = async () => { if (!DP.list) await loadDeckPack(); const a =
 // ===== v29: Theme tab =====
 async function loadTheme(r) {
   r = r || await fetch('/api/theme').then((x) => x.json()).catch(() => null); if (!r) return;
-  $('thFoot').classList.toggle('on', r.theme === 'football'); $('thEts').classList.toggle('on', r.theme === 'ets'); $('thHeist').classList.toggle('on', r.theme === 'heist'); $('thElite').classList.toggle('on', r.theme === 'elite');
+  $('thFoot').classList.toggle('on', r.theme === 'football'); $('thEts').classList.toggle('on', r.theme === 'ets'); $('thHeist').classList.toggle('on', r.theme === 'heist'); $('thElite').classList.toggle('on', r.theme === 'elite'); $('thChat').classList.toggle('on', r.theme === 'chat'); $('thQuest').classList.toggle('on', r.theme === 'quest');
   document.querySelectorAll('[data-theme]').forEach((b) => { b.textContent = b.dataset.theme === r.theme ? 'IN USE' : 'Use'; });
   $('thAuto').checked = r.auto;
-  $('thNow').textContent = 'On stream now: ' + (r.theme === 'ets' ? 'Euro Truck Simulator' : r.theme === 'heist' ? 'Sunset Heist (GTA-style)' : r.theme === 'elite' ? 'Elite Playoffs' + (r.playoffs ? ' (Playoff night)' : '') : 'Football') + (r.auto ? ' (switching by itself' + (r.game ? ': the game is ' + r.game : '') + ')' : ' (chosen by you)');
+  $('thNow').textContent = 'On stream now: ' + (r.theme === 'chat' ? 'Just Chatting' : r.theme === 'quest' ? 'Hero\'s Quest' : r.theme === 'ets' ? 'Euro Truck Simulator' : r.theme === 'heist' ? 'Sunset Heist (GTA-style)' : r.theme === 'elite' ? 'Elite Playoffs' + (r.playoffs ? ' (Playoff night)' : '') : 'Football') + (r.auto ? ' (switching by itself' + (r.game ? ': the game is ' + r.game : '') + ')' : ' (chosen by you)');
   loadSs();
 }
 document.querySelectorAll('[data-theme]').forEach((b) => { b.onclick = async () => loadTheme(await post('/api/theme', { theme: b.dataset.theme, auto: false })); });
@@ -4837,7 +4924,7 @@ function showTab(t) {
   if (t === 'gmeter') { GM.form = 0; gmLoad(); }
   if (t === 'sgw') { SGW.form = 0; sgLoad(); }
   if (t === 'theme') loadTheme();
-  if (t === 'media') loadMedia();
+  if (t === 'media') { loadMedia(); if (window.loadMm) window.loadMm(); }
   if (t === 'brb') loadBrb();
   if (t === 'bigcam') loadBig();
   if (t === 'links') { loadLinks(); loadSting(); }
@@ -4854,6 +4941,7 @@ function showTab(t) {
   if (t === 'app' && window.apLoad) setTimeout(() => window.apLoad(), 50);
   if (t === 'tangia') loadTangia();
   if (t === 'alerts' && window.eaLoad) window.eaLoad();
+  if (t === 'switches' && window.swLoad) window.swLoad();
   if (t === 'calc') viewerList();
   if (t === 'bsnsquad') loadStories();
   if (t === 'home') { loadFeatured(); loadReady(); loadUndo(); }
@@ -5413,6 +5501,41 @@ $('arrResetPage').onclick = async () => { if (!await ask('Put this page back to 
 $('arrResetAll').onclick = async () => { if (!await ask('Put the whole dashboard back to how it came (sidebar, pages, cards)?')) return; LAY.dash = {}; try { localStorage.removeItem('bbr-layout'); } catch (e) { /* ignore */ } await post('/api/dashlayout', { reset: 'dash' }).catch(() => {}); location.reload(); };
 arrApplyNav();
 fetch('/api/dashlayout').then((r) => r.json()).then((r) => { const d = (r.layout && r.layout.dash) || null; if (d && JSON.stringify(d) !== JSON.stringify(LAY.dash)) { LAY.dash = d; try { localStorage.setItem('bbr-layout', JSON.stringify(d)); } catch (e) { /* ignore */ } arrApplyNav(); layoutTab(curTab()); } }).catch(() => {});
+
+// ===== v45: Screen switches =====
+(function () {
+  const SW = { d: null };
+  const ORDER = ['top', 'topleft', 'topright', 'left', 'right', 'middle', 'bottomleft', 'bottomright', 'bottom'];
+  const say = (t, bad) => { const e = $('swxMsg'); e.textContent = t || ''; e.className = 'state' + (bad ? ' bad' : ''); };
+  async function act(b) { const r = await post('/api/switches', b).catch((e) => ({ error: e.message })); if (r && r.list) { SW.d = r; draw(); } say(r && (r.error || r.msg), r && r.error); return r; }
+  function draw() {
+    const d = SW.d; if (!d) return;
+    $('swxPresets').innerHTML = d.presets.map((p) => '<div class="sw-pw"><button type="button" class="sw-pre' + (p.mine ? ' mine' : '') + '" data-pre="' + esc(p.id) + '"><b>' + esc(p.name) + '</b><small>' + esc(p.desc) + '</small></button>' + (p.mine ? '<button type="button" class="del" data-del="' + esc(p.id) + '" aria-label="Delete ' + esc(p.name) + '">×</button>' : '') + '</div>').join('') +
+      '<button type="button" class="sw-pre panic' + (d.panic ? ' on' : '') + '" data-pre="panic" aria-pressed="' + d.panic + '"><b>' + (d.panic ? 'Everything hidden: bring it back' : 'Hide everything') + '</b><small>' + (d.panic ? 'Tap to put it all back' : 'Panic: one tap, all gone') + '</small></button>';
+    $('swxMap').classList.toggle('panic', d.panic);
+    $('swxMap').innerHTML = ORDER.map((z) => '<div class="sw-zone" data-z="' + z + '">' + d.list.filter((x) => x.zone === z).map((x) => '<button type="button" class="sw-chip' + (x.on ? ' on' : '') + '" data-swx="' + x.id + '" aria-pressed="' + x.on + '" title="' + esc(x.desc) + '">' + esc(x.label) + '</button>').join('') + '</div>').join('');
+    $('swxCols').innerHTML = ORDER.filter((z) => d.list.some((x) => x.zone === z)).map((z) => '<div class="sw-grp"><h3>' + esc(d.zones[z]) + '</h3>' + d.list.filter((x) => x.zone === z).map((x) => '<button type="button" class="sw-row' + (x.on ? ' on' : '') + '" data-swx="' + x.id + '" aria-pressed="' + x.on + '"><span><b>' + esc(x.label) + '</b>' + (x.desc ? '<small>' + esc(x.desc) + '</small>' : '') + '</span><span class="t" aria-hidden="true"></span></button>').join('') + '</div>').join('');
+    document.querySelectorAll('[data-swx]').forEach((b) => { b.onclick = () => { const x = SW.d.list.find((y) => y.id === b.dataset.swx); act({ id: x.id, on: !x.on }); }; });
+    $('swxPresets').querySelectorAll('[data-pre]').forEach((b) => { b.onclick = () => act({ preset: b.dataset.pre }); });
+    $('swxPresets').querySelectorAll('[data-del]').forEach((b) => { b.onclick = async () => { if (!await ask('Delete "' + b.dataset.del.slice(3) + '"?')) return; act({ del: b.dataset.del }); }; });
+  }
+  async function load() { const r = await fetch('/api/switches').then((x) => x.json()).catch(() => null); if (r) { SW.d = r; draw(); } }
+  window.swLoad = load;
+  $('swxSaveBtn').onclick = async () => { const r = await act({ save: $('swxName').value }); $('swxSaveMsg').textContent = r && (r.error || r.msg) || ''; if (r && !r.error) $('swxName').value = ''; };
+  setInterval(() => { if (document.querySelector('#tabs [data-go="switches"].on')) load(); }, 6000);
+  if (document.querySelector('#tabs [data-go="switches"].on')) load();
+})();
+
+// ===== v45: music for every screen in one place (Photos & music) =====
+async function loadMm() {
+  await mdLoad();
+  const [st, br, bc] = await Promise.all(['/api/starting', '/api/brb', '/api/bigcam'].map((u) => fetch(u).then((x) => x.json()).catch(() => null)));
+  const one = (el, m, where, api) => { const o = { where, save: (mu) => post(api, { settings: { music: mu } }) }; musicPicker(el, m || {}, o); el._reload = loadMm; };
+  one($('mmStart'), st && st.settings ? st.settings.musicRaw : {}, 'starting', '/api/starting');
+  one($('mmBrb'), br && br.settings ? br.settings.music : {}, 'brb', '/api/brb');
+  one($('mmBig'), bc && bc.settings ? bc.settings.music : {}, 'bigcam', '/api/bigcam');
+}
+window.loadMm = loadMm;
 </script>
 </body>
 </html>

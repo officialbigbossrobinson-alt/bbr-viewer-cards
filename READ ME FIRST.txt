@@ -1,4 +1,13 @@
-WHAT'S NEW IN v44 (your alerts in BBR, Tangia frames, quick buttons, rearrange)
+WHAT'S NEW IN v45 (Just Chatting + Hero's Quest themes, Screen switches, screen music)
+   - Theme page: Just Chatting (clean, minimal) and Hero's Quest (fantasy adventure, for Zelda).
+     Both pick themselves from your Twitch category / game when "Switch by itself" is on.
+   - Live > Screen switches: tap anything on the picture of your stream to hide it or bring it
+     back. One-tap: Everything on, Game only, Just chatting, Hide everything. Save your own.
+     The dock has a Screen tab with the same buttons.
+   - Music: tick / untick songs for Starting Soon, BRB and Big Cam (saves by itself), Delete
+     removes a song. All three are on Photos & music too.
+
+WHAT WAS NEW IN v44 (your alerts in BBR, Tangia frames, quick buttons, rearrange)
    - Live > Alerts: follows, subs, gifts, bits, raids, hosts, Super Chats... from Twitch, Kick and
      YouTube on the BBR overlay instead of Streamlabs. Turn "BBR alerts on", then untick those in
      Streamlabs' Alert Box (keep Tips there). Each type: look, length, your sounds / GIF / video,

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>BBR Cards Overlay</title>
 <link rel="stylesheet" href="/card.css">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;background:transparent;overflow:hidden}
 #stage{position:relative;width:1920px;height:1080px;font-family:'Barlow Condensed',sans-serif;color:#f2f5f7;overflow:hidden}
@@ -158,6 +158,42 @@ html,body{margin:0;background:transparent;overflow:hidden}
   #ets-tick b{background:#111;color:#ffd400;height:100%;display:flex;align-items:center;padding:0 22px;font-size:26px;letter-spacing:2px;flex:none;position:relative;z-index:1}
   #ets-tick .run{white-space:nowrap;font-size:26px;font-weight:800;padding-left:40px;animation:etsRun 45s linear infinite}
   @keyframes etsRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ===== v45: Just Chatting (clean, minimal: warm white cards, one accent, lots of space) ===== */
+  #stage.theme-chat > iframe[title="Boss Sports News"],#stage.theme-quest > iframe[title="Boss Sports News"]{visibility:hidden!important}
+  #stage.theme-chat > .xr,#stage.theme-quest > .xr{display:none!important}
+  #stage.theme-chat .al-wrap{--k:#C8643B}
+  #stage.theme-chat .al-panel{background:rgba(250,248,244,.96);border:0;border-radius:22px;box-shadow:0 24px 60px rgba(20,18,15,.28);backdrop-filter:blur(6px)}
+  #stage.theme-chat .al-sheen,#stage.theme-chat .al-edge,#stage.theme-chat .al-streak{display:none}
+  #stage.theme-chat .al-badge{border-radius:999px;background:#1F1D1A;color:#FAF8F4;box-shadow:none;letter-spacing:2px;font-family:Inter,sans-serif;font-weight:600}
+  #stage.theme-chat .al-badge .ic{background:#C8643B;color:#fff}
+  #stage.theme-chat .al-kick{color:#C8643B;letter-spacing:3px;font-family:Inter,sans-serif;font-weight:600}
+  #stage.theme-chat .al-name{color:#1F1D1A;font-family:Inter,sans-serif;font-weight:700;letter-spacing:-1px;text-transform:none;text-shadow:none}
+  #stage.theme-chat .al-why{color:#5E584F;font-family:Inter,sans-serif}
+  #stage.theme-chat .al-why b{color:#1F1D1A}
+  #stage.theme-chat .al-amt{color:#C8643B;text-shadow:none;font-family:Inter,sans-serif}
+  #stage.theme-chat .xchat .m{background:rgba(250,248,244,.94);color:#1F1D1A;border:0;border-radius:14px;box-shadow:0 8px 24px rgba(20,18,15,.18)}
+  #stage.theme-chat .xchat .m b{color:#C8643B}
+  #stage.theme-chat .xchat .m span{color:#2B2824}
+  /* ===== v45: Hero's Quest (fantasy adventure for Zelda games: forest green, parchment, gold; all original art) ===== */
+  #stage.theme-quest .al-wrap{--k:#E6C65C}
+  #stage.theme-quest .al-panel{background:linear-gradient(180deg,#F3E8C8 0%,#E7D6A6 100%);border:0;border-radius:6px;box-shadow:0 0 0 3px #3B2A16,0 0 0 7px #C9A24A,0 0 0 10px #2A1D0E,0 24px 60px rgba(0,0,0,.55)}
+  #stage.theme-quest .al-panel::before{content:"A NEW ENTRY IN THE QUEST LOG";position:absolute;left:auto;bottom:auto;right:24px;top:14px;width:auto;height:auto;font:700 15px Cinzel,Georgia,serif;letter-spacing:4px;color:#7A5A22;background:none}
+  #stage.theme-quest .al-sheen,#stage.theme-quest .al-edge,#stage.theme-quest .al-streak{display:none}
+  #stage.theme-quest .al-badge{border-radius:4px;background:#1F4D2E;color:#F3E8C8;box-shadow:0 0 0 2px #C9A24A,0 8px 18px rgba(0,0,0,.45);font-family:Cinzel,Georgia,serif;letter-spacing:3px}
+  #stage.theme-quest .al-badge .ic{background:#C9A24A;color:#1F4D2E}
+  #stage.theme-quest .al-kick{color:#2F6B3F;font-family:Cinzel,Georgia,serif;letter-spacing:4px}
+  #stage.theme-quest .al-name{color:#3B2A16;font-family:Cinzel,Georgia,serif;font-weight:700;text-shadow:0 2px 0 rgba(255,255,255,.4)}
+  #stage.theme-quest .al-why{color:#5A4526;font-family:Georgia,serif}
+  #stage.theme-quest .al-why b{color:#1F4D2E}
+  #stage.theme-quest .al-amt{color:#1F4D2E;text-shadow:none;font-family:Cinzel,Georgia,serif}
+  #stage.theme-quest .xchat::before{content:"THE TAVERN";align-self:flex-start;background:#1F4D2E;color:#F3E8C8;font:700 17px Cinzel,Georgia,serif;letter-spacing:4px;padding:5px 14px;border-radius:3px;box-shadow:0 0 0 2px #C9A24A}
+  #stage.theme-quest .xchat .m{background:rgba(243,232,200,.95);color:#3B2A16;border:0;border-radius:4px;box-shadow:0 0 0 2px #7A5A22}
+  #stage.theme-quest .xchat .m b{color:#1F4D2E}
+  #stage.theme-quest .xchat .m span{color:#3B2A16}
+  #stage.theme-quest #ets-tick{background:linear-gradient(180deg,#F3E8C8,#E2CF9B);color:#3B2A16;border-top:4px solid #C9A24A;box-shadow:0 -2px 0 #3B2A16;font-family:Cinzel,Georgia,serif}
+  #stage.theme-quest #ets-tick b{background:#1F4D2E;color:#F3E8C8;font-family:Cinzel,Georgia,serif;letter-spacing:4px;font-size:22px}
+  #stage.theme-quest #ets-tick .run{font-size:22px;font-weight:700;letter-spacing:1px}
   /* ===== v31: Sunset Heist theme (GTA-style: sunset, neon, comic-panel, original art) ===== */
   #stage.theme-heist > iframe[title="Boss Sports News"]{visibility:hidden!important}
   #stage.theme-heist > .xr{display:none!important}
@@ -511,11 +547,11 @@ html,body{margin:0;background:transparent;overflow:hidden}
   const etsNews = [];
   function etsTick() {
     let el = document.getElementById('ets-tick');
-    if (THEME === 'football') { if (el) el.remove(); return; }
-    const hd = THEME === 'heist' ? 'COAST NEWS 24' : 'TRAFFIC NEWS';
+    if (THEME === 'football' || THEME === 'chat') { if (el) el.remove(); return; }   // v45: Just Chatting keeps the bottom clear
+    const hd = THEME === 'heist' ? 'COAST NEWS 24' : THEME === 'quest' ? 'QUEST LOG' : 'TRAFFIC NEWS';
     if (el && el.dataset.th !== THEME) { el.remove(); el = null; }
     if (!el) { el = document.createElement('div'); el.id = 'ets-tick'; el.dataset.th = THEME; el.innerHTML = '<b>' + hd + '</b><div class="run"></div>'; stage.appendChild(el); }
-    const L = etsNews.slice(-5).reverse().concat(THEME === 'heist' ? ['BREAKING: TYPE !CARD TO SEE YOUR CREW FILE', 'POLICE BAFFLED AS CHAT KEEPS GROWING', 'SAY HI IN CHAT TO JOIN THE CREW'] : ['TYPE !CARD TO SEE YOUR CARD', 'SAY HI IN CHAT TO JOIN THE CONVOY', 'TRUCK RACE: TYPE !JOIN WHEN IT OPENS']);
+    const L = etsNews.slice(-5).reverse().concat(THEME === 'heist' ? ['BREAKING: TYPE !CARD TO SEE YOUR CREW FILE', 'POLICE BAFFLED AS CHAT KEEPS GROWING', 'SAY HI IN CHAT TO JOIN THE CREW'] : THEME === 'quest' ? ['TYPE !CARD TO SEE YOUR ADVENTURER CARD', 'SAY HI IN CHAT TO JOIN THE PARTY', 'A TRAVELLER NEVER QUESTS ALONE'] : ['TYPE !CARD TO SEE YOUR CARD', 'SAY HI IN CHAT TO JOIN THE CONVOY', 'TRUCK RACE: TYPE !JOIN WHEN IT OPENS']);
     const s = L.join('  ·  ') + '  ·  ', run = el.querySelector('.run');
     if (run.dataset.s !== s) { run.dataset.s = s; run.textContent = s + s; }
   }
@@ -523,12 +559,12 @@ html,body{margin:0;background:transparent;overflow:hidden}
     if (THEME === 'football') return;
     const c = a.card || (a.cards && a.cards[0]) || {}, who = String(c.display || '').toUpperCase(); if (!who) return;
     const k = a.kind || a.type, n = a.amount;
-    const line = k === 'giftbomb' || k === 'gift' ? who + ' JUST GIFTED ' + (n || '') : k === 'sub' || k === 'resub' ? who + ' SUBSCRIBED' : k === 'bits' ? who + ' SENT ' + (n || '') + ' BITS' : k === 'kicks' ? who + ' SENT ' + (n || '') + ' KICKS' : k === 'raid' ? who + ' RAIDED WITH ' + (n || '') : k === 'follow' ? who + (THEME === 'heist' ? ' JOINED THE CREW' : ' JOINED THE CONVOY') : null;
+    const line = k === 'giftbomb' || k === 'gift' ? who + ' JUST GIFTED ' + (n || '') : k === 'sub' || k === 'resub' ? who + ' SUBSCRIBED' : k === 'bits' ? who + ' SENT ' + (n || '') + ' BITS' : k === 'kicks' ? who + ' SENT ' + (n || '') + ' KICKS' : k === 'raid' ? who + ' RAIDED WITH ' + (n || '') : k === 'follow' ? who + (THEME === 'heist' ? ' JOINED THE CREW' : THEME === 'quest' ? ' JOINED THE PARTY' : ' JOINED THE CONVOY') : null;
     if (line) { etsNews.push(line); while (etsNews.length > 10) etsNews.shift(); etsTick(); }
   }
   // v43: 'elite' = football in black & gold (THEME stays 'football' for everything football does)
   let ELITE = false;
-  function setTheme(th) { const was = THEME, wasE = ELITE; ELITE = th === 'elite'; THEME = th === 'ets' || th === 'heist' ? th : 'football'; stage.classList.toggle('theme-ets', THEME === 'ets'); stage.classList.toggle('theme-heist', THEME === 'heist'); stage.classList.toggle('theme-elite', ELITE); window.BBR_ELITE = ELITE; if (was !== THEME) { etsNews.length = 0; if (THEME === 'heist' && themeSeen) hxBanner('SUNSET HEIST', 'THEME ON'); } if (ELITE && !wasE && themeSeen) elBanner(); themeSeen = true; etsTick(); }
+  function setTheme(th) { const was = THEME, wasE = ELITE; ELITE = th === 'elite'; THEME = /^(ets|heist|chat|quest)$/.test(th) ? th : 'football'; stage.classList.toggle('theme-ets', THEME === 'ets'); stage.classList.toggle('theme-heist', THEME === 'heist'); stage.classList.toggle('theme-chat', THEME === 'chat'); stage.classList.toggle('theme-quest', THEME === 'quest'); stage.classList.toggle('theme-elite', ELITE); window.BBR_ELITE = ELITE; if (was !== THEME) { etsNews.length = 0; if (THEME === 'heist' && themeSeen) hxBanner('SUNSET HEIST', 'THEME ON'); } if (ELITE && !wasE && themeSeen) elBanner(); themeSeen = true; etsTick(); }
   // v43: the playoff tracker plate (top right, where the team results bar is: it takes its place while it's on)
   let poEl = null;
   function drawPlayoffs(a) {

@@ -85,7 +85,7 @@
   <div id="body"></div>
   <div class="msg" id="msg" role="status"></div>
   <div class="tabs" id="tabs">
-    <button data-t="live">Live</button><button data-t="replay">Replay</button><button data-t="games">Games</button><button data-t="give">Give&shy;away</button><button data-t="search">Search</button><button data-t="fix" class="fx">Fix it</button>
+    <button data-t="live">Live</button><button data-t="replay">Replay</button><button data-t="games">Games</button><button data-t="give">Give&shy;away</button><button data-t="screen">Screen</button><button data-t="search">Search</button><button data-t="fix" class="fx">Fix it</button>
   </div>
 </div>
 <script src="/elite.js"></script>
@@ -385,6 +385,13 @@
     return h;
   }
 
+  // v45: Screen switches (one tap on / off for everything on screen)
+  function screenTab(d) {
+    const W = d.switches; if (!W) return '<p class="muted">Update the app to v45.</p>';
+    let h = '<h3>ONE TAP</h3><div class="g2">' + W.presets.map((p) => B('/control/screen-preset?p=' + encodeURIComponent(p.id), esc(p.name.toUpperCase()))).join('') + B('/control/screen-preset?p=panic', W.panic ? 'BRING IT BACK' : 'HIDE ALL', '', ' style="border-color:#ff6b7d;' + (W.panic ? 'background:#ff6b7d;color:#fff' : 'color:#ff8f99') + '"') + '</div>';
+    for (const [z, name] of Object.entries(W.zones)) { const L = W.list.filter((x) => x.zone === z); if (!L.length) continue; h += '<h3>' + esc(name.toUpperCase()) + '</h3><div class="g2">' + L.map((x) => B('/control/screen-toggle?id=' + x.id, (x.on ? '● ' : '○ ') + esc(x.label), '', x.on ? ' style="border-color:#3dd68c;color:#e9edf2;background:rgba(61,214,140,.14)"' : ' style="opacity:.75"')).join('') + '</div>'; }
+    return h;
+  }
   function draw() {
     const d = D, mins = d.liveSince && d.live ? Math.floor((Date.now() - d.liveSince) / 60000) : 0, bad = healthBad(d.health);
     $('top').innerHTML = '<span class="live' + (d.live ? ' on' : '') + '">' + (d.live ? 'LIVE ' + Math.floor(mins / 60) + ':' + String(mins % 60).padStart(2, '0') : 'OFFLINE') + '</span>' +
@@ -392,7 +399,7 @@
       '<button class="hp' + (bad.length ? ' bad' : '') + '" data-tab="fix"><i></i>' + (bad.length ? bad.map((k) => NAMES[k]).join(', ') + (bad.length === 1 && bad[0] === 'cards' ? ' frozen' : ' down') : 'All good') + '</button>';
     const fx = document.querySelector('.tabs .fx'); fx.innerHTML = 'Fix it' + (bad.length ? '<span class="dot"></span>' : '');
     document.querySelectorAll('.tabs [data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
-    const html = tab === 'replay' ? replayTab(d) : tab === 'games' ? gamesTab(d) : tab === 'fix' ? fixTab(d) : tab === 'give' ? giveTab(d) : tab === 'search' ? searchTab(d) : live(d);
+    const html = tab === 'replay' ? replayTab(d) : tab === 'games' ? gamesTab(d) : tab === 'fix' ? fixTab(d) : tab === 'give' ? giveTab(d) : tab === 'search' ? searchTab(d) : tab === 'screen' ? screenTab(d) : live(d);
     // don't redraw under your fingers while you type in a box (it catches up when you leave it)
     const fe = document.activeElement; if (fe && $('body').contains(fe) && /^(INPUT|TEXTAREA|SELECT)$/.test(fe.tagName) && html !== shown) { pendingDraw = true; return; }
     if (scrubbing && $('rpScrub')) return;   // don't redraw under your finger while you scrub

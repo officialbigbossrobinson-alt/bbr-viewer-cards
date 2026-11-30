@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>BBR Be Right Back</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=VT323&display=swap" rel="stylesheet">
 <style>
   /* v30: Be Right Back screen. Its own OBS Browser Source (1920 x 1080) in your BRB scene. The look follows the game. */
   html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#061233;color:#fff;font-family:'Barlow Condensed','Arial Narrow',sans-serif}
@@ -35,6 +35,54 @@
   .tick b{height:100%;display:flex;align-items:center;padding:0 24px;font-size:28px;letter-spacing:2px;background:var(--a);color:var(--at);flex:none;position:relative;z-index:1}
   .tick .run{white-space:nowrap;font-size:30px;font-weight:800;padding-left:40px;animation:run 45s linear infinite}
   @keyframes run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ---- v45: Just Chatting (clean, minimal) ---- */
+  body.jc{--a:#1F1D1A;--at:#F4F1EC;--b:transparent;--bt:#5E584F;--hl:#C8643B;--clk:#fff;--clkt:#1F1D1A;--tk:#fff;--tkt:#1F1D1A;color:#1F1D1A;font-family:Inter,sans-serif}
+  body.jc #bg{background:#F4F1EC}
+  body.jc .jblob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.55;animation:jF 26s ease-in-out infinite alternate}
+  body.jc .jgrain{position:absolute;inset:0;background-image:radial-gradient(rgba(31,29,26,.05) 1px,transparent 1px);background-size:4px 4px}
+  @keyframes jF{to{transform:translate(60px,-40px) scale(1.1)}}
+  body.jc .bug{box-shadow:none;height:36px;gap:10px}
+  body.jc .bug b{border-radius:999px;font:600 15px Inter,sans-serif;letter-spacing:1px}
+  body.jc .bug span{font:500 15px Inter,sans-serif;letter-spacing:2px;padding:0}
+  body.jc .main{top:230px}
+  body.jc .kick{font:500 22px Inter,sans-serif;letter-spacing:2px;color:#7A746B}
+  body.jc .title{font-family:Inter,sans-serif;font-weight:700;letter-spacing:-6px;text-shadow:none;line-height:1}
+  body.jc .msg{color:#5E584F;font-weight:500}
+  body.jc .clock{filter:none}
+  body.jc .clock .lb{background:none;color:#7A746B;font:500 18px Inter,sans-serif;letter-spacing:2px;padding:0 0 8px}
+  body.jc .clock .dg{font-family:Inter,sans-serif;font-weight:600;font-size:140px;letter-spacing:-4px;border-radius:24px;box-shadow:0 18px 50px rgba(31,29,26,.1);padding:18px 40px 8px}
+  body.jc .frame{border-radius:28px;overflow:hidden;box-shadow:0 24px 70px rgba(31,29,26,.14)}
+  body.jc .cm{background:#fff;color:#1F1D1A;border-left:0;border-radius:14px;box-shadow:0 8px 24px rgba(31,29,26,.08)}
+  body.jc .np{background:#fff;color:#1F1D1A;border-radius:999px;box-shadow:0 8px 24px rgba(31,29,26,.08)}
+  body.jc .tick{border-top:1px solid rgba(31,29,26,.08);height:54px}
+  body.jc .tick b{font:600 16px Inter,sans-serif;letter-spacing:2px}
+  body.jc .tick .run{font:500 20px Inter,sans-serif;letter-spacing:1px}
+  /* ---- v45: Hero's Quest (fantasy adventure, original art) ---- */
+  body.quest{--a:#1F4D2E;--at:#F3E8C8;--b:#F3E8C8;--bt:#3B2A16;--hl:#E6C65C;--clk:#F3E8C8;--clkt:#3B2A16;--tk:#F3E8C8;--tkt:#3B2A16}
+  body.quest #bg{background:linear-gradient(180deg,#0B1B2E 0%,#173A4A 38%,#2E5B4B 60%,#14301F 100%)}
+  body.quest .qstars{position:absolute;inset:0 0 50% 0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 12%,#ffe9b0,transparent),radial-gradient(1px 1px at 85% 40%,#fff,transparent);background-size:400px 300px;opacity:.7}
+  body.quest .qmoon{position:absolute;right:220px;top:80px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#FFF6D8,#E8D9A6 60%,#C9B377);box-shadow:0 0 90px rgba(255,240,190,.45)}
+  body.quest .qmtn{position:absolute;left:-5%;right:-5%;bottom:280px;height:360px;background:#1B3B3A;clip-path:polygon(0 100%,8% 52%,15% 70%,26% 30%,34% 58%,43% 18%,52% 55%,61% 35%,70% 62%,80% 26%,90% 58%,100% 40%,100% 100%)}
+  body.quest .qtrees{position:absolute;left:0;right:0;bottom:0;height:340px;background:#0C2416;clip-path:polygon(0 100%,0 40%,3% 10%,6% 40%,9% 20%,12% 45%,16% 5%,20% 42%,24% 25%,28% 48%,33% 15%,37% 45%,42% 30%,47% 50%,52% 18%,56% 44%,61% 28%,66% 50%,71% 12%,75% 45%,80% 26%,85% 48%,89% 8%,93% 40%,97% 22%,100% 44%,100% 100%)}
+  body.quest .qfire{position:absolute;left:1180px;bottom:90px;width:120px;height:140px}
+  body.quest .qfire i{position:absolute;bottom:0;left:30px;width:60px;height:110px;border-radius:50% 50% 30% 30%;background:radial-gradient(ellipse at 50% 80%,#FFF1A8,#FFB13B 45%,#E2541E 75%,transparent 76%);filter:blur(1px);transform-origin:50% 100%;animation:qFl 1.1s ease-in-out infinite alternate}
+  body.quest .qfire i:nth-child(2){left:10px;height:80px;animation-delay:-.4s}body.quest .qfire i:nth-child(3){left:54px;height:90px;animation-delay:-.7s}
+  @keyframes qFl{to{transform:scaleY(.82) skewX(4deg)}}
+  body.quest .qfly{position:absolute;width:6px;height:6px;border-radius:50%;background:#F7E58A;box-shadow:0 0 14px 4px rgba(247,229,138,.7);animation:qFy 9s ease-in-out infinite alternate}
+  @keyframes qFy{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(80px,-60px);opacity:.3}}
+  body.quest .bug b{font-family:Cinzel,Georgia,serif;box-shadow:inset 0 0 0 2px #C9A24A}
+  body.quest .bug span{font-family:Cinzel,Georgia,serif}
+  body.quest .kick{font-family:Cinzel,Georgia,serif;letter-spacing:6px}
+  body.quest .title{font-family:Cinzel,Georgia,serif;font-weight:800;letter-spacing:4px;background:linear-gradient(180deg,#FFF6D8 0%,#F0D98A 55%,#B98B2E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 0 #2A1D0E)}
+  body.quest .msg{color:#EFE3C2;font-family:Georgia,serif}
+  body.quest .clock .lb{font-family:Cinzel,Georgia,serif;box-shadow:0 0 0 2px #C9A24A}
+  body.quest .clock .dg{font-family:Cinzel,Georgia,serif;background:linear-gradient(180deg,#F3E8C8,#E2CF9B);box-shadow:0 0 0 3px #3B2A16,0 0 0 7px #C9A24A,0 0 0 10px #2A1D0E}
+  body.quest .frame{border:10px solid #F3E8C8;box-shadow:0 0 0 3px #3B2A16,0 0 0 7px #C9A24A,0 20px 50px rgba(0,0,0,.5)}
+  body.quest .cm{background:rgba(243,232,200,.94);color:#3B2A16;border-left-color:#C9A24A;font-family:Georgia,serif}
+  body.quest .cm b{color:#1F4D2E}
+  body.quest .tick{border-top:4px solid #C9A24A;font-family:Cinzel,Georgia,serif}
+  body.quest .tick b{font-family:Cinzel,Georgia,serif;letter-spacing:4px}
   /* ---- looks ---- */
   body.football{--a:#e3132c;--at:#fff;--b:#0d2459;--bt:#fff;--hl:#f5c400;--clk:#f6f7fa;--clkt:#061233;--tk:#fff;--tkt:#061233}
   body.football #bg{background:radial-gradient(ellipse at 30% 20%,#16337a,#0d2459 45%,#061233)}
@@ -140,6 +188,8 @@
     mgs: { bugA: '!', bugB: 'CODEC · 140.85', kick: 'SNAKE? SNAAAKE!', title: 'INTERMISSION', msg: 'Stay on this frequency. Mission resumes shortly.', clk: 'MISSION RESUMES IN', tick: 'CODEC', deco: '<div class="radar"></div><div class="scan"></div>' },
     elite: { bugA: 'ELITE', bugB: 'ELITE PLAYOFFS · HALF-TIME', kick: 'BIGBOSSROBINSON · PLAYOFF NIGHT', title: 'HALF-TIME', msg: 'The playoff run carries on in a moment. Stay right here.', clk: 'SECOND HALF IN', tick: 'ELITE PLAYOFFS', deco: '<div class="el-beam" style="left:260px;transform:rotate(12deg)"></div><div class="el-beam" style="left:1240px;transform:rotate(-12deg)"></div><div class="el-wm">' + (window.BBR_CREST ? window.BBR_CREST(620) : '') + '</div>' },
     heist: { bugA: 'BBR', bugB: 'SUNSET COAST · SAFEHOUSE', kick: 'BIGBOSSROBINSON · LAYING LOW', title: 'LAYING LOW', msg: 'Heat\'s too high. Hiding out at the safehouse, back before the cops clock off.', clk: 'BACK ON THE STREETS IN', tick: 'COAST NEWS 24', deco: '<div class="hsun"></div><div class="hcity"></div><div class="heli"></div><div class="hpalm" style="left:60px;height:460px"></div><div class="hpalm" style="left:180px;height:380px;animation-delay:-2s"></div><div class="hpalm" style="left:1840px;height:520px;animation-delay:-4s"></div>' },
+    chat: { bugA: 'BBR', bugB: 'JUST CHATTING', kick: 'TWO MINUTES', title: 'Be right back', msg: 'Stretching the legs and topping up the drink. Keep the chat going.', clk: 'BACK IN', tick: 'WHILE YOU WAIT', deco: '<div class="jblob" style="left:-140px;top:-120px;width:760px;height:760px;background:#F1C9A8"></div><div class="jblob" style="right:-200px;bottom:-220px;width:860px;height:860px;background:#C9D8C5;animation-delay:-9s"></div><div class="jgrain"></div>' },
+    quest: { bugA: 'BBR', bugB: 'A QUEST · RESTING AT CAMP', kick: 'BIGBOSSROBINSON · RESTING AT THE CAMPFIRE', title: 'RESTING AT CAMP', msg: 'Restocking potions and sharpening the blade. The quest carries on in a moment.', clk: 'THE QUEST RESUMES IN', tick: 'QUEST LOG', deco: '<div class="qstars"></div><div class="qmoon"></div><div class="qmtn"></div><div class="qtrees"></div><div class="qfire"><i></i><i></i><i></i></div>' + [[220, 640], [520, 760], [1180, 700], [1520, 820], [1720, 640]].map((p, i) => '<div class="qfly" style="left:' + p[0] + 'px;top:' + p[1] + 'px;animation-delay:-' + (i * 1.7) + 's"></div>').join('') },
     neon: { bugA: 'BBR', bugB: 'BIGBOSSROBINSON', kick: 'BIGBOSSROBINSON', title: 'BE RIGHT BACK', msg: 'Don\'t go anywhere.', clk: 'BACK IN', tick: 'WHILE YOU WAIT', deco: '<div class="grid"></div>' },
   };
   let st = null, skew = 0, look = '', picKey = '', picT = null, picI = 0;
@@ -158,7 +208,7 @@
   function apply(a) {
     st = a; skew = (a.now || Date.now()) - Date.now();
     const L = LOOK[a.look] || LOOK.neon;
-    if (a.look !== look) { look = a.look; document.body.className = look; $('deco').innerHTML = L.deco; }
+    if (a.look !== look) { look = a.look; document.body.className = look === 'chat' ? 'jc' : look;   /* v45: 'chat' would clash with the .chat box */ $('deco').innerHTML = L.deco; }
     $('bugA').textContent = L.bugA; $('bugB').textContent = L.bugB; $('kick').textContent = L.kick; $('clkL').textContent = L.clk; $('tickL').textContent = L.tick;
     $('title').textContent = a.S.title || L.title; fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     $('msg').textContent = a.S.message || L.msg;

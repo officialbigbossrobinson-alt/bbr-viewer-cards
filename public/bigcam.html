@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>BBR Big Cam</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=VT323&display=swap" rel="stylesheet">
 <style>
   /* v30 Big Cam backdrops. Two OBS Browser Sources in your Big Cam scene (1920 x 1080):
      /bigcam?layer=back  (at the bottom: the wall behind you, plays the music)
@@ -95,6 +95,20 @@
           : i === 1 ? D('left:94px;top:4px;width:320px;height:320px;border-radius:50%;border:2px solid #3dff7a;background:repeating-radial-gradient(circle,transparent 0 38px,rgba(61,255,122,.3) 38px 40px)', D('inset:0;border-radius:50%;background:conic-gradient(rgba(61,255,122,.55),transparent 60deg);' + (m ? 'animation:spin 3s linear infinite' : '')))
           : D('inset:0;background-image:linear-gradient(rgba(61,255,122,.3) 2px,transparent 2px),linear-gradient(90deg,rgba(61,255,122,.3) 2px,transparent 2px);background-size:40px 40px') + D('left:200px;top:120px;width:22px;height:22px;background:#ff3b3b;border-radius:50%;' + (m ? 'animation:blink 1s infinite' : '')))).join('') +
       D('inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 2px,transparent 2px 4px)') + D('left:0;right:0;top:720px;bottom:0;background:#0a120d'),
+    // v45 Just Chatting: calm lounge (clean, minimal)
+    lounge: (m) => D('inset:0;background:linear-gradient(180deg,#F4F1EC,#ECE6DC)') +
+      D('left:-160px;top:-160px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,170,.75),transparent 65%);' + (m ? 'animation:pulse 8s ease-in-out infinite' : '')) +
+      D('left:220px;top:150px;width:360px;height:360px;border-radius:50%;border:10px solid #D8CFC2;background:radial-gradient(circle at 40% 35%,#FBF8F3,#E9E2D6)') +
+      D('right:200px;top:120px;width:300px;height:420px;border-radius:150px 150px 12px 12px;background:#E3DBCF') +
+      D('right:260px;top:360px;width:120px;height:200px', D('left:50px;top:40px;width:20px;height:160px;background:#7C8F6A;border-radius:10px') + D('left:0;top:0;width:70px;height:110px;border-radius:70px 0;background:#8FA77C;transform:rotate(-20deg)') + D('left:50px;top:20px;width:70px;height:110px;border-radius:0 70px;background:#7C9A6E;transform:rotate(20deg)')) +
+      D('left:0;right:0;top:720px;bottom:0;background:#E4DCD0'),
+    // v45 Hero's Quest: forest grove at dusk (original fantasy art)
+    grove: (m) => D('inset:0;background:linear-gradient(180deg,#0B1B2E 0%,#173A4A 40%,#2E5B4B 62%,#14301F 100%)') +
+      D('right:260px;top:90px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#FFF6D8,#E8D9A6 60%,#C9B377);box-shadow:0 0 90px rgba(255,240,190,.45)') +
+      D('left:-5%;right:-5%;top:300px;height:360px;background:#1B3B3A;clip-path:polygon(0 100%,8% 52%,15% 70%,26% 30%,34% 58%,43% 18%,52% 55%,61% 35%,70% 62%,80% 26%,90% 58%,100% 40%,100% 100%)') +
+      D('right:520px;top:360px;width:200px;height:150px;background:#122A2A;clip-path:polygon(0 100%,0 40%,10% 40%,10% 25%,18% 25%,18% 40%,40% 40%,40% 10%,46% 0,52% 10%,52% 40%,74% 40%,74% 25%,82% 25%,82% 40%,100% 40%,100% 100%)') +
+      D('left:0;right:0;top:520px;bottom:0;background:#0C2416;clip-path:polygon(0 100%,0 40%,3% 10%,6% 40%,9% 20%,12% 45%,16% 5%,20% 42%,24% 25%,28% 48%,33% 15%,37% 45%,42% 30%,47% 50%,52% 18%,56% 44%,61% 28%,66% 50%,71% 12%,75% 45%,80% 26%,85% 48%,89% 8%,93% 40%,97% 22%,100% 44%,100% 100%)') +
+      [[200, 560], [520, 640], [1180, 600], [1560, 680], [1740, 540]].map(([x, y], i) => D('left:' + x + 'px;top:' + y + 'px;width:6px;height:6px;border-radius:50%;background:#F7E58A;box-shadow:0 0 14px 4px rgba(247,229,138,.7);' + (m ? 'animation:blink ' + (2 + i * 0.4) + 's infinite' : ''))).join(''),
     // v31 Sunset Heist sets (GTA-style, original art)
     safehouse: (m) => D('inset:0;background:linear-gradient(180deg,#2a1636,#1a0d24)') +
       D('inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 3px,transparent 3px 140px)') +
@@ -157,6 +171,15 @@
         D('left:0;right:0;top:0;height:290px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.5) 40%,transparent 50%),linear-gradient(60deg,transparent 60%,rgba(120,100,140,.15) 62%,transparent 64%)') +
         D('left:240px;top:-120px;width:90px;height:130px;background:linear-gradient(90deg,rgba(255,255,255,.4),rgba(255,255,255,.15));border:3px solid rgba(255,255,255,.7);border-radius:0 0 12px 12px', D('left:0;right:0;bottom:0;height:50px;background:#c87a2a;opacity:.85;border-radius:0 0 10px 10px')) +
         D('left:50%;top:110px;margin-left:-500px;width:1000px;text-align:center;font-size:58px;font-weight:900;color:#d4a94a;letter-spacing:12px;white-space:nowrap', 'BIG BOSS HOLDINGS')),
+    lounge: () => D('left:0;right:0;bottom:0;height:290px;background:linear-gradient(180deg,#D9B98F,#C4A274);border-top:10px solid #E8D2B0;box-shadow:0 -6px 30px rgba(60,40,20,.15)',
+        D('left:300px;top:-90px;width:90px;height:100px;background:#F4F1EC;border-radius:0 0 26px 26px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.05)', D('left:86px;top:20px;width:26px;height:44px;border:8px solid #F4F1EC;border-left:0;border-radius:0 22px 22px 0')) +
+        D('right:320px;top:-110px;width:40px;height:120px;background:#1F1D1A;border-radius:6px') + D('right:280px;top:-160px;width:120px;height:70px;background:#F1C9A8;border-radius:60px 60px 10px 10px;box-shadow:0 0 60px rgba(255,214,170,.8)') +
+        D('left:50%;top:110px;margin-left:-500px;width:1000px;text-align:center;font:600 46px Inter,sans-serif;color:#5E4A30;letter-spacing:10px;white-space:nowrap', 'BIGBOSSROBINSON')),
+    grove: () => D('left:0;right:0;bottom:0;height:290px;background:linear-gradient(180deg,#6E7377,#4B5054);border-top:12px solid #8A8F93;box-shadow:0 -6px 30px rgba(0,0,0,.4)',
+        D('left:0;right:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 4px,transparent 4px 180px),repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 4px,transparent 4px 90px)') +
+        D('left:260px;top:-60px;width:360px;height:90px;background:linear-gradient(180deg,#F3E8C8,#E2CF9B);transform:rotate(-4deg);box-shadow:0 0 0 3px #7A5A22', D('left:30px;top:20px;width:300px;height:50px;border:2px dashed rgba(122,90,34,.6);border-radius:30px')) +
+        D('right:320px;top:-150px;width:90px;height:160px', D('left:20px;top:0;width:50px;height:20px;background:#3B2A16;border-radius:8px') + D('left:10px;top:20px;width:70px;height:110px;border:6px solid #3B2A16;border-radius:10px;background:radial-gradient(circle at 50% 60%,#FFE9A0,#F2A93B 50%,rgba(242,169,59,.2) 75%);box-shadow:0 0 70px rgba(255,200,90,.8)')) +
+        D('left:50%;top:120px;margin-left:-500px;width:1000px;text-align:center;font:700 50px Cinzel,Georgia,serif;color:#F3E8C8;letter-spacing:10px;white-space:nowrap;text-shadow:0 4px 0 #2A1D0E', 'THE ADVENTURER\'S CAMP')),
     den: () => D('left:0;right:0;bottom:0;height:290px;background:linear-gradient(180deg,#1a0d2a,#0b0514);border-top:6px solid #c58bff;box-shadow:0 -6px 30px #c58bff',
         D('left:50%;top:60px;margin-left:-360px;width:720px;height:70px;background:#120a1f;border:3px solid #22d3ee;border-radius:10px;box-shadow:0 0 20px #22d3ee') + D('right:400px;top:70px;width:70px;height:110px;border-radius:35px;background:#120a1f;border:3px solid #ff3b8b;box-shadow:0 0 16px #ff3b8b')),
   };

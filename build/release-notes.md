@@ -1,13 +1,7 @@
-Version 44: your alerts in BBR, Tangia frames, quick buttons, rearrange.
+Version 45: Just Chatting + Hero's Quest themes, Screen switches, easier screen music.
 
-- NEW: BBR alerts (Live > Alerts). Follows, subs, resubs, gifted subs, gift bombs, bits, Power-ups, channel points, raids, Hype Train, charity, shout-outs (Twitch); follows, subs, gifts, Kicks and hosts (Kick); new subscribers, Super Chats, Super Stickers, members, milestones and gifted memberships (YouTube). They play on your BBR overlay instead of Streamlabs. Off until you turn it on.
-- Each alert type: on/off, look (banner, card with their viewer card, or full-screen takeover), length in seconds (0 = as long as its video), your own sounds (several = a random one each time), picture or GIF, video (MP4/WEBM), your own words, the smallest amount that shows it, and their message read out. Bigger versions for bigger amounts (e.g. 1,000+ bits, a 20-gift bomb).
-- The looks follow your theme: Football, Elite Playoffs (black & gold), Trucking and Sunset Heist.
-- Follows close together become one "3 new followers" alert. Re-follows don't alert again. Alerts take turns with your cards and wait while Tangia plays.
-- Pause, skip, replay (any of the last 30), mute sounds, test each type. Read-outs use the voices built into Windows.
-- NEW: Tangia frame. A frame around Tangia while it plays, in the look of the game (or one you pick).
-- NEW: "Check for updates" in the top bar, always visible.
-- NEW: quick buttons on the Live desk and in the dock: shout out the last raider, ad break warning (60 s countdown on screen + chat), refresh every BBR overlay in OBS, clean screen for 5 min, chat lockdown, hide Tangia, and the alert buttons.
-- NEW: Stream Deck pages for Alerts, Ballon d'Or (open/close voting, every screen, the ceremony step by step, remind chat, your vote per nominee) and Playoffs.
-- NEW: Rearrange. Drag the sidebar sections, the pages and the cards into your own order, choose 1, 2 or 3 columns per page, hide cards you don't use. The dock's tabs can be dragged too.
-- Reconnect Twitch (Setup > Platforms) once to allow Hype Train alerts, shout-outs, chat lockdown and the ad buttons.
+- NEW theme: Just Chatting. Clean and minimal: warm white, one accent colour, lots of space, no ticker along the bottom. Starting Soon, Be Right Back, Big Cam (Calm lounge), alerts, chat, the Tangia frame, the giveaway meter and replays all follow it. Picks itself when your category is Just Chatting.
+- NEW theme: Hero's Quest (for Zelda games). Fantasy adventure: a night forest with a castle on the hill, fireflies, parchment and gold, a QUEST LOG ticker, and ten hearts that fill up as the Starting Soon countdown runs. BRB is a campfire camp, Big Cam a forest grove, alerts say things like "A NEW TRAVELLER" and "A PARTY ARRIVES". Original art (no Nintendo logos or characters). Picks itself for Zelda games.
+- NEW: Live > Screen switches. A picture of your stream with everything that can be on it: tap a thing to hide it or bring it back. One-tap screens: Everything on, Game only, Just chatting, Hide everything. Save your own (up to 8) and they become buttons on the Stream Deck and in the dock. The dock has a new Screen tab.
+- Music: tick or untick a song on Starting Soon / BRB / Big Cam and it saves by itself. Every song has a Delete button. Photos & music has all three screens' music in one place.
+- Stream Deck: theme keys for Just Chatting, Hero's Quest and "follow the game", plus a Screen page.

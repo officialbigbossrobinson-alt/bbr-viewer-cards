@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>BBR Starting Soon</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/card.css">
 <style>
   html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#061233;color:#f6f7fa;font-family:'Barlow Condensed','Arial Narrow',sans-serif}
@@ -96,6 +96,113 @@
   @keyframes koT{from{opacity:0;transform:scale(1.3)}to{opacity:1;transform:none}}
   #tick{position:absolute;inset:0;border:0;width:1920px;height:1080px;background:transparent;pointer-events:none;z-index:10}
 
+
+  /* ===== v45: Just Chatting (clean, minimal) ===== */
+  .chset{background:#F4F1EC}
+  .chset .blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.55;animation:chFloat 26s ease-in-out infinite alternate}
+  .chset .grain{position:absolute;inset:0;background-image:radial-gradient(rgba(31,29,26,.05) 1px,transparent 1px);background-size:4px 4px;opacity:.6}
+  .chset .line{position:absolute;left:90px;right:90px;top:120px;height:1px;background:rgba(31,29,26,.12)}
+  @keyframes chFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,-40px) scale(1.12)}}
+  body.jc{color:#1F1D1A}
+  body.jc #shade{background:none}
+  body.jc .bug{box-shadow:none;top:52px;height:36px;gap:10px}
+  body.jc .bug b{background:#1F1D1A;color:#F4F1EC;border-radius:999px;font:600 15px Inter,sans-serif;letter-spacing:1px;padding:0 14px}
+  body.jc .bug span{background:transparent;color:#5E584F;font:500 15px Inter,sans-serif;letter-spacing:2px;padding:0}
+  body.jc .bug i{background:rgba(200,100,59,.12);color:#C8643B;border-radius:999px;font:600 13px Inter,sans-serif;letter-spacing:1px}
+  body.jc .bug i:before{background:#C8643B}
+  body.jc .left{top:190px}
+  body.jc .kick{font:500 22px Inter,sans-serif;letter-spacing:1px;color:#7A746B}
+  body.jc .title{font-family:Inter,sans-serif;font-weight:700;letter-spacing:-6px;text-transform:none;color:#1F1D1A;text-shadow:none;line-height:1;margin-top:18px}
+  body.jc .tonight{font:500 30px Inter,sans-serif;letter-spacing:0;color:#5E584F;margin-top:20px}
+  body.jc .chips span{background:#fff;border:1px solid rgba(31,29,26,.1);border-radius:999px;color:#1F1D1A;font-weight:500;padding:8px 14px}
+  body.jc .cd{filter:none;margin-top:44px}
+  body.jc .cd .lb{background:none;color:#7A746B;font:500 18px Inter,sans-serif;letter-spacing:2px;padding:0 0 8px}
+  body.jc .cd .box{background:#fff;color:#1F1D1A;border-radius:24px;box-shadow:0 18px 50px rgba(31,29,26,.1)}
+  body.jc .cd .box .bar{display:none}
+  body.jc .cd .dig{font-family:Inter,sans-serif;font-weight:600;font-size:150px;letter-spacing:-4px;padding:18px 44px 10px}
+  body.jc .cd .dig.hot{color:#C8643B;animation:none}
+  body.jc .cd .pg{background:rgba(31,29,26,.08);border-radius:999px;margin-top:14px;height:6px;overflow:hidden}body.jc .cd .pg i{background:#C8643B}
+  body.jc .cd .st{color:#7A746B}
+  body.jc .cd .held{background:#1F1D1A;color:#F4F1EC;border-radius:999px;font:600 16px Inter,sans-serif}
+  body.jc .low{top:852px}
+  body.jc .spot .lab{background:#1F1D1A;color:#F4F1EC;border-radius:999px;font:600 14px Inter,sans-serif;padding:4px 12px}
+  body.jc .spot .nm{font-family:Inter,sans-serif;font-weight:700;color:#1F1D1A;letter-spacing:-1px}
+  body.jc .spot .vl{color:#7A746B}
+  body.jc .spot .st2 span{background:#fff;color:#1F1D1A;border-radius:8px;font:600 16px Inter,sans-serif}body.jc .spot .st2 b{color:#C8643B}
+  body.jc .arr{background:#fff;border:0;border-radius:20px;box-shadow:0 18px 50px rgba(31,29,26,.08);color:#1F1D1A;overflow:hidden}
+  body.jc .arr .h{font:600 15px Inter,sans-serif;letter-spacing:1px;color:#5E584F;padding:12px 16px}body.jc .arr .h b{color:#C8643B}
+  body.jc .arr .r{font:500 18px Inter,sans-serif;border-top-color:rgba(31,29,26,.06)}body.jc .arr .r .t{color:#A29A8F}
+  body.jc .arr .hint{color:#7A746B}
+  body.jc .chat{top:110px;height:860px;background:#fff;border-radius:28px;box-shadow:0 24px 70px rgba(31,29,26,.1);padding:18px;box-sizing:border-box}
+  body.jc .chat .h{height:auto;gap:10px;padding:4px 4px 12px;border-bottom:1px solid rgba(31,29,26,.08)}
+  body.jc .chat .h b{background:none;color:#1F1D1A;font:700 22px Inter,sans-serif;letter-spacing:0;padding:0}
+  body.jc .chat .h span{background:none;color:#7A746B;font:500 15px Inter,sans-serif;letter-spacing:1px}
+  body.jc .chat .list{-webkit-mask-image:linear-gradient(180deg,transparent,#000 10%)}
+  body.jc .msg{background:#F7F5F1;border-left:0;border-radius:16px;animation-name:chMsg}
+  @keyframes chMsg{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+  body.jc .msg .ov{border-radius:12px;clip-path:none;width:46px;height:46px}
+  body.jc .msg .who{font:600 17px Inter,sans-serif;color:#1F1D1A;letter-spacing:0}
+  body.jc .msg .tx{color:#2B2824}
+  body.jc .chat .empty{background:#F7F5F1;color:#7A746B;border-radius:14px}
+  body.jc .al{background:#fff;color:#1F1D1A;border-radius:999px;overflow:hidden;box-shadow:0 18px 50px rgba(31,29,26,.18)}
+  body.jc .al .k{background:#1F1D1A;font:600 20px Inter,sans-serif;letter-spacing:1px}
+  body.jc .al .n{font-family:Inter,sans-serif;font-weight:700;letter-spacing:-1px}
+  body.jc #ko .b1{background:#F4F1EC}body.jc #ko .b2{background:#C8643B}body.jc #ko .b3{background:#1F1D1A}
+  body.jc #ko .b1,body.jc #ko .b2,body.jc #ko .b3{transform:translateX(-110%)}
+  body.jc #ko .t{font-family:Inter,sans-serif;font-weight:700;letter-spacing:-8px;color:#1F1D1A;text-shadow:none;text-transform:none}
+  body.jc #ko .s{color:#C8643B;font-family:Inter,sans-serif;font-weight:600;letter-spacing:4px}
+  /* ===== v45: Hero's Quest (fantasy adventure for Zelda games, all original art) ===== */
+  .qset{background:linear-gradient(180deg,#0B1B2E 0%,#173A4A 38%,#2E5B4B 60%,#14301F 100%)}
+  .qset .stars{position:absolute;inset:0 0 50% 0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 12%,#ffe9b0,transparent),radial-gradient(1px 1px at 85% 40%,#fff,transparent),radial-gradient(1px 1px at 10% 8%,#fff,transparent);background-size:400px 300px;opacity:.7;animation:qTw 6s ease-in-out infinite alternate}
+  @keyframes qTw{to{opacity:.35}}
+  .qset .moon{position:absolute;right:300px;top:110px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#FFF6D8,#E8D9A6 60%,#C9B377);box-shadow:0 0 90px rgba(255,240,190,.45)}
+  .qset .mtn{position:absolute;left:-5%;right:-5%;bottom:300px;height:380px;background:#1B3B3A;clip-path:polygon(0 100%,8% 52%,15% 70%,26% 30%,34% 58%,43% 18%,52% 55%,61% 35%,70% 62%,80% 26%,90% 58%,100% 40%,100% 100%)}
+  .qset .castle{position:absolute;right:420px;bottom:560px;width:220px;height:160px;background:#122A2A;clip-path:polygon(0 100%,0 40%,10% 40%,10% 25%,18% 25%,18% 40%,40% 40%,40% 10%,46% 0,52% 10%,52% 40%,74% 40%,74% 25%,82% 25%,82% 40%,100% 40%,100% 100%)}
+  .qset .trees{position:absolute;left:0;right:0;bottom:0;height:360px;background:#0C2416;clip-path:polygon(0 100%,0 40%,3% 10%,6% 40%,9% 20%,12% 45%,16% 5%,20% 42%,24% 25%,28% 48%,33% 15%,37% 45%,42% 30%,47% 50%,52% 18%,56% 44%,61% 28%,66% 50%,71% 12%,75% 45%,80% 26%,85% 48%,89% 8%,93% 40%,97% 22%,100% 44%,100% 100%)}
+  .qset .fly{position:absolute;width:6px;height:6px;border-radius:50%;background:#F7E58A;box-shadow:0 0 14px 4px rgba(247,229,138,.7);animation:qFly 9s ease-in-out infinite alternate}
+  @keyframes qFly{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(80px,-60px);opacity:.3}}
+  .qset .mist{position:absolute;left:0;right:0;bottom:250px;height:200px;background:linear-gradient(0deg,transparent,rgba(200,230,215,.12),transparent);animation:qMist 18s ease-in-out infinite alternate}
+  @keyframes qMist{to{transform:translateX(-80px)}}
+  body.quest #shade{background:linear-gradient(90deg,rgba(8,20,16,.82) 0%,rgba(8,20,16,.45) 45%,rgba(8,20,16,0) 62%,rgba(8,20,16,.35) 100%)}
+  body.quest .bug b{background:#1F4D2E;color:#F3E8C8;font:700 20px Cinzel,Georgia,serif;letter-spacing:3px;box-shadow:inset 0 0 0 2px #C9A24A}
+  body.quest .bug span{background:#F3E8C8;color:#3B2A16;font:700 15px Cinzel,Georgia,serif;letter-spacing:3px}
+  body.quest .bug i{background:#C9A24A;color:#1F2A14;font-family:Cinzel,Georgia,serif}body.quest .bug i:before{background:#1F4D2E}
+  body.quest .kick{color:#E6C65C;font-family:Cinzel,Georgia,serif;letter-spacing:6px}
+  body.quest .title{font-family:Cinzel,Georgia,serif;font-weight:800;letter-spacing:4px;background:linear-gradient(180deg,#FFF6D8 0%,#F0D98A 55%,#B98B2E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #2A1D0E) drop-shadow(0 18px 30px rgba(0,0,0,.5))}
+  body.quest .tonight{color:#EFE3C2;font-family:Cinzel,Georgia,serif;letter-spacing:3px}
+  body.quest .chips span{background:rgba(243,232,200,.92);color:#3B2A16;border:0;box-shadow:0 0 0 2px #7A5A22;border-radius:3px}
+  body.quest .cd .lb{background:#1F4D2E;color:#F3E8C8;font-family:Cinzel,Georgia,serif;letter-spacing:5px;box-shadow:0 0 0 2px #C9A24A}
+  body.quest .cd .box{background:linear-gradient(180deg,#F3E8C8,#E2CF9B);color:#3B2A16;box-shadow:0 0 0 3px #3B2A16,0 0 0 7px #C9A24A,0 0 0 10px #2A1D0E}
+  body.quest .cd .box .bar{background:#1F4D2E}
+  body.quest .cd .dig{font-family:Cinzel,Georgia,serif;font-weight:800;letter-spacing:2px}
+  body.quest .cd .dig.hot{color:#9A2B1E}
+  body.quest .cd .pg{background:rgba(243,232,200,.2);margin-top:12px}body.quest .cd .pg i{background:linear-gradient(90deg,#B98B2E,#F0D98A)}
+  body.quest .cd .held{background:#C9A24A;color:#1F2A14}
+  body.quest .hearts{display:flex;gap:8px;margin-top:16px}
+  .hearts:empty{display:none}
+  body.quest .hearts i{width:34px;height:30px;background:#D23B3B;clip-path:path('M17 30 L3 16 A8 8 0 0 1 17 5 A8 8 0 0 1 31 16 Z');box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+  body.quest .hearts i.e{background:rgba(243,232,200,.25)}
+  body.quest .spot .lab{background:#1F4D2E;color:#F3E8C8;font-family:Cinzel,Georgia,serif;box-shadow:0 0 0 2px #C9A24A}
+  body.quest .spot .nm{font-family:Cinzel,Georgia,serif;color:#F3E8C8}
+  body.quest .spot .st2 span{background:rgba(243,232,200,.9);color:#3B2A16}body.quest .spot .st2 b{color:#1F4D2E}
+  body.quest .arr{background:linear-gradient(180deg,#F3E8C8,#E2CF9B);color:#3B2A16;border-top:0;box-shadow:0 0 0 3px #3B2A16,0 0 0 6px #C9A24A}
+  body.quest .arr .h{font-family:Cinzel,Georgia,serif;letter-spacing:3px}body.quest .arr .h b{color:#1F4D2E}
+  body.quest .arr .r{font-family:Georgia,serif;border-top-color:rgba(59,42,22,.12)}body.quest .arr .r .t{color:#7A5A22}
+  body.quest .arr .hint{color:#5A4526}
+  body.quest .chat .h b{background:#1F4D2E;color:#F3E8C8;font-family:Cinzel,Georgia,serif;letter-spacing:4px;box-shadow:inset 0 0 0 2px #C9A24A}
+  body.quest .chat .h span{background:#F3E8C8;color:#3B2A16;font-family:Cinzel,Georgia,serif}
+  body.quest .msg{background:rgba(243,232,200,.94);border-left-color:#C9A24A}
+  body.quest .msg .who{color:#1F4D2E;font-family:Cinzel,Georgia,serif}
+  body.quest .msg .tx{color:#3B2A16;font-family:Georgia,serif}
+  body.quest .chat .empty{background:rgba(243,232,200,.9);color:#5A4526}
+  body.quest .al{background:linear-gradient(180deg,#F3E8C8,#E2CF9B);box-shadow:0 0 0 3px #3B2A16,0 0 0 7px #C9A24A,0 20px 60px rgba(0,0,0,.6)}
+  body.quest .al .k{background:#1F4D2E;font-family:Cinzel,Georgia,serif;letter-spacing:3px}
+  body.quest .al .n{font-family:Cinzel,Georgia,serif;color:#3B2A16}
+  body.quest #ko .b1{background:#1F4D2E}body.quest #ko .b2{background:#C9A24A}body.quest #ko .b3{background:#0B1B2E}
+  body.quest #ko .t{font-family:Cinzel,Georgia,serif;color:#F3E8C8;text-shadow:0 8px 0 #2A1D0E}
+  body.quest #ko .s{color:#1F2A14;font-family:Cinzel,Georgia,serif}
+  body.quest #ets-tick{background:linear-gradient(180deg,#F3E8C8,#E2CF9B);color:#3B2A16;border-top:4px solid #C9A24A;font-family:Cinzel,Georgia,serif}
+  body.quest #ets-tick b{background:#1F4D2E;color:#F3E8C8;font-family:Cinzel,Georgia,serif;letter-spacing:4px}
   /* ===== v29: Euro Truck Simulator theme (Theme tab) ===== */
   .etsset{background:linear-gradient(180deg,#13284d 0%,#2b4f7e 42%,#d9874a 74%,#f0b066 82%)}
   .etsset .hills{position:absolute;left:52%;top:560px;width:640px;height:200px;background:#0f1a2a;opacity:.8;clip-path:polygon(0 100%,8% 30%,20% 40%,34% 0,50% 35%,66% 15%,82% 45%,100% 100%)}
@@ -229,6 +336,7 @@
   <div class="title" id="title">STARTING SOON</div>
   <div class="tonight" id="tonight"></div>
   <div class="chips" id="chips"></div>
+  <div class="hearts" id="hearts" aria-hidden="true"></div>
   <div class="cd" id="cd">
   <span class="lb" id="cdl">KICK-OFF IN</span>
   <div class="box"><span class="bar"></span><span class="dig" id="dig">4:15</span></div>
@@ -258,16 +366,16 @@
   // the words for this game (sent by the app); these are only a fallback while it loads
   const WD0 = { bug: 'BOSS SPORTS NEWS · PRE-MATCH', airWait: 'PRE-MATCH', airRun: 'ON AIR SOON', airLive: 'LIVE', kick: 'TONIGHT ON BIGBOSSROBINSON', title: 'STARTING SOON', clock: 'KICK-OFF IN', clockDone: 'KICK-OFF', arrivals: 'ARRIVALS', here: 'IN THE BUILDING', chat: 'THE TERRACE', chatSub: 'LIVE CHAT', go: 'KICK-OFF!', goSub: 'WE ARE LIVE' };
   const WD = () => Object.assign({}, WD0, (st && st.words) || {});
-  let ETS = false, HEIST = false, ELITE = false, st = null, skew = 0, lastTick = -1, picIdx = 0, picT = null, picKey = '', spotI = 0, spotT = null, hold = false, alQ = [], alBusy = false, tickerOn = null;
+  let ETS = false, HEIST = false, ELITE = false, CHAT = false, QUEST = false, st = null, skew = 0, lastTick = -1, picIdx = 0, picT = null, picKey = '', spotI = 0, spotT = null, hold = false, alQ = [], alBusy = false, tickerOn = null;
 
   // ---------- background picture(s) ----------
   function bg() {
     const S = st.S, list = S.pic === 'rotate' ? S.pics : S.pic === 'bsn' ? [] : S.pics.filter((u, i) => S.picIds[i] === S.pic);
     document.body.classList.toggle('zoom', !!S.zoom);
-    const key = JSON.stringify([S.pic, list, S.rotateSecs, ETS, HEIST, ELITE]);
+    const key = JSON.stringify([S.pic, list, S.rotateSecs, ETS, HEIST, ELITE, CHAT, QUEST]);
     if (key === picKey) return; picKey = key;
     clearInterval(picT); $('bg').innerHTML = '';
-    if (!list.length) { const d = document.createElement('div'); if (HEIST) { d.className = 'lay on hxset'; d.innerHTML = '<div class="sun"></div><div class="city"></div><div class="win"></div><div class="sea"></div><div class="glint"></div><div class="road"></div><div class="dash"></div><div class="palm" style="left:1300px;height:520px"></div><div class="palm" style="left:1420px;height:430px;animation-delay:-2s"></div><div class="palm" style="left:1840px;height:560px;animation-delay:-4s"></div>'; } else if (ELITE) { d.className = 'lay on elset'; d.innerHTML = '<div class="beam" style="left:180px;transform:rotate(14deg);--r2:8deg"></div><div class="beam" style="left:760px;transform:rotate(-6deg);--r2:-12deg;animation-delay:-3s"></div><div class="beam" style="left:1380px;transform:rotate(-16deg);--r2:-9deg;animation-delay:-6s"></div><div class="dust"></div><div class="floor"></div><div class="wm">' + (window.BBR_CREST ? window.BBR_CREST(760) : '') + '</div>'; } else if (ETS) { d.className = 'lay on etsset'; d.innerHTML = '<div class="hills"></div><div class="rail"></div><div class="road"></div><div class="dash"></div><div class="edge"></div><div class="post" style="left:60px"></div><div class="post" style="left:1222px"></div><div class="gantry"></div>'; } else { d.className = 'lay on bsnset'; d.innerHTML = '<div class="sw"></div><div class="sw2"></div><div class="wm">BSN</div>'; } $('bg').appendChild(d); return; }
+    if (!list.length) { const d = document.createElement('div'); if (CHAT) { d.className = 'lay on chset'; d.innerHTML = '<div class="blob" style="left:-120px;top:-80px;width:720px;height:720px;background:#F1C9A8"></div><div class="blob" style="right:-160px;bottom:-200px;width:820px;height:820px;background:#C9D8C5;animation-delay:-9s"></div><div class="blob" style="left:760px;top:520px;width:420px;height:420px;background:#E9D7C4;animation-delay:-4s"></div><div class="grain"></div><div class="line"></div>'; } else if (QUEST) { d.className = 'lay on qset'; d.innerHTML = '<div class="stars"></div><div class="moon"></div><div class="mtn"></div><div class="castle"></div><div class="mist"></div><div class="trees"></div>' + [[180, 700], [420, 820], [760, 760], [1040, 880], [1500, 720], [1720, 850], [300, 960], [1260, 980]].map((p, i) => '<div class="fly" style="left:' + p[0] + 'px;top:' + p[1] + 'px;animation-delay:-' + (i * 1.3) + 's"></div>').join(''); } else if (HEIST) { d.className = 'lay on hxset'; d.innerHTML = '<div class="sun"></div><div class="city"></div><div class="win"></div><div class="sea"></div><div class="glint"></div><div class="road"></div><div class="dash"></div><div class="palm" style="left:1300px;height:520px"></div><div class="palm" style="left:1420px;height:430px;animation-delay:-2s"></div><div class="palm" style="left:1840px;height:560px;animation-delay:-4s"></div>'; } else if (ELITE) { d.className = 'lay on elset'; d.innerHTML = '<div class="beam" style="left:180px;transform:rotate(14deg);--r2:8deg"></div><div class="beam" style="left:760px;transform:rotate(-6deg);--r2:-12deg;animation-delay:-3s"></div><div class="beam" style="left:1380px;transform:rotate(-16deg);--r2:-9deg;animation-delay:-6s"></div><div class="dust"></div><div class="floor"></div><div class="wm">' + (window.BBR_CREST ? window.BBR_CREST(760) : '') + '</div>'; } else if (ETS) { d.className = 'lay on etsset'; d.innerHTML = '<div class="hills"></div><div class="rail"></div><div class="road"></div><div class="dash"></div><div class="edge"></div><div class="post" style="left:60px"></div><div class="post" style="left:1222px"></div><div class="gantry"></div>'; } else { d.className = 'lay on bsnset'; d.innerHTML = '<div class="sw"></div><div class="sw2"></div><div class="wm">BSN</div>'; } $('bg').appendChild(d); return; }
     const lays = list.map((u) => { const d = document.createElement('div'); d.className = 'lay'; d.style.backgroundImage = 'url("' + u + '")'; $('bg').appendChild(d); return d; });
     picIdx = 0; lays[0].classList.add('on');
     if (lays.length > 1) picT = setInterval(() => { lays[picIdx].classList.remove('on'); picIdx = (picIdx + 1) % lays.length; lays[picIdx].classList.add('on'); }, S.rotateSecs * 1000);
@@ -281,6 +389,8 @@
     $('dig').textContent = st.ended ? '0:00' : fmt(l);
     $('dig').classList.toggle('hot', st.running && secs <= 10 && secs > 0);
     $('pg').style.width = (st.dur ? Math.min(100, 100 * (1 - l / st.dur)) : 0) + '%';
+    // v45 Hero's Quest: ten hearts fill up as the countdown runs
+    if (QUEST) { const n = st.ended ? 10 : st.dur ? Math.max(0, Math.min(10, Math.floor(10 * (1 - l / st.dur)))) : 0, hk = String(n); if ($('hearts').dataset.n !== hk) { $('hearts').dataset.n = hk; $('hearts').innerHTML = Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? '' : 'e') + '"></i>').join(''); } } else if ($('hearts').innerHTML) { $('hearts').innerHTML = ''; $('hearts').dataset.n = ''; }
     // v32: the words follow the game you're playing (and can be changed in the dashboard)
     const W = WD();
     $('cdl').textContent = st.ended ? W.clockDone : st.running ? W.clock : st.left < st.dur && !st.ended ? 'PAUSED · ' + W.clock : W.clock;
@@ -345,13 +455,14 @@
   function kickoff() { const k = $('ko'); k.classList.remove('on'); void k.offsetWidth; k.classList.add('on'); sfx('whistle', 0, true); sfx('cheer', 0.3, 3); sfx('impact', 0.7); setTimeout(() => k.classList.remove('on'), 7000); }
   // ---------- the BSN ticker along the bottom ----------
   function ticker(on) {
-    const want = on ? (HEIST ? 'heist' : ETS ? 'ets' : 'bsn') : '';
-    if ((ETS || HEIST) && on) etsTicker();
+    if (CHAT) on = false;   // v45: Just Chatting keeps the bottom clear
+    const want = on ? (QUEST ? 'quest' : HEIST ? 'heist' : ETS ? 'ets' : 'bsn') : '';
+    if ((ETS || HEIST || QUEST) && on) etsTicker();
     if (want === tickerOn) return; tickerOn = want;
     const old = $('tick'); if (old) old.remove();
     const o2 = $('ets-tick'); if (o2) o2.remove();
     if (!on) return;
-    if (ETS || HEIST) { const d = document.createElement('div'); d.id = 'ets-tick'; d.innerHTML = '<b>' + (HEIST ? 'COAST NEWS 24' : document.body.dataset.look === 'ats' ? 'CB RADIO' : 'TRAFFIC NEWS') + '</b><div class="run" id="etsrun"></div>'; document.body.appendChild(d); etsTicker(); return; }
+    if (ETS || HEIST || QUEST) { const d = document.createElement('div'); d.id = 'ets-tick'; d.innerHTML = '<b>' + (QUEST ? 'QUEST LOG' : HEIST ? 'COAST NEWS 24' : document.body.dataset.look === 'ats' ? 'CB RADIO' : 'TRAFFIC NEWS') + '</b><div class="run" id="etsrun"></div>'; document.body.appendChild(d); etsTicker(); return; }
     const f = document.createElement('iframe'); f.id = 'tick'; f.src = '/bsn/'; f.title = 'Boss Sports News'; f.setAttribute('allowtransparency', 'true');
     document.body.appendChild(f);
     // the ticker page hides itself unless it's the stream's own; keep it showing here
@@ -361,9 +472,9 @@
   function etsTicker() {
     const el = $('etsrun'); if (!el || !st) return;
     const top = (st.spot || []).find((x) => x && x.card);
-    const L = HEIST ? ['BREAKING: CREW ASSEMBLING ON THE SUNSET COAST', 'SAY HI IN CHAT TO JOIN THE CREW', 'TYPE !CARD TO SEE YOUR CREW FILE', st.cards + ' KNOWN ASSOCIATES ON FILE'] : ['SAY HI IN CHAT TO JOIN THE CONVOY', 'TYPE !CARD TO SEE YOUR CARD', st.cards + ' CARDS IN THE CLUB', 'TRUCK RACE TONIGHT: TYPE !JOIN WHEN IT OPENS'];
+    const L = QUEST ? ['THE PARTY GATHERS AT THE CAMPFIRE', 'SAY HI IN CHAT TO JOIN THE PARTY', 'TYPE !CARD TO SEE YOUR ADVENTURER CARD', st.cards + ' ADVENTURERS IN THE GUILD'] : HEIST ? ['BREAKING: CREW ASSEMBLING ON THE SUNSET COAST', 'SAY HI IN CHAT TO JOIN THE CREW', 'TYPE !CARD TO SEE YOUR CREW FILE', st.cards + ' KNOWN ASSOCIATES ON FILE'] : ['SAY HI IN CHAT TO JOIN THE CONVOY', 'TYPE !CARD TO SEE YOUR CARD', st.cards + ' CARDS IN THE CLUB', 'TRUCK RACE TONIGHT: TYPE !JOIN WHEN IT OPENS'];
     if (top) L.splice(1, 0, esc(top.label) + ': ' + esc(String(top.card.display).toUpperCase()) + ' ' + top.card.ovr);
-    if (st.here) L.push(st.here + (HEIST ? ' IN THE CREW SO FAR' : ' IN THE CONVOY SO FAR'));
+    if (st.here) L.push(st.here + (QUEST ? ' IN THE PARTY SO FAR' : HEIST ? ' IN THE CREW SO FAR' : ' IN THE CONVOY SO FAR'));
     const s = L.join('  ·  ') + '  ·  ';
     if (el.dataset.s !== s) { el.dataset.s = s; el.textContent = s + s; }
   }
@@ -376,7 +487,8 @@
     const LK = a.look || '';
     ETS = LK === 'ets' || LK === 'ats' || (!/^(football|heist)$/.test(LK) && a.theme === 'ets'); HEIST = !ETS && (LK === 'heist' || (LK !== 'football' && a.theme === 'heist'));
     ELITE = !ETS && !HEIST && LK === 'elite';   // v43: football in black & gold (everything else stays football)
-    document.body.classList.toggle('ets', ETS); document.body.classList.toggle('heist', HEIST); document.body.classList.toggle('elite', ELITE); document.body.dataset.look = LK;
+    CHAT = LK === 'chat'; QUEST = LK === 'quest'; if (CHAT || QUEST) { ETS = false; HEIST = false; ELITE = false; }   // v45
+    document.body.classList.toggle('ets', ETS); document.body.classList.toggle('heist', HEIST); document.body.classList.toggle('elite', ELITE); document.body.classList.toggle('jc', CHAT); document.body.classList.toggle('quest', QUEST); document.body.dataset.look = LK;
     if (ELITE && !$('elCrest').firstChild && window.BBR_CREST) $('elCrest').innerHTML = window.BBR_CREST(130);
     const W = WD();
     $('bugt').textContent = W.bug; $('kick').textContent = W.kick;

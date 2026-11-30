@@ -16,6 +16,8 @@ window.STINGER = (function () {
     mgs: { a: '#06140c', b: '#3dff7a', c: '#bfffd4', text: 'INFILTRATING', sub: 'BIGBOSSROBINSON' },
     elite: { a: '#0b0b0c', b: '#D9B45A', c: '#F3E7C9', text: 'ELITE PLAYOFFS', sub: 'BIGBOSSROBINSON · PLAYOFF NIGHT' },
     heist: { a: '#c2306f', b: '#2ef2ff', c: '#ffe48a', text: 'THE CREW IS BACK', sub: 'BIGBOSSROBINSON' },
+    chat: { a: '#F4F1EC', b: '#1F1D1A', c: '#C8643B', text: 'BIGBOSSROBINSON', sub: 'JUST CHATTING' },
+    quest: { a: '#14301F', b: '#C9A24A', c: '#F3E8C8', text: 'THE QUEST CONTINUES', sub: 'BIGBOSSROBINSON' },
     neon: { a: '#12061f', b: '#c58bff', c: '#22d3ee', text: 'BIGBOSSROBINSON', sub: 'TWITCH · KICK · YOUTUBE' },
   };
   let css = false;

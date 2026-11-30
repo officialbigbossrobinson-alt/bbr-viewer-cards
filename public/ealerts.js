@@ -62,6 +62,28 @@
 .ea.th-heist{--ek:#ff4fd8}
 .ea.th-heist .ea-ban,.ea.th-heist .ea-crd{background:linear-gradient(120deg,rgba(43,15,58,.95),rgba(122,30,92,.92));border:2px solid #ff4fd8;box-shadow:0 0 0 3px #1a0626,0 0 0 5px #3ee6ff,0 0 40px #ff4fd8}
 .ea.th-heist .big{color:#ffe3fa;text-shadow:0 0 10px #ff4fd8,0 0 26px #ff4fd8}.ea.th-heist .ea-kick{color:#d8fbff;text-shadow:0 0 10px #3ee6ff}
+/* v45 Just Chatting: clean white cards, one accent */
+.ea.th-chat{--ek:#C8643B;font-family:Inter,sans-serif}
+.ea.th-chat .ea-ban,.ea.th-chat .ea-crd{background:rgba(250,248,244,.97);color:#1F1D1A;border:0;border-radius:24px;box-shadow:0 24px 60px rgba(20,18,15,.25)}
+.ea.th-chat .ea-ban .ea-icon{background:#1F1D1A;color:#F4F1EC;border-radius:50%}
+.ea.th-chat .ea-kick{color:#C8643B;font:600 16px Inter,sans-serif;letter-spacing:3px}
+.ea.th-chat .big{font-family:Inter,sans-serif;font-weight:700;text-transform:none;letter-spacing:-1px;color:#1F1D1A}
+.ea.th-chat .ea-msg{color:#5E584F}.ea.th-chat .ea-names span{background:#F1ECE4;color:#1F1D1A}
+.ea.th-chat .ea-tk .dim{background:rgba(244,241,236,.9)}.ea.th-chat .ea-tk .glow{display:none}
+.ea.th-chat .ea-tk .big{color:#1F1D1A;text-shadow:none;letter-spacing:-6px}.ea.th-chat .ea-tk .line{color:#5E584F;font-family:Inter,sans-serif;font-weight:500}
+.ea.th-chat .ea-vid{border:0;border-radius:24px}
+/* v45 Hero's Quest: parchment, gold and forest green (original art) */
+.ea.th-quest{--ek:#E6C65C}
+.ea.th-quest .ea-ban,.ea.th-quest .ea-crd{background:linear-gradient(180deg,#F3E8C8,#E2CF9B);color:#3B2A16;border:0;border-radius:6px;box-shadow:0 0 0 3px #3B2A16,0 0 0 7px #C9A24A,0 0 0 10px #2A1D0E,0 24px 60px rgba(0,0,0,.55)}
+.ea.th-quest .ea-ban .ea-icon{background:#1F4D2E;color:#F3E8C8;border-radius:6px;box-shadow:0 0 0 2px #C9A24A}
+.ea.th-quest .ea-kick{color:#2F6B3F;font-family:Cinzel,Georgia,serif;letter-spacing:5px}
+.ea.th-quest .big{font-family:Cinzel,Georgia,serif;color:#3B2A16;letter-spacing:2px}
+.ea.th-quest .ea-msg{color:#5A4526;font-family:Georgia,serif}.ea.th-quest .ea-names span{background:rgba(59,42,22,.1);color:#3B2A16}
+.ea.th-quest .nm{color:#1F4D2E}
+.ea.th-quest .ea-tk .dim{background:radial-gradient(circle at 50% 45%,rgba(20,48,31,.9),rgba(8,20,16,.88) 65%)}
+.ea.th-quest .ea-tk .big{font-family:Cinzel,Georgia,serif;background:linear-gradient(180deg,#FFF6D8,#F0D98A 55%,#B98B2E);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 0 #2A1D0E)}
+.ea.th-quest .ea-tk .ea-kick{color:#E6C65C}.ea.th-quest .ea-tk .line{color:#F3E8C8;font-family:Cinzel,Georgia,serif}.ea.th-quest .ea-tk .nm{color:#E6C65C}
+.ea.th-quest .ea-tk .ea-msg{color:#EFE3C2}
 /* in / out */
 @keyframes eaIn{from{opacity:0;transform:translate(-50%,-40px) scale(.92)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes eaInR{from{opacity:0;transform:translateX(120px)}to{opacity:1;transform:none}}
@@ -88,6 +110,7 @@
     coin: '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1 1.3-1.5 3-1.5s3 .7 3 1.8-1.3 1.6-3 2-3 1-3 2 1.3 1.8 3 1.8 3-.6 3-1.6"/>'
   };
   const ICON = { follow: 'follow', sub: 'star', resub: 'star', member: 'star', milestone: 'star', gift: 'gift', giftbomb: 'gift', giftsub: 'gift', giftmember: 'gift', bits: 'gem', powerup: 'gem', kicks: 'gem', redeem: 'star', raid: 'raid', host: 'raid', hypetrain: 'train', charity: 'heart2', shoutout: 'mega', superchat: 'coin', supersticker: 'coin' };
+  const KICK_Q = { follow: 'A NEW TRAVELLER', sub: 'JOINED THE GUILD', resub: 'GUILD VETERAN', gift: 'GIFTS FOR THE PARTY', giftbomb: 'TREASURE CHEST', bits: 'GEMS FOUND', raid: 'A PARTY ARRIVES', host: 'A PARTY ARRIVES', hypetrain: 'THE PARTY RALLIES', superchat: 'A GOLDEN OFFERING', kicks: 'GEMS FOUND' };
   const KICK = { follow: 'NEW FOLLOWER', sub: 'NEW SUB', resub: 'RESUB', gift: 'GIFTED SUBS', giftbomb: 'GIFT BOMB', giftsub: 'GIFTED SUB', bits: 'BITS', powerup: 'POWER-UP', redeem: 'CHANNEL POINTS', raid: 'INCOMING RAID', host: 'INCOMING HOST', hypetrain: 'HYPE TRAIN', charity: 'CHARITY', shoutout: 'SHOUT-OUT', kicks: 'KICKS', superchat: 'SUPER CHAT', supersticker: 'SUPER STICKER', member: 'NEW MEMBER', milestone: 'MEMBER MILESTONE', giftmember: 'GIFTED MEMBERSHIPS' };
   const ACC = { follow: '#3dff9a', sub: '#6c8cff', resub: '#6c8cff', member: '#6c8cff', milestone: '#6c8cff', gift: '#ff5fa2', giftbomb: '#b26bff', giftsub: '#ff5fa2', giftmember: '#ff5fa2', bits: '#b56bff', powerup: '#b56bff', kicks: '#53fc18', redeem: '#4dc3ff', raid: '#ff8a1f', host: '#53fc18', hypetrain: '#9146ff', charity: '#3dff9a', shoutout: '#4dc3ff', superchat: '#ff4d5e', supersticker: '#ff4d5e' };
   const svg = (k) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[ICON[k] || 'star'] + '</svg>';
@@ -112,7 +135,7 @@
   const names = (a) => (a.names && a.names.length ? '<div class="ea-names">' + a.names.map((n) => '<span>' + esc(n) + '</span>').join('') + '</div>' : '');
   const msg = (a) => (a.message ? '<div class="ea-msg">' + esc(a.message) + '</div>' : '');
   function build(a) {
-    const k = a.kind, kick = KICK[k] || String(a.label || '').toUpperCase();
+    const k = a.kind, kick = (theme === 'quest' && KICK_Q[k]) || KICK[k] || String(a.label || '').toUpperCase();
     if (a.look === 'takeover') {
       return '<div class="ea-tk"><div class="dim"></div><div class="glow"></div><div class="ea-kick">' + esc(kick) + '</div>' +
         '<div class="big">' + esc(a.names ? a.title : a.name) + '</div>' + (a.names ? '' : '<div class="line">' + titleHtml(a) + '</div>') + names(a) +
@@ -143,7 +166,7 @@
   function play(stage, a, finish) {
     const el = document.createElement('div');
     el.className = 'ea th-' + (theme || 'football') + ' look-' + a.look + ' k-' + a.kind;
-    if (!/^(football|elite|ets|heist)$/.test(theme)) el.style.setProperty('--ek', ACC[a.kind] || '#3dff9a');
+    if (!/^(football|elite|ets|heist|chat|quest)$/.test(theme)) el.style.setProperty('--ek', ACC[a.kind] || '#3dff9a');
     el.innerHTML = build(a);
     el.dataset.id = a.id || '';
     stage.appendChild(el);

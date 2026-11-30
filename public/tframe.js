@@ -19,16 +19,24 @@
 .tf.ets .rec i{width:10px;height:10px;border-radius:50%;background:#ff3b30;animation:tfBlink 1s steps(2) infinite}
 @keyframes tfBlink{50%{opacity:0}}
 .tf.heist .b{border:3px solid #ff4fd8;border-radius:6px;box-shadow:0 0 0 3px #1a0626,0 0 0 6px #3ee6ff,0 0 40px #ff4fd8,0 0 80px rgba(62,230,255,.4);animation:tfPulse 1.2s ease-in-out infinite}
+.tf.chat .b{border-radius:28px;box-shadow:0 0 0 8px rgba(250,248,244,.96),0 24px 60px rgba(20,18,15,.3)}
+.tf.chat .lab{left:50%;top:-58px;transform:translateX(-50%);font:600 18px Inter,sans-serif;letter-spacing:2px;color:#1F1D1A;background:rgba(250,248,244,.97);padding:8px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(20,18,15,.2)}
+.tf.quest .b{box-shadow:0 0 0 4px #3B2A16,0 0 0 10px #C9A24A,0 0 0 14px #2A1D0E,0 0 50px rgba(230,198,92,.35)}
+.tf.quest .c{position:absolute;width:28px;height:28px;background:#E6C65C;transform:rotate(45deg);box-shadow:0 0 0 3px #3B2A16}
+.tf.quest .c1{left:-21px;top:-21px}.tf.quest .c2{right:-21px;top:-21px}.tf.quest .c3{left:-21px;bottom:-21px}.tf.quest .c4{right:-21px;bottom:-21px}
+.tf.quest .lab{left:50%;top:-64px;transform:translateX(-50%);font:700 22px Cinzel,Georgia,serif;letter-spacing:5px;color:#3B2A16;background:linear-gradient(180deg,#F3E8C8,#E2CF9B);padding:6px 22px;box-shadow:0 0 0 3px #3B2A16,0 0 0 6px #C9A24A}
 @keyframes tfPulse{50%{box-shadow:0 0 0 3px #1a0626,0 0 0 6px #3ee6ff,0 0 70px #ff4fd8,0 0 120px rgba(62,230,255,.55)}}
 .tf.heist .lab{left:50%;top:-66px;transform:translateX(-50%);font:800 44px 'Barlow Condensed',sans-serif;letter-spacing:6px;color:#ffe3fa;text-shadow:0 0 8px #ff4fd8,0 0 22px #ff4fd8}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   let stage = null, el = null, S = { on: true, look: 'auto' }, theme = 'football', rect = null, onNow = false, offT = null;
-  function lookNow() { const L = S.look && S.look !== 'auto' ? S.look : theme; return /^(football|elite|ets|heist)$/.test(L) ? L : 'football'; }
+  function lookNow() { const L = S.look && S.look !== 'auto' ? S.look : theme; return /^(football|elite|ets|heist|chat|quest)$/.test(L) ? L : 'football'; }
   function html(L) {
     if (L === 'elite') return '<div class="b"></div><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><div class="lab">TANGIA</div>';
     if (L === 'ets') return '<div class="b"></div><div class="lab">Tangia · next exit</div><div class="rec"><i></i>REC</div>';
     if (L === 'heist') return '<div class="b"></div><div class="lab">TANGIA</div>';
+    if (L === 'chat') return '<div class="b"></div><div class="lab">Tangia</div>';
+    if (L === 'quest') return '<div class="b"></div><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><div class="lab">A WILD EVENT APPEARS</div>';
     return '<div class="b"></div><div class="lab"><b>TANGIA</b><span>LIVE INTERACTION</span></div>';
   }
   function draw() {

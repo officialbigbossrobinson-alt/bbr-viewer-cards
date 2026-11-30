@@ -171,6 +171,10 @@
   .xrp.g-ats .wall{background:radial-gradient(ellipse at 30% 20%,#12285c,#1d3f8f 60%)}.xrp.g-ats .wall .sweep{background:#0c6b35}.xrp.g-ats .wall .sweep2{background:#ffcc33}
   .xrps.g-ats .b1{background:#0c6b35}.xrps.g-ats .b3{background:#ffcc33}.xrps.g-ats .b2{background:linear-gradient(135deg,#12285c,#1d3f8f)}.xrps.g-ats .tx small{color:#ffcc33}
   /* v43 Elite Playoffs replay: black & gold */
+  .xrp.g-quest .edge{box-shadow:inset 0 0 0 12px #2A1D0E,inset 0 0 0 16px #C9A24A;border-top-color:#C9A24A}.xrp.g-quest .bug b{background:#1F4D2E;color:#F3E8C8;font-family:Cinzel,Georgia,serif}.xrp.g-quest .bug s{background:#2A1D0E}.xrp.g-quest .bug span{background:#F3E8C8;color:#3B2A16}
+  .xrps.g-quest .b1{background:#1F4D2E}.xrps.g-quest .b3{background:#C9A24A}.xrps.g-quest .b2{background:linear-gradient(135deg,#14301F,#0B1B2E)}.xrps.g-quest .tx b{font-family:Cinzel,Georgia,serif;color:#F3E8C8}.xrps.g-quest .tx small{color:#E6C65C;font-family:Cinzel,Georgia,serif}
+  .xrp.g-chat .edge{box-shadow:inset 0 0 0 12px #FAF8F4;border-radius:24px;border-top-color:#C8643B}.xrp.g-chat .bug b{background:#1F1D1A;color:#F4F1EC;font-family:Inter,sans-serif}.xrp.g-chat .bug s{background:#FAF8F4}.xrp.g-chat .bug span{background:#C8643B;color:#fff}
+  .xrps.g-chat .b1{background:#F4F1EC}.xrps.g-chat .b3{background:#C8643B}.xrps.g-chat .b2{background:#1F1D1A}.xrps.g-chat .tx b{font-family:Inter,sans-serif;color:#1F1D1A;text-transform:none}.xrps.g-chat .tx small{color:#C8643B;font-family:Inter,sans-serif}
   .xrp.g-elite .edge{box-shadow:inset 0 0 0 12px #0b0b0c,inset 0 0 0 15px #D9B45A;border-top-color:#D9B45A}
   .xrp.g-elite .fr.live{border-color:#D9B45A}.xrp.g-elite .fr .topbar{background:linear-gradient(135deg,#8a6a24 0%,#f6e3a1 22%,#c9a24a 45%,#fff2c2 58%,#b48a33 78%,#6e5219 100%)}.xrp.g-elite .tg.red{background:linear-gradient(135deg,#8a6a24 0%,#f6e3a1 22%,#c9a24a 45%,#fff2c2 58%,#b48a33 78%,#6e5219 100%);color:#16110a}.xrp.g-elite .tg.navy{background:#0b0b0c;color:#F3E7C9}
   .xrp.g-elite .bug b{background:linear-gradient(135deg,#8a6a24 0%,#f6e3a1 22%,#c9a24a 45%,#fff2c2 58%,#b48a33 78%,#6e5219 100%);color:#16110a}.xrp.g-elite .bug s{background:#0b0b0c}.xrp.g-elite .bug span{background:#F3E7C9;color:#16110a}.xrp.g-elite.frozen .bug b{background:#F3E7C9;color:#16110a}
@@ -528,6 +532,8 @@
     arc: { brand: 'RAIDER CAM', wm: 'ARC', word: 'RAID REPLAY', live: 'BACK TOPSIDE', gx: 'haz' },
     mgs: { brand: 'MISSION LOG', wm: 'MGS', word: 'MISSION REPLAY', live: 'MISSION RESUMED', gx: 'scan' },
     neon: { brand: 'BIGBOSSROBINSON', wm: 'BBR', word: 'REPLAY', live: 'LIVE', gx: '' },
+    chat: { brand: 'BIGBOSSROBINSON', wm: 'BBR', word: 'Replay', live: 'Back live', gx: '' },
+    quest: { brand: 'THE QUEST LOG', wm: 'QUEST', word: 'A TALE RETOLD', live: 'BACK TO THE QUEST', gx: '' },
   };
   const rpg = (g) => RPG[g] || RPG.football;
   function rpSting(out, music, style) {
