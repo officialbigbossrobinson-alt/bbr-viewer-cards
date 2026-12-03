@@ -1345,7 +1345,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <div class="row">
         <div><label for="crSecs">Roll length (seconds, match your end video)</label><input type="number" id="crSecs" min="15" max="600" style="width:110px"></div>
         <div><label for="crTeaser">Post-credits line</label><input id="crTeaser" placeholder="e.g. Next stream: Thursday 7pm"></div>
-        <label class="tog"><input type="checkbox" id="crAuto"> Start when the scene goes on air</label>
+        <label class="tog"><input type="checkbox" id="crAuto"> Roll by themselves when OBS switches to the credits scene</label>
       </div>
       <div class="actions"><button class="primary" id="crSave">Save</button><button id="crPlay">Roll them now</button><button id="crShot">Picture to share</button><span class="state" id="crSaved"></span></div>
       <div id="crPreview" class="help"></div>
@@ -1373,7 +1373,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <div class="bl-top"><h2 style="margin:0">Nominees</h2><button id="blHide" aria-pressed="false">Hide standings</button></div>
       <p class="help">The number is what chat types. Only you see the votes here (unless you show them on stream). Numbers can't be moved while voting is open.</p>
       <div style="overflow-x:auto"><table class="mini bl-table"><thead><tr><th>No.</th><th>Nominee</th><th>Position · club</th><th class="bl-std">Votes</th><th></th></tr></thead><tbody id="blRows"></tbody></table></div>
-      <div class="bl-add"><label>Name <input id="blName" maxlength="40" placeholder="Player name"></label><label>Position <input id="blPos" maxlength="8" placeholder="ST" style="width:90px"></label><label>Club <input id="blClub" maxlength="40" placeholder="Bosshausens"></label><label>Their Twitch <input id="blTw" maxlength="40" placeholder="twitch name (optional)"></label><button id="blAdd">Add</button></div>
+      <div class="bl-add"><label>Name <input id="blName" maxlength="40" placeholder="Player name"></label><label>Position <input id="blPos" maxlength="8" placeholder="ST" style="width:90px"></label><label>Club <input id="blClub" maxlength="40" placeholder="The Diamond Dogs"></label><label>Their Twitch <input id="blTw" maxlength="40" placeholder="twitch name (optional)"></label><button id="blAdd">Add</button></div>
       <p class="help">Link a nominee's Twitch account and they can't vote for themselves (Edit also has Kick and YouTube). Accounts you've linked as the same person count too.</p>
     </section>
     <section data-tab="ballon" class="card">
@@ -2044,11 +2044,12 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
     </section>
     <section data-tab="starting" class="card">
       <h2>Countdown &amp; kick-off</h2>
+      <div class="actions ss-look"><label style="margin:0"><b>Screen look</b> <select id="ssLook"></select></label><span class="state" id="ssLookNow" role="status"></span></div>
       <div class="cc-grid">
         <label>Minutes <input type="number" id="ssMins" min="0" max="59"></label>
         <label>Seconds <input type="number" id="ssSecs" min="0" max="59"></label>
         <label>Big title (empty = the game's own, see Words) <input id="ssTitle" maxlength="30" placeholder="STARTING SOON"></label>
-        <label>Tonight line (empty = the game you're playing) <input id="ssTonight" maxlength="60" placeholder="FC 27 PRO CLUBS · BOSSHAUSENS"></label>
+        <label>Tonight line (empty = the game you're playing) <input id="ssTonight" maxlength="60" placeholder="FC 27 PRO CLUBS · THE DIAMOND DOGS"></label>
         <label>Start the countdown when OBS switches to <select id="ssStartScene"></select></label>
         <label>At 0:00 switch OBS to <select id="ssScene"></select></label>
         <label>Wait before switching (seconds) <input type="number" id="ssDelay" min="0" max="30"></label>
@@ -2082,10 +2083,11 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
     </section>
     <section data-tab="starting" class="card" style="grid-column:1/-1">
       <h2>Background pictures</h2>
-      <p class="help">Upload up to 12 (PNG, JPG or WEBP, ideally 1920 × 1080). Pick one, rotate through them all, or use the built-in Boss Sports News set.</p>
+      <p class="help">Upload up to 12 (PNG, JPG or WEBP, ideally 1920 × 1080). Pick one, rotate through them all, use the built-in set for the screen look, or choose <b>No picture</b> for a plain background.</p>
       <div class="actions"><label style="margin:0">Add a picture <input type="file" id="ssFile" accept="image/png,image/jpeg,image/webp"></label>
         <label>Show <select id="ssPic"></select></label><label>Change every (seconds) <input type="number" id="ssRot" min="5" max="300" style="width:90px"></label>
         <label class="tog" style="margin:0"><input type="checkbox" id="ssZoom"> <span>Slow zoom</span></label></div>
+      <div class="actions"><button class="primary" id="ssPicSave">Save</button><span class="state" id="ssPicMsg" role="status"></span></div>
       <div id="ssPics" class="ss-pics"></div>
     </section>
     <section data-tab="bp" class="card">
@@ -2995,7 +2997,7 @@ async function loadSs(d) {
   $('ssFound').innerHTML = !F.obs ? '<b>OBS isn\'t connected</b>, so the app can\'t see your scenes. The countdown still starts by itself when OBS shows the Starting Soon screen, or press START.'
     : F.scenes && F.scenes.length ? '<span style="color:#8EEBBF">✓</span> Found the Starting Soon screen in OBS scene' + (F.scenes.length > 1 ? 's' : '') + ' <b>' + F.scenes.map(esc).join('</b>, <b>') + '</b>: switching to ' + (F.scenes.length > 1 ? 'any of them' : 'it') + ' starts the countdown and the music.' + (S.scene && !inObs(S.scene) ? ' <span style="color:#F7CF86">At 0:00 it should switch to <b>' + esc(S.scene) + '</b>, but OBS has no scene called that: pick one below.</span>' : '')
     : '<span style="color:#F7CF86">No OBS scene has the Starting Soon screen yet.</span> Add a Browser Source with <code>http://localhost:' + location.port + '/starting</code> (1920 × 1080) to your Starting Soon scene' + (S.startScene && !inObs(S.startScene) ? ', or pick your scene below (OBS has no scene called <b>' + esc(S.startScene) + '</b>)' : '') + '.';
-  $('ssPic').innerHTML = '<option value="bsn">Boss Sports News set (built in)</option>' + (S.pics.length > 1 ? '<option value="rotate">Rotate through all my pictures</option>' : '') + S.pics.map((p, i) => '<option value="' + p.id + '">My picture ' + (i + 1) + '</option>').join('');
+  $('ssPic').innerHTML = '<option value="none">No picture (plain background)</option><option value="bsn">Built-in pictures for the screen look</option>' + (S.pics.length > 1 ? '<option value="rotate">Rotate through all my pictures</option>' : '') + S.pics.map((p, i) => '<option value="' + p.id + '">My picture ' + (i + 1) + '</option>').join('');
   $('ssPic').value = S.pic;
   $('ssPics').innerHTML = d.S.pics.map((u, i) => '<div class="ss-pic' + (d.S.picIds[i] === S.pic ? ' on' : '') + '"><img src="' + esc(u) + '" alt="Background picture ' + (i + 1) + '"><div><button data-ssuse="' + d.S.picIds[i] + '">Use</button><button data-ssdel="' + d.S.picIds[i] + '">Remove</button></div></div>').join('') || '<p class="help">No pictures yet: the Boss Sports News set shows.</p>';
   document.querySelectorAll('[data-ssuse]').forEach((b) => { b.onclick = () => ssPost({ settings: { pic: b.dataset.ssuse } }); });
@@ -3288,8 +3290,9 @@ $('ssReset').onclick = () => ssPost({ action: 'reset' }); $('ssLive').onclick = 
 $('ssTest').onclick = () => ssPost({ action: 'test' }, 'Watch the screen: a few of your cards say hello');
 $('ssSave').onclick = async () => { await ssPost({ settings: { mins: $('ssMins').value, secs: $('ssSecs').value, title: $('ssTitle').value, tonight: $('ssTonight').value, startScene: $('ssStartScene').value, scene: $('ssScene').value, switchDelay: $('ssDelay').value, alerts: $('ssAlerts').value,
   autoStart: $('ssAutoStart').checked, autoSwitch: $('ssAuto').checked, chatCountdown: $('ssChatCd').checked, chat: $('ssChat').checked, arrivals: $('ssArr').checked, spotlight: $('ssSpot').checked, cardsStat: $('ssStat').checked, socials: $('ssSoc').checked, ticker: $('ssTick').checked } }); $('ssSaved').textContent = 'Saved'; };
-$('ssPic').onchange = () => ssPost({ settings: { pic: $('ssPic').value } });
-$('ssRot').onchange = () => ssPost({ settings: { rotateSecs: $('ssRot').value } }); $('ssZoom').onchange = () => ssPost({ settings: { zoom: $('ssZoom').checked } });
+// v46: the background saves as soon as you change it, and the Save button saves all three and says so
+async function ssPicSave() { await ssPost({ settings: { pic: $('ssPic').value, rotateSecs: $('ssRot').value, zoom: $('ssZoom').checked } }); $('ssPicMsg').textContent = 'Saved ' + new Date().toLocaleTimeString().slice(0, 5); }
+$('ssPic').onchange = ssPicSave; $('ssRot').onchange = ssPicSave; $('ssZoom').onchange = ssPicSave; $('ssPicSave').onclick = ssPicSave;
 $('ssFile').onchange = () => { const f = $('ssFile').files[0]; if (!f) return; if (f.size > 15e6) { $('ssMsg').textContent = 'Too big (max 15 MB)'; return; } const r = new FileReader(); r.onload = () => ssPost({ upload: r.result }, 'Picture added'); r.readAsDataURL(f); $('ssFile').value = ''; };
 setInterval(() => { if (document.querySelector('[data-tab="starting"]:not(.hide)')) loadSs(); }, 2000);
 // ===== v35: Giveaway list (!giveaway) =====
@@ -3497,12 +3500,16 @@ async function loadSw(r) {
   const opts = Object.keys(r.defaults).map((k) => '<option value="' + k + '">' + esc(r.looks[k] || k) + '</option>').join('');
   const keep = $('swEdit').value;
   $('swLook').innerHTML = '<option value="auto">The game I\'m playing (automatic)</option>' + opts; $('swLook').value = r.look;
+  // v46: the same choice at the top of the page, with FC 27 named
+  $('ssLook').innerHTML = '<option value="auto">Follow the game I\'m playing</option>' + Object.keys(r.defaults).map((k) => '<option value="' + k + '">' + esc(k === 'football' ? 'FC 27 / football (Boss Sports News)' : (r.looks[k] || k)) + '</option>').join(''); $('ssLook').value = r.look;
+  $('ssLookNow').textContent = 'On screen now: ' + (r.looks[r.now] || r.now);
   $('swEdit').innerHTML = opts; $('swEdit').value = keep && r.defaults[keep] ? keep : r.now;
   $('swNow').textContent = 'On screen now: ' + (r.looks[r.now] || r.now) + ' words' + (r.game ? ' (game: ' + r.game + ')' : '') + ' · "' + r.words.clock + '"';
   swGrid();
 }
 $('swEdit').onchange = swGrid;
 $('swLook').onchange = async () => loadSw(await post('/api/starting-words', { look: $('swLook').value }));
+$('ssLook').onchange = async () => { const r = await post('/api/starting-words', { look: $('ssLook').value }); loadSw(r); $('ssLookNow').textContent = 'Saved · on screen now: ' + (r.looks[r.now] || r.now); };
 $('swSave').onclick = async () => { const f = {}; document.querySelectorAll('[data-swf]').forEach((i) => { f[i.dataset.swf] = i.value; }); const r = await post('/api/starting-words', { custom: { [$('swEdit').value]: f } }); $('swMsg').textContent = 'Saved'; loadSw(r); };
 $('swReset').onclick = async () => { const r = await post('/api/starting-words', { reset: $('swEdit').value }); $('swMsg').textContent = 'Back to the defaults'; loadSw(r); };
 async function loadGfx(d) { d = d || await fetch('/api/gfx').then((r) => r.json()).catch(() => null); if (!d) return; $('gfxMode').value = d.mode; $('gfxState').textContent = d.light ? 'Light graphics ON' + (d.auto ? ' (OBS was dropping frames)' : '') : 'Full graphics'; }

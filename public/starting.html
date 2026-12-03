@@ -10,6 +10,7 @@
   #bg{position:absolute;inset:0;overflow:hidden}
   #bg .lay{position:absolute;inset:-2%;background-size:cover;background-position:center;opacity:0;transition:opacity 1.6s ease}
   #bg .lay.on{opacity:1}
+  body.nopic #bg{background:radial-gradient(ellipse at 50% 35%,#1a2030 0%,#0a0c12 70%)} body.nopic.jc #bg{background:#F4F1EC} body.nopic.quest #bg{background:radial-gradient(ellipse at 50% 35%,#1d2a1c 0%,#0b100b 70%)} body.nopic.elite #bg{background:radial-gradient(ellipse at 50% 35%,#1a1710 0%,#080706 70%)}
   body.zoom #bg .lay.on{animation:kb 34s ease-in-out infinite alternate}
   @keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.09) translate(-1.5%,-1%)}}
   .bsnset{background:radial-gradient(ellipse at 30% 20%,#16337a,#0d2459 45%,#061233)}
@@ -375,6 +376,8 @@
     const key = JSON.stringify([S.pic, list, S.rotateSecs, ETS, HEIST, ELITE, CHAT, QUEST]);
     if (key === picKey) return; picKey = key;
     clearInterval(picT); $('bg').innerHTML = '';
+    if (S.pic === 'none') { document.body.classList.add('nopic'); return; }   // v46: plain background, no picture
+    document.body.classList.remove('nopic');
     if (!list.length) { const d = document.createElement('div'); if (CHAT) { d.className = 'lay on chset'; d.innerHTML = '<div class="blob" style="left:-120px;top:-80px;width:720px;height:720px;background:#F1C9A8"></div><div class="blob" style="right:-160px;bottom:-200px;width:820px;height:820px;background:#C9D8C5;animation-delay:-9s"></div><div class="blob" style="left:760px;top:520px;width:420px;height:420px;background:#E9D7C4;animation-delay:-4s"></div><div class="grain"></div><div class="line"></div>'; } else if (QUEST) { d.className = 'lay on qset'; d.innerHTML = '<div class="stars"></div><div class="moon"></div><div class="mtn"></div><div class="castle"></div><div class="mist"></div><div class="trees"></div>' + [[180, 700], [420, 820], [760, 760], [1040, 880], [1500, 720], [1720, 850], [300, 960], [1260, 980]].map((p, i) => '<div class="fly" style="left:' + p[0] + 'px;top:' + p[1] + 'px;animation-delay:-' + (i * 1.3) + 's"></div>').join(''); } else if (HEIST) { d.className = 'lay on hxset'; d.innerHTML = '<div class="sun"></div><div class="city"></div><div class="win"></div><div class="sea"></div><div class="glint"></div><div class="road"></div><div class="dash"></div><div class="palm" style="left:1300px;height:520px"></div><div class="palm" style="left:1420px;height:430px;animation-delay:-2s"></div><div class="palm" style="left:1840px;height:560px;animation-delay:-4s"></div>'; } else if (ELITE) { d.className = 'lay on elset'; d.innerHTML = '<div class="beam" style="left:180px;transform:rotate(14deg);--r2:8deg"></div><div class="beam" style="left:760px;transform:rotate(-6deg);--r2:-12deg;animation-delay:-3s"></div><div class="beam" style="left:1380px;transform:rotate(-16deg);--r2:-9deg;animation-delay:-6s"></div><div class="dust"></div><div class="floor"></div><div class="wm">' + (window.BBR_CREST ? window.BBR_CREST(760) : '') + '</div>'; } else if (ETS) { d.className = 'lay on etsset'; d.innerHTML = '<div class="hills"></div><div class="rail"></div><div class="road"></div><div class="dash"></div><div class="edge"></div><div class="post" style="left:60px"></div><div class="post" style="left:1222px"></div><div class="gantry"></div>'; } else { d.className = 'lay on bsnset'; d.innerHTML = '<div class="sw"></div><div class="sw2"></div><div class="wm">BSN</div>'; } $('bg').appendChild(d); return; }
     const lays = list.map((u) => { const d = document.createElement('div'); d.className = 'lay'; d.style.backgroundImage = 'url("' + u + '")'; $('bg').appendChild(d); return d; });
     picIdx = 0; lays[0].classList.add('on');
@@ -506,8 +509,17 @@
     $('chat').classList.toggle('hide', !S.chat); $('arr').classList.toggle('hide', !S.arrivals);
     bg(); arrivals(); spot(); clock(); ticker(!!S.ticker);
     // v30: music while the countdown is on (fades out at kick-off)
-    MUSIC.set(a.on && !a.ended ? (a.music || {}) : { on: false });
+    // v46: and as soon as the screen is on air in OBS (before the countdown starts). Not during the kick-off wipe.
+    music();
   }
+  let shown = false;   // OBS says this browser source is on air
+  function music() {
+    const a = st; if (!a) return;
+    const fresh = a.ended && a.endedAgo != null && a.endedAgo < 120000;
+    const play = !fresh && ((a.on && !a.ended) || a.onAir || shown);
+    MUSIC.set(play ? (a.music || {}) : { on: false });
+  }
+  window.addEventListener('obsSourceActiveChanged', function (ev) { shown = !!(ev && ev.detail && ev.detail.active); music(); });
   function load() { fetch('/api/starting').then((r) => r.json()).then(apply).catch(() => setTimeout(load, 3000)); }
   load();
   // v43: the playoff run under the title on Playoff night

@@ -8,8 +8,6 @@
       shirt: { base: '#8fd0ff', alt: '#ffffff', trim: '#1d4fa8', pattern: 'brush', text: '#0d2a66' }, shorts: { base: '#132a5e', trim: '#8fd0ff' }, socks: { base: '#f4f7fb', band: '#132a5e' } },
     { id: 'allireland', name: 'All Ireland', words: ['ireland', 'ai', 'allireland'], ui: '#16a34a',
       shirt: { base: '#0f6b34', alt: '#13823f', trim: '#ff8a1c', pattern: 'tricolour', text: '#ffffff' }, shorts: { base: '#f4f4f2', trim: '#0f6b34' }, socks: { base: '#0f6b34', band: '#ff8a1c' } },
-    { id: 'bosshausens', name: 'The Bosshausens', words: ['boss', 'bosshausens'], ui: '#d4a537',
-      shirt: { base: '#0f0e0c', alt: '#c9a24a', trim: '#d9b45a', pattern: 'pinstripe', text: '#e6c46a' }, shorts: { base: '#100f0d', trim: '#c9a24a' }, socks: { base: '#100f0d', band: '#c9a24a' } },
     { id: 'danhausens', name: 'The Danhausens', words: ['dan', 'danhausens'], ui: '#e3132c',
       shirt: { base: '#151112', alt: '#d6121f', trim: '#ff2a36', pattern: 'slash', text: '#ffffff' }, shorts: { base: '#151112', trim: '#d6121f' }, socks: { base: '#151112', band: '#d6121f' } },
     { id: 'mresports', name: 'Mr Esports', words: ['esports', 'mre', 'mresports'], ui: '#22d3ee',
@@ -20,8 +18,6 @@
       shirt: { base: '#f6f4ee', alt: '#c9a24a', trim: '#c9a24a', pattern: 'chevron', text: '#1a1a1a' }, shorts: { base: '#f6f4ee', trim: '#c9a24a' }, socks: { base: '#f6f4ee', band: '#c9a24a' } },
     { id: 'diamonddogs', name: 'The Diamond Dogs', words: ['dogs', 'diamond', 'dd'], ui: '#2f7bff',
       shirt: { base: '#0f1219', alt: '#2f6fe0', trim: '#4d8dff', pattern: 'argyle', text: '#ffffff' }, shorts: { base: '#10131a', trim: '#2f6fe0' }, socks: { base: '#10131a', band: '#2f6fe0' } },
-    { id: 'passtheball', name: 'PasstheBall UTD', words: ['ptb', 'passtheball', 'utd'], ui: '#ffd400',
-      shirt: { base: '#ffd21a', alt: '#1f4fbf', trim: '#1f4fbf', pattern: 'stripes', text: '#ffffff' }, shorts: { base: '#1f4fbf', trim: '#ffd21a' }, socks: { base: '#1f4fbf', band: '#ffd21a' } },
     { id: 'liquidsnakers', name: 'Liquid Snakers', words: ['snakers', 'liquid', 'ls'], ui: '#14b8a6',
       shirt: { base: '#0c1513', alt: '#14b8a6', trim: '#2ee6cf', pattern: 'waves', text: '#ffffff' }, shorts: { base: '#0d1413', trim: '#14b8a6' }, socks: { base: '#0d1413', band: '#14b8a6' } },
     { id: 'belfastocelots', name: 'Belfast Ocelots', words: ['ocelots', 'belfast', 'bo'], ui: '#ff9500',
@@ -37,7 +33,7 @@
   };
   const all = () => KITS.concat(Object.values(EXTRA));
   const byId = (id) => all().find((k) => k.id === id) || null;
-  // match a typed club name ("Bosshausens", "diamond dogs") to a kit
+  // match a typed club name ("Diamond Dogs", "pogs in net") to a kit
   const find = (txt) => {
     const t = String(txt || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     if (!t) return null;

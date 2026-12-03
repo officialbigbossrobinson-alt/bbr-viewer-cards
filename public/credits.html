@@ -66,7 +66,7 @@
   }
   async function roll(secs) {
     if (rolling && anim) anim.cancel();
-    await load(); build();
+    rolling = true; await load(); build();
     const total = Math.max(15, +secs || D.secs || 60), post = 9, run = Math.max(8, total - post) * 1000;
     const height = $('roll').scrollHeight;
     document.body.classList.add('on'); rolling = true;
@@ -103,7 +103,20 @@
   // ---- when to roll ----
   try { const es = new EventSource('/events?page=credits'); es.onmessage = (m) => { try { const a = JSON.parse(m.data); if (a.type === 'credits' && a.action === 'roll') roll(a.secs); } catch (e) { /* ignore */ } }; } catch (e) { /* ignore */ }
   if (window.obsstudio) {
-    window.addEventListener('obsSourceActiveChanged', (e) => { if (e.detail && e.detail.active) { load().then(() => { if (D.settings && D.settings.auto) roll(); }); } else reset(); });
+    // v46: the app rolls them (it also watches OBS for the credits scene). If the app doesn't answer, roll here anyway.
+    let fb = null;
+    window.addEventListener('obsSourceActiveChanged', (e) => {
+      clearTimeout(fb);
+      if (!(e.detail && e.detail.active)) return reset();
+      load().then(() => {
+        if (!(D.settings && D.settings.auto)) return;
+        fetch('/api/credits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ onair: true }) }).then((r) => r.json())
+          .then((r) => { if (r && r.rolling) fb = setTimeout(() => { if (!rolling) roll(); }, 30000); else if (!rolling) roll(); })
+          .catch(() => { if (!rolling) roll(); });
+      }).catch(() => {});
+    });
+    // the page was (re)loaded while the credits were already rolling (OBS "refresh when the scene becomes active")
+    load().then(() => { if (D && D.liveRoll && !rolling) roll(D.liveRoll.secs); }).catch(() => {});
   } else if (Q.get('play')) roll(+Q.get('secs') || 0);
   else { const h = $('help'); h.hidden = false; h.textContent = 'BBR Credits: add this page as a Browser Source on your end screen. It rolls when that scene goes live. Preview: add ?play=1 to the address.'; }
 })();

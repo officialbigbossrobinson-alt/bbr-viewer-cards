@@ -3,7 +3,7 @@
 window.PEN3D = (function () {
   'use strict';
   let cfg = { on: false, replays: true, cams: true, lightClassic: true, credit: true, preload: true, quality: 'balanced', tod: 'random' }, light = false;
-  let root = null, a0 = null, kits = ['bosshausens', 'diamonddogs'], zonesEl = null, cur = null, frameJobs = [], creditEl = null;
+  let root = null, a0 = null, kits = ['diamonddogs', 'pogsinnet'], zonesEl = null, cur = null, frameJobs = [], creditEl = null;
   const M = () => G3.M;
   const now = () => performance.now();
   // old penalty-scene units (goal 746 wide, spot 1100 out) -> stadium units
@@ -36,8 +36,8 @@ window.PEN3D = (function () {
   // ---------- kits ----------
   function pickKits(a) {
     const K = window.KITS;
-    if (a.teams && a.teams.sides) return a.teams.sides.slice(0, 3).map((s, i) => s.kit || (K.find(s.name) || {}).id || (K.byId(s.id) || {}).id || (i ? 'diamonddogs' : 'bosshausens'));
-    if (a.boss) { let k = K.pair()[0]; if (k.id === 'bosshausens') k = K.byId('diamonddogs'); return [k.id, 'bosshausens']; }
+    if (a.teams && a.teams.sides) return a.teams.sides.slice(0, 3).map((s, i) => s.kit || (K.find(s.name) || {}).id || (K.byId(s.id) || {}).id || (i ? 'pogsinnet' : 'diamonddogs'));
+    if (a.boss) { let k = K.pair()[0]; if (k.id === 'diamonddogs') k = K.byId('pogsinnet'); return [k.id, 'diamonddogs']; }   // v46: the Boss plays for the Diamond Dogs
     return K.pair().map((k) => k.id);
   }
   const shortName = (s) => String(s || '').replace(/^@/, '').slice(0, 12);

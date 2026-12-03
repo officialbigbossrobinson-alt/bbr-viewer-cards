@@ -1,4 +1,16 @@
-WHAT'S NEW IN v45 (Just Chatting + Hero's Quest themes, Screen switches, screen music)
+WHAT'S NEW IN v46 (Starting Soon fixes, credits roll by themselves, The Diamond Dogs only)
+   - Starting Soon > Countdown: new "Screen look" picker at the top. Pick "FC 27 / football" or
+     any look, or "Follow the game". Playing FC 27 now always gives the FC 27 screen, even with the
+     Just Chatting or Hero's Quest theme on. Stream Deck: /control/starting-look?look=football
+   - Starting Soon music starts as soon as the screen is on air in OBS, not only once the
+     countdown runs. It fades out at kick-off.
+   - Background pictures: "No picture (plain background)" option, and a Save button.
+   - End credits roll by themselves when OBS switches to the scene with the credits in it
+     (Credits > "Roll by themselves..."), even if OBS reloads the page when the scene opens.
+   - Only one club now: The Diamond Dogs (ticker, results, squad, 3D kits, placeholders).
+     Your saved settings are cleaned up once on the first start.
+
+WHAT WAS NEW IN v45 (Just Chatting + Hero's Quest themes, Screen switches, screen music)
    - Theme page: Just Chatting (clean, minimal) and Hero's Quest (fantasy adventure, for Zelda).
      Both pick themselves from your Twitch category / game when "Switch by itself" is on.
    - Live > Screen switches: tap anything on the picture of your stream to hide it or bring it
@@ -473,7 +485,7 @@ WHAT'S NEW IN v28.1
      sharpness and 30 fps while chat aims, 60 fps when the ball moves. Parts of the stadium off camera
      aren't drawn, waiting players update less often, shirts are prepared during the line-up.
      About 60% less work per frame for the overlay with 11 players on screen.
-   - Beat the Boss uses the 3D players (the Boss in Bosshausens, #BOSS on his back).
+   - Beat the Boss uses the 3D players (the Boss in The Diamond Dogs kit, #BOSS on his back).
 
 WHAT'S NEW IN v28 (3D stadium for the penalty games: Battles > Team shootout > 3D stadium)
    - 3D STADIUM: the 1 v 1 shootout, Beat the Boss and the 3 v 3 / 5 v 5 team shootouts are now
@@ -481,9 +493,9 @@ WHAT'S NEW IN v28 (3D stadium for the penalty games: Battles > Team shootout > 3
      floodlights, a crowd in the stands, and the ad boards say BIGBOSSROBINSON / BSN /
      !JOIN THE SHOOTOUT. The scoreboard, cards and chat bars sit on top as before.
    - YOUR PRO CLUBS KITS: all 12 of your clubs (Pogs in Net, Pogs on Wing, All Ireland, The
-     Bosshausens, The Danhausens, Mr Esports, 1916 Rising, The Elitehausens, The Diamond Dogs,
-     PasstheBall UTD, Liquid Snakers, Belfast Ocelots) have their kit on the players. The shooter's
-     name and card rating are printed on the back of the shirt. The Boss always wears Bosshausens.
+     The Danhausens, Mr Esports, 1916 Rising, The Elitehausens, The Diamond Dogs,
+     Liquid Snakers, Belfast Ocelots) have their kit on the players. The shooter's
+     name and card rating are printed on the back of the shirt. The Boss always wears The Diamond Dogs.
    - NO MORE "TEAM RED v TEAM BLUE": team shootouts draw two of your clubs at random (or the two
      you choose). Chat joins with the club's word: !join boss, !join dogs, !join net, !join wing,
      !join ireland, !join dan, !join esports, !join rising, !join elite, !join ptb, !join snakers,

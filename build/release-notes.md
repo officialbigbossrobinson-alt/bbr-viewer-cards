@@ -1,7 +1,7 @@
-Version 45: Just Chatting + Hero's Quest themes, Screen switches, easier screen music.
+Version 46: Starting Soon fixes, credits that roll by themselves, The Diamond Dogs only.
 
-- NEW theme: Just Chatting. Clean and minimal: warm white, one accent colour, lots of space, no ticker along the bottom. Starting Soon, Be Right Back, Big Cam (Calm lounge), alerts, chat, the Tangia frame, the giveaway meter and replays all follow it. Picks itself when your category is Just Chatting.
-- NEW theme: Hero's Quest (for Zelda games). Fantasy adventure: a night forest with a castle on the hill, fireflies, parchment and gold, a QUEST LOG ticker, and ten hearts that fill up as the Starting Soon countdown runs. BRB is a campfire camp, Big Cam a forest grove, alerts say things like "A NEW TRAVELLER" and "A PARTY ARRIVES". Original art (no Nintendo logos or characters). Picks itself for Zelda games.
-- NEW: Live > Screen switches. A picture of your stream with everything that can be on it: tap a thing to hide it or bring it back. One-tap screens: Everything on, Game only, Just chatting, Hide everything. Save your own (up to 8) and they become buttons on the Stream Deck and in the dock. The dock has a new Screen tab.
-- Music: tick or untick a song on Starting Soon / BRB / Big Cam and it saves by itself. Every song has a Delete button. Photos & music has all three screens' music in one place.
-- Stream Deck: theme keys for Just Chatting, Hero's Quest and "follow the game", plus a Screen page.
+- FIXED: you couldn't get the FC 27 Starting Soon screen with the Just Chatting / Hero's Quest theme on. The game you're playing now wins, and there's a new "Screen look" picker at the top of Starting Soon (FC 27 / football, any other look, or follow the game). Stream Deck: /control/starting-look?look=football.
+- FIXED: Starting Soon music didn't play until the countdown was running. It now starts as soon as the screen is on air in OBS, and fades out at kick-off.
+- NEW: "No picture (plain background)" for the Starting Soon background, and a Save button on the Background pictures card.
+- FIXED: the end credits didn't roll by themselves. The app now watches OBS for the scene with the credits in it and rolls them when you switch to it, and a credits page that OBS reloads joins in.
+- Only one club: The Diamond Dogs. The Bosshausens and PassTheBall Utd are gone from the ticker, results, squad, 3D kits and examples, and from your saved settings (cleaned up once).

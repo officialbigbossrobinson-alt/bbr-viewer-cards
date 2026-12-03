@@ -18,7 +18,7 @@ const TU = require('./lib/tuning');
 const { OBS } = require('./lib/obs');
 const { Diag } = require('./lib/diag');
 const { BSN, BSN_IMAGES, normTokens, fillStory, LEFTOVER_RE } = require('./lib/bsn');
-const APP_VERSION = '45';
+const APP_VERSION = '46';
 const ARCX = require('./lib/arc');
 const RLX = require('./lib/race');
 const BTX = require('./lib/battle');
@@ -35,6 +35,18 @@ try { cfg = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8')); } catch (e) { /* firs
 const PORT = Number(process.env.PORT || cfg.port || 3000);
 const saveCfg = () => fs.writeFileSync(CFG_FILE, JSON.stringify(cfg, null, 2));
 if (TU.migrate(cfg)) saveCfg();
+// v46: one club now: The Diamond Dogs (the Bosshausens and PassTheBall Utd are gone from the saved settings too)
+function clubs46(c) {
+  if (c.clubs46) return false; c.clubs46 = 1;
+  const gone = (x) => /bosshausen|pass\s*the\s*ball/i.test(String(x || ''));
+  try { if (c.bsn && c.bsn.squad && Array.isArray(c.bsn.squad.clubs)) { c.bsn.squad.clubs = c.bsn.squad.clubs.filter((x) => !gone(x)); if (!c.bsn.squad.clubs.length) c.bsn.squad.clubs = ['THE DIAMOND DOGS']; } } catch (e) { /* ignore */ }
+  try { if (c.squad2 && gone(c.squad2.clubName)) c.squad2.clubName = 'THE DIAMOND DOGS'; } catch (e) { /* ignore */ }
+  try { if (c.results && Array.isArray(c.results.teams)) for (const t of c.results.teams) if (gone(t.name)) { t.name = 'The Diamond Dogs'; t.short = 'DD'; t.color = '#2f7bff'; } } catch (e) { /* ignore */ }
+  try { if (c.teamPens && Array.isArray(c.teamPens.clubs) && c.teamPens.clubs.some(gone)) delete c.teamPens.clubs; } catch (e) { /* ignore */ }
+  try { if (c.starting && gone(c.starting.tonight)) c.starting.tonight = ''; } catch (e) { /* ignore */ }
+  return true;
+}
+if (clubs46(cfg)) { try { saveCfg(); } catch (e) { /* first run: saved later */ } }
 let TV = TU.apply(cfg);   // game tuning from the settings page
 // card rules: config.json "rules" plus Game tuning > Viewer cards
 const rulesNow = () => S.mergeRules(Object.assign({}, cfg.rules, { cards: TV.cards }));
@@ -472,7 +484,7 @@ function chooseMode(requested, peek) {
 // ---------- team shootout (3 v 3 / 5 v 5) ----------
 function tpS() { const c = cfg.teamPens || {}; return { size: c.size === 3 ? 3 : 5, make: ['redblue', 'platform', 'clubs', 'random'].includes(c.make) ? c.make : 'redblue', order: ['rating', 'joined', 'captain'].includes(c.order) ? c.order : 'rating',
   subsFirst: c.subsFirst !== false, boosts: c.boosts !== false, ticker: c.ticker !== false, rotate: !!c.rotate, joinSecs: [30, 45, 60, 90, 120].includes(+c.joinSecs) ? +c.joinSecs : 60,
-  clubs: Array.isArray(c.clubs) && c.clubs.length === 2 && c.clubs.every((x) => String(x || '').trim()) ? c.clubs.map((x) => String(x).trim().slice(0, 18)) : ['Bosshausens', 'Diamond Dogs'],
+  clubs: Array.isArray(c.clubs) && c.clubs.length === 2 && c.clubs.every((x) => String(x || '').trim()) ? c.clubs.map((x) => String(x).trim().slice(0, 18)) : ['Diamond Dogs', 'The Rivals'],
   winPts: c.winPts != null ? Math.max(0, Math.min(20, Math.round(+c.winPts) || 0)) : 3, losePts: c.losePts != null ? Math.max(0, Math.min(20, Math.round(+c.losePts) || 0)) : 1, goalPts: c.goalPts != null ? Math.max(0, Math.min(10, Math.round(+c.goalPts) || 0)) : 1, mvpDouble: c.mvpDouble !== false }; }
 function tpSet(n) { const c = Object.assign({}, cfg.teamPens || {}); for (const k of ['size', 'joinSecs', 'winPts', 'losePts', 'goalPts']) if (n[k] != null && n[k] !== '') c[k] = +n[k]; for (const k of ['make', 'order']) if (typeof n[k] === 'string') c[k] = n[k]; for (const k of ['subsFirst', 'boosts', 'ticker', 'rotate', 'mvpDouble']) if (typeof n[k] === 'boolean') c[k] = n[k]; if (Array.isArray(n.clubs)) c.clubs = n.clubs.slice(0, 2).map((x) => String(x || '').slice(0, 18)); cfg.teamPens = c; saveCfg(); return tpS(); }
 function startTeams(o) { if (battlesOff() || battle.phase !== 'idle') return false; const ok = battle.openTeams(() => { lastBattleLive = liveMs; }, o || {}); pushNext(); return ok; }
@@ -1161,10 +1173,32 @@ async function mvpReveal() {
   if (first) sayAll('VIEWER OF THE STREAM: ' + v.display + '! Thank you for everything tonight. +2 card points and the MVP ribbon.');
   return { ok: true, name: v.display };
 }
+// v46: the credits roll by themselves when OBS switches to the scene that holds the credits page (found by its address),
+// or when the page tells us it went on air. Once per visit to the scene.
+const CR = { names: [], at: 0, busy: false, last: '', rolledAt: 0, rollAt: 0, secs: 0 };
+const CR_URL = /\/credits(\b|\?|#|$)/;
+async function crFindScenes(force) {
+  if (!obs.ready || CR.busy || (!force && Date.now() - CR.at < 30000)) return CR.names;
+  CR.busy = true;
+  try { CR.names = await obs.scenesWithUrl(CR_URL); CR.at = Date.now(); } catch (e) { /* OBS busy */ } finally { CR.busy = false; }
+  return CR.names;
+}
+const isCreditsScene = (x) => !!x && CR.names.some((n) => n.toLowerCase() === String(x).trim().toLowerCase());
+function crAutoRoll(why) {
+  if (!creditsSettings().auto || Date.now() - CR.rolledAt < 30000) return false;
+  CR.rolledAt = Date.now(); feedAdd('Credits rolling (' + why + ')', '#4dc3ff'); rollCredits().catch(() => {}); return true;
+}
+async function crSceneCheck() {
+  const sc = obs.onAirScene || '';
+  if (sc === CR.last) return;
+  CR.last = sc;
+  if (sc && !isCreditsScene(sc)) await crFindScenes(false);
+  if (isCreditsScene(sc)) crAutoRoll('you switched OBS to ' + sc);
+}
 async function rollCredits() {
   try { const R = replay.S(), c = R.on && R.ofNight ? replay.bestOfNight(streamNo()) : null; if (c && obs.ready) { const r = await replay.play(c.id, { label: 'REPLAY OF THE NIGHT' + (c.label ? ' · ' + c.label : ''), ofNight: true, temp: true }); if (r.ok) await new Promise((res) => setTimeout(res, (r.playing.secs / r.playing.speed * r.playing.times + 2.5) * 1000)); } } catch (e) { /* ignore */ }
   try { if (cfg.mvpAuto !== false && showOn('mvpReveal') && (store.data.meta || {}).mvpNo !== streamNo()) { const r = await mvpReveal(); if (r.ok) await new Promise((res) => setTimeout(res, 13000)); } } catch (e) { /* ignore */ }
-  const v = await endVideoSecs(); push({ type: 'credits', action: 'roll', secs: v ? v.secs : creditsSettings().secs });
+  const v = await endVideoSecs(); CR.rollAt = Date.now(); CR.secs = v ? v.secs : creditsSettings().secs; push({ type: 'credits', action: 'roll', secs: CR.secs });
   try {
     const d = creditsData(0), sn = d.no;
     if (d.mvp && mvpAnnounced !== sn && !showOn('mvpReveal')) { mvpAnnounced = sn; push({ type: 'toast', text: 'VIEWER OF THE STREAM: ' + d.mvp, sub: 'thank you!', ms: 9000 }); }
@@ -1365,7 +1399,7 @@ function actionList() {
   add('Battles', 'start', 'Start a battle now', '/control/start', '#3dff9a'); add('Battles', 'delay', 'Battle +5 min', '/control/delay?min=5', '#3dff9a'); add('Battles', 'cancel', 'Cancel battle', '/control/cancel', '#ff6b7d'); add('Battles', 'toggle', 'Battles on / off', '/control/toggle', '#3dff9a');
   add('Battles', 'boss-start', 'Beat the Boss: open', '/control/boss-start', '#ff3b3b'); add('Battles', 'boss-l', 'Boss: LEFT', '/control/boss-l', '#ff3b3b'); add('Battles', 'boss-c', 'Boss: CENTRE', '/control/boss-c', '#ff3b3b'); add('Battles', 'boss-r', 'Boss: RIGHT', '/control/boss-r', '#ff3b3b');
   add('Game', 'bp-up', 'Blood pressure +5', '/control/bp-up', '#ff8a2a'); add('Game', 'bp-up15', 'Blood pressure +15', '/control/bp-up15', '#ff3b3b'); add('Game', 'bp-down', 'Blood pressure: calm -10', '/control/bp-down', '#3dff9a'); add('Game', 'bp-melt', 'MELTDOWN', '/control/bp-melt', '#ff1744'); add('Game', 'bp-reset', 'Blood pressure reset', '/control/bp-reset', '#a7b0ba');
-  add('Stream', 'starting-start', 'Starting soon: start', '/control/starting-start', '#4dc3ff'); add('Stream', 'starting-pause', 'Starting soon: pause / go', '/control/starting-pause', '#4dc3ff'); add('Stream', 'starting-add30', 'Starting soon +30s', '/control/starting-add30', '#4dc3ff'); add('Stream', 'starting-live', 'Kick-off: go live now', '/control/starting-live', '#3dff9a');
+  add('Stream', 'starting-start', 'Starting soon: start', '/control/starting-start', '#4dc3ff'); add('Stream', 'starting-look-fc', 'Starting soon look: FC 27', '/control/starting-look?look=football', '#4dc3ff'); add('Stream', 'starting-look-auto', 'Starting soon look: follow the game', '/control/starting-look?look=auto', '#4dc3ff'); add('Stream', 'starting-pause', 'Starting soon: pause / go', '/control/starting-pause', '#4dc3ff'); add('Stream', 'starting-add30', 'Starting soon +30s', '/control/starting-add30', '#4dc3ff'); add('Stream', 'starting-live', 'Kick-off: go live now', '/control/starting-live', '#3dff9a');
   add('Battles', 'teampens-open', 'Team shootout: open', '/control/teampens-open', '#f5c400'); add('Battles', 'teampens-3', 'Team shootout 3 v 3', '/control/teampens-3', '#f5c400'); add('Battles', 'teampens-5', 'Team shootout 5 v 5', '/control/teampens-5', '#f5c400'); add('Battles', 'teampens-skip', 'Team shootout: skip AFK shooter', '/control/teampens-skip', '#f5c400'); add('Battles', 'teampens-pause', 'Team shootout: pause / go', '/control/teampens-pause', '#f5c400'); add('Battles', 'teampens-end', 'Team shootout: end', '/control/teampens-end', '#ff6b7d');
   add('Battles', 'queen-wake', 'Wake the Queen', '/control/queen-wake', '#c58bff'); add('Battles', 'queen-now', 'Queen: start now', '/control/queen-now', '#c58bff'); add('Battles', 'queen-aftergame', 'Queen after this game', '/control/queen-aftergame', '#c58bff'); add('Battles', 'queen-later', 'Queen later +10', '/control/queen-later', '#c58bff'); add('Battles', 'raidnight-drone', 'Send a drone', '/control/raidnight-drone', '#c58bff');
   add('Camera', 'cam-reset', 'Camera: reset (back to your saved spot)', '/control/cam-reset', '#ff5aa0'); add('Camera', 'cam-savespot', 'Camera: save this spot', '/control/cam-savespot', '#ff5aa0'); add('Camera', 'corner', 'Game to corner', '/control/corner', '#ff5aa0'); add('Camera', 'restore', 'Game back', '/control/restore', '#ff5aa0');
@@ -1825,7 +1859,7 @@ function stS() {
     title: String(c.title != null ? c.title : 'STARTING SOON').slice(0, 30), tonight: String(c.tonight != null ? c.tonight : '').slice(0, 60),
     alerts: c.alerts === 'show' ? 'show' : 'hold', scene: String(c.scene != null ? c.scene : 'Live').slice(0, 80), autoSwitch: c.autoSwitch !== false, switchDelay: Math.max(0, Math.min(30, c.switchDelay != null ? +c.switchDelay : 4)),
     startScene: String(c.startScene != null ? c.startScene : 'Starting Soon').slice(0, 80), autoStart: c.autoStart !== false, chatCountdown: c.chatCountdown !== false,
-    pics, pic: c.pic === 'rotate' || c.pic === 'bsn' || pics.some((p) => p.id === c.pic) ? c.pic : (pics.length ? pics[pics.length - 1].id : 'bsn'), rotateSecs: Math.max(5, Math.min(300, +c.rotateSecs || 20)), zoom: c.zoom !== false,
+    pics, pic: c.pic === 'rotate' || c.pic === 'bsn' || c.pic === 'none' || pics.some((p) => p.id === c.pic) ? c.pic : (pics.length ? pics[pics.length - 1].id : 'bsn'), rotateSecs: Math.max(5, Math.min(300, +c.rotateSecs || 20)), zoom: c.zoom !== false,
     chat: c.chat !== false, arrivals: c.arrivals !== false, spotlight: c.spotlight !== false, ticker: c.ticker !== false, socials: c.socials !== false, cardsStat: c.cardsStat !== false, musicRaw: c.music || {} };
 }
 const ST = { on: false, running: false, endsAt: null, left: null, arrivals: new Map(), spot: [], said: {}, kickT: null, ended: false, srcActive: false, srcAt: 0 };
@@ -1874,8 +1908,10 @@ function stState() {
     S: Object.assign({}, S, { pics: S.pics.map((p) => '/starting-pic/' + p.id + '.' + p.ext + '?v=' + (p.v || 1)) , picIds: S.pics.map((p) => p.id) }),
     socials: screenSettings().socials, game: currentGame(), result: (() => { try { return results.line(); } catch (e) { return ''; } })(),
     cards: store.all().filter((v) => !v.test && hasCard(v)).length, here: ST.arrivals.size, arrivals: Array.from(ST.arrivals.values()).slice(-12).reverse(),
-    spot: ST.spot, held: S.alerts === 'hold' ? held.length : 0, heldKinds: kinds, theme: themeName(), look: stLook(), words: stWords(), music: (() => { try { return musicCfg(S.musicRaw, media); } catch (e) { return { on: false, tracks: [] }; } })() };
+    spot: ST.spot, held: S.alerts === 'hold' ? held.length : 0, heldKinds: kinds, theme: themeName(), onAir: stOnAir(), endedAgo: ST.ended && ST.endedAt ? Date.now() - ST.endedAt : null, look: stLook(), words: stWords(), music: (() => { try { return musicCfg(S.musicRaw, media); } catch (e) { return { on: false, tracks: [] }; } })() };
 }
+// v46: the Starting Soon screen is on air (OBS told the page, or the scene on air holds it): its music plays even before the countdown starts
+function stOnAir() { return !!ST.srcActive || !!(obs.ready && isStartScene(obs.onAirScene)); }
 function stPush() { push(stState()); }
 function stStart() {
   if (!ST.running) { const left = ST.left != null && ST.left > 0 ? ST.left : stDur(); ST.endsAt = Date.now() + left; ST.running = true; }
@@ -1891,7 +1927,7 @@ function stAdd(secs) { if (ST.running) ST.endsAt = Math.max(Date.now() + 1000, S
 // kick-off: the screen shows KICK-OFF, then (if set) OBS switches to your Live scene
 function stLive(now) {
   clearTimeout(ST.kickT);
-  ST.running = false; ST.endsAt = null; ST.left = 0; ST.ended = true;
+  ST.running = false; ST.endsAt = null; ST.left = 0; ST.ended = true; ST.endedAt = Date.now();
   push({ type: 'starting', action: 'kickoff' }); stSay('kickoff');
   const S = stS();
   const off = () => { ST.on = false; ST.left = null; stPush(); };
@@ -1923,17 +1959,19 @@ async function stSceneCheck() {
   if (S.autoStart && isStartScene(sc)) stEnter('you switched OBS to ' + sc);
   // you left the Starting Soon scene yourself (went live early): the countdown ends quietly and alerts play
   else if (ST.on && !ST.ended && isStartScene(prev) && !isStartScene(sc)) { clearTimeout(ST.kickT); ST.on = false; ST.running = false; ST.endsAt = null; ST.left = null; stPush(); feedAdd('Starting Soon ended (you switched to ' + sc + ')', '#4dc3ff'); }
+  if (isStartScene(prev) !== isStartScene(sc)) stPush();   // v46: the music follows the scene on air
 }
-obs.onProgram = () => { stSceneCheck().catch(() => {}); };
+obs.onProgram = () => { stSceneCheck().catch(() => {}); crSceneCheck().catch(() => {}); };
 setInterval(async () => {
   try { if (obs.ready) { const c = await obs.req('GetCurrentProgramScene'); const sc = c.sceneName || c.currentProgramSceneName; if (sc) obs.program(sc); } } catch (e) { /* OBS busy */ }
-  stSceneCheck().catch(() => {});
+  stSceneCheck().catch(() => {}); crSceneCheck().catch(() => {});
 }, 3000).unref();
 setInterval(() => { stFindScenes(false).catch(() => {}); }, 30000).unref();
 // the Starting Soon screen itself says when OBS puts it on air (works even without the OBS connection)
 function stSource(active) {
   ST.srcActive = !!active; ST.srcAt = Date.now();
-  if (active) { if (stS().autoStart) stEnter('the Starting Soon screen went on air'); return; }
+  if (active) { if (!(stS().autoStart && stEnter('the Starting Soon screen went on air'))) stPush(); return; }
+  stPush();
   setTimeout(() => {
     if (ST.srcActive || !ST.on || ST.ended) return;
     if (obs.ready && isStartScene(obs.onAirScene)) return;
@@ -3632,6 +3670,8 @@ const server = http.createServer(async (req, res) => {
       else if (a === 'redcard-assign') { const r = redAssign(url.searchParams.get('player')); msg = r.error || 'Given to ' + String(url.searchParams.get('player')).toUpperCase(); }
       else if (/^bp-(up|up15|down|reset|melt)$/.test(a)) { const k = a.slice(3); const r = k === 'reset' ? bp.setTo(bp.S().start, 'Reset') : k === 'melt' ? bp.setTo(100, 'Meltdown') : bp.add(k === 'up' ? 5 : k === 'up15' ? 15 : -10, k === 'down' ? 'Calming down' : 'Getting wound up'); msg = 'Blood pressure ' + r.sys + '/' + r.dia + ' (' + r.level + ')'; }
       else if (a === 'starting-start') { stStart(); msg = 'Countdown running'; }
+      // v46: change the Starting Soon look (football = FC 27, auto = follow the game)
+      else if (a === 'starting-look') { const lk = String(url.searchParams.get('look') || 'auto').toLowerCase(); if (lk !== 'auto' && !SCR.START_WORDS[lk]) msg = 'Unknown look: ' + lk; else { (cfg.startingWords || (cfg.startingWords = {})).look = lk; saveCfg(); stPush(); msg = 'Starting Soon look: ' + (lk === 'auto' ? 'follows the game (' + (SCR.LOOKS[stLook()] || stLook()) + ')' : SCR.LOOKS[lk] || lk); } }
       else if (a === 'starting-pause') msg = stPause() ? 'Countdown running' : 'Countdown paused';
       else if (a === 'starting-reset') { stReset(); msg = 'Countdown reset'; }
       // v30
@@ -4035,7 +4075,7 @@ const server = http.createServer(async (req, res) => {
       else if (a === 'test') {
         // preview: a few of your real cards say hello (nothing is saved)
         const ppl = store.all().filter((v) => !v.isBroadcaster && hasCard(v)).sort(() => Math.random() - 0.5).slice(0, 6);
-        const lines = ['Hi Boss! Ready for kick-off', 'Lets gooo', 'Bosshausens tonight?', 'Eyepatch game when?', 'Evening all', 'GODFATHER better behave tonight'];
+        const lines = ['Hi Boss! Ready for kick-off', 'Lets gooo', 'Diamond Dogs tonight?', 'Eyepatch game when?', 'Evening all', 'GODFATHER better behave tonight'];
         const wasOn = ST.on; if (!ST.on) { ST.on = true; ST.arrivals.clear(); }
         ppl.forEach((v, i) => setTimeout(() => { startingChat(Object.keys(v.seenOn || { twitch: 1 })[0] || 'twitch', { login: v.login || v.display, display: v.display, text: lines[i % lines.length], badges: i % 3 === 0 ? ['subscriber'] : [] }, v); if (i === ppl.length - 1 && !wasOn) setTimeout(() => { if (!ST.running) { ST.on = false; ST.arrivals.clear(); stPush(); } }, 15000); }, 400 + i * 1300));
       }
@@ -4387,11 +4427,13 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, Object.assign(raidNight.info(), r));
     }
     // ----- end credits -----
-    if (p === '/api/credits' && req.method === 'GET') { const d = creditsData(Number(url.searchParams.get('no')) || 0); const v = await endVideoSecs(); d.video = v; d.secs = v ? v.secs : creditsSettings().secs; return send(res, 200, d); }
+    if (p === '/api/credits' && req.method === 'GET') { const d = creditsData(Number(url.searchParams.get('no')) || 0); const v = await endVideoSecs(); d.video = v; d.secs = v ? v.secs : creditsSettings().secs; d.liveRoll = CR.rollAt && Date.now() - CR.rollAt < CR.secs * 1000 - 3000 ? { ago: Date.now() - CR.rollAt, secs: CR.secs } : null; return send(res, 200, d); }
     if (p === '/api/credits' && req.method === 'POST') {
       const b = await readBody(req);
       if (b.settings) { const c = creditsSettings(); cfg.credits = { secs: b.settings.secs != null ? Math.max(15, Math.min(600, +b.settings.secs || 60)) : c.secs, teaser: b.settings.teaser != null ? String(b.settings.teaser).slice(0, 120) : c.teaser, auto: b.settings.auto != null ? !!b.settings.auto : c.auto, video: b.settings.video != null ? String(b.settings.video).slice(0, 80) : c.video }; saveCfg(); }
-      if (b.roll) await rollCredits();
+      if (b.roll) { CR.rolledAt = Date.now(); await rollCredits(); }
+      // v46: the credits page went on air in OBS
+      if (b.onair) return send(res, 200, { ok: true, rolling: crAutoRoll('the credits screen went on air') || Date.now() - CR.rolledAt < 30000, settings: creditsSettings() });
       return send(res, 200, { ok: true, settings: creditsSettings() });
     }
     // ----- camera studio -----
