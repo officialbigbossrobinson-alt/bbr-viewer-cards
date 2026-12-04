@@ -12,6 +12,7 @@ window.GMETER = (function () {
     mgs: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l17 32H3z" fill="#ff3b3b" stroke="#300" stroke-width="2"/><text x="20" y="31" font-size="20" text-anchor="middle" font-weight="900" fill="#fff">!</text></svg>',
     chat: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 8h28a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H16l-8 6v-6H6a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z" fill="#fff" stroke="#1F1D1A" stroke-width="2"/></svg>',
     quest: '<svg viewBox="0 0 44 36" aria-hidden="true"><rect x="4" y="14" width="36" height="19" rx="2" fill="#8a5a2b" stroke="#3B2A16" stroke-width="2"/><path d="M4 16c0-9 36-9 36 0" fill="#a06a34" stroke="#3B2A16" stroke-width="2"/><path d="M4 16h36M22 9v24" stroke="#C9A24A" stroke-width="3"/><rect x="18" y="17" width="8" height="7" fill="#E6C65C" stroke="#3B2A16" stroke-width="1.5"/></svg>',
+    tac: '<svg viewBox="0 0 44 36" aria-hidden="true"><rect x="4" y="6" width="36" height="26" fill="#1C232B" stroke="#F2B200" stroke-width="2"/><rect x="9" y="11" width="26" height="16" fill="none" stroke="#F2B200" stroke-width="2" stroke-dasharray="4 3"/><circle cx="22" cy="19" r="4" fill="#E5343A"/></svg>',
     neon: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#fff" stroke="var(--acc)" stroke-width="2"/></svg>',
   };
   const iconOf = (L) => L === 'elite' && window.BBR_CREST ? window.BBR_CREST(40) : ICON[L === 'ets' || L === 'ats' ? 'truck' : L === 'elite' ? 'football' : L] || ICON.neon;
@@ -69,6 +70,8 @@ window.GMETER = (function () {
 .gm.lk-chat .bx{border-radius:22px;box-shadow:0 20px 50px rgba(20,18,15,.22)}.gm.lk-chat .hd{border-radius:999px}.gm.lk-chat .hd b,.gm.lk-chat .nums b,.gm.lk-chat .tm b{font-family:Inter,sans-serif;letter-spacing:0}.gm.lk-chat .bar,.gm.lk-chat .fill{border-radius:999px}
 .gm.lk-quest{--bg:linear-gradient(180deg,#F3E8C8,#E2CF9B);--acc:#1F4D2E;--hdink:#F3E8C8;--acc2:#C9A24A;--ink:#3B2A16;--sub:#5A4526;--track:rgba(59,42,22,.15)}
 .gm.lk-quest .bx{border-radius:6px;box-shadow:0 0 0 3px #3B2A16,0 0 0 7px #C9A24A,0 0 0 10px #2A1D0E,0 18px 40px rgba(0,0,0,.5)}.gm.lk-quest .hd b,.gm.lk-quest .nums b,.gm.lk-quest .tm b{font-family:Cinzel,Georgia,serif;letter-spacing:3px}.gm.lk-quest .fill{background:linear-gradient(90deg,#B98B2E,#F0D98A)}
+.gm.lk-tac{--bg:linear-gradient(180deg,#0E1319,#080B0F);--acc:#F2B200;--hdink:#0B0E12;--acc2:#E5343A;--ink:#E8EDF2;--sub:#8A96A3;--track:rgba(232,237,242,.1)}
+.gm.lk-tac .bx{border-radius:0;border:2px solid #F2B200;clip-path:polygon(0 0,95% 0,100% 16%,100% 100%,5% 100%,0 84%);box-shadow:0 18px 40px rgba(0,0,0,.5)}.gm.lk-tac .hd b,.gm.lk-tac .nums b,.gm.lk-tac .tm b{font-family:'Share Tech Mono',ui-monospace,monospace;letter-spacing:3px}.gm.lk-tac .bar,.gm.lk-tac .fill{border-radius:0}.gm.lk-tac .fill{background:repeating-linear-gradient(-45deg,#F2B200 0 12px,#C98F00 12px 24px)}
 .gm.lk-heist{--bg:linear-gradient(160deg,#2b0f4d,#7a1d6a 55%,#c2306f);--acc:#ff3d8b;--acc2:#2ef2ff;--sub:#ffd9ea}
 .gm.lk-heist .bx{border-radius:4px;border:3px solid #fff;box-shadow:8px 8px 0 #12061f}.gm.lk-heist .hd b,.gm.lk-heist .nums b,.gm.lk-heist .tm b{font-style:italic}
 .gm.lk-heist .hd b{text-shadow:3px 3px 0 #12061f}.gm.lk-heist .pz{color:#ffe48a}

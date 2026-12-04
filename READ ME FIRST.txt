@@ -1,4 +1,15 @@
-WHAT'S NEW IN v46 (Starting Soon fixes, credits roll by themselves, The Diamond Dogs only)
+WHAT'S NEW IN v47 (Breach & Clear theme, for Ready or Not)
+   - New theme: Breach & Clear. A tactical SWAT look with night-ops charcoal, hi-vis amber
+     and red/blue strobe lights. All original art, nothing taken from the game.
+   - It switches on by itself when you play Ready or Not (also SWAT 4, Rainbow Six, Door
+     Kickers, Ground Branch), or pick it on the Theme page. Stream Deck: /control/theme-tac
+   - Starting Soon "BREACHING SOON": a MAG of ten rounds loads up as the countdown runs, a
+     DISPATCH ticker, "BREACH AND CLEAR!" at the start. BRB "RESUPPLYING" (a van with a light
+     bar). Big Cam "Tactical HQ" (CCTV wall + entry plan). Alerts in the same look: a sub is
+     "SWORN IN", a follow "NEW RECRUIT", a raid "BACKUP INBOUND". Tangia frame, giveaway meter
+     ("THE EVIDENCE LOCKER"), stinger and a bodycam replay style to match.
+
+WHAT WAS NEW IN v46 (Starting Soon fixes, credits roll by themselves, The Diamond Dogs only)
    - Starting Soon > Countdown: new "Screen look" picker at the top. Pick "FC 27 / football" or
      any look, or "Follow the game". Playing FC 27 now always gives the FC 27 screen, even with the
      Just Chatting or Hero's Quest theme on. Stream Deck: /control/starting-look?look=football

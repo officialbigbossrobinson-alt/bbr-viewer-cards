@@ -171,6 +171,8 @@
   .xrp.g-ats .wall{background:radial-gradient(ellipse at 30% 20%,#12285c,#1d3f8f 60%)}.xrp.g-ats .wall .sweep{background:#0c6b35}.xrp.g-ats .wall .sweep2{background:#ffcc33}
   .xrps.g-ats .b1{background:#0c6b35}.xrps.g-ats .b3{background:#ffcc33}.xrps.g-ats .b2{background:linear-gradient(135deg,#12285c,#1d3f8f)}.xrps.g-ats .tx small{color:#ffcc33}
   /* v43 Elite Playoffs replay: black & gold */
+  .xrp.g-tac .edge{box-shadow:inset 0 0 0 12px #0B0E12,inset 0 0 0 15px #F2B200;border-top-color:#F2B200}.xrp.g-tac .bug b{background:#F2B200;color:#0B0E12;font-family:'Share Tech Mono',ui-monospace,monospace}
+  .xrps.g-tac .b1{background:#E5343A}.xrps.g-tac .b3{background:repeating-linear-gradient(-45deg,#F2B200 0 40px,#0B0E12 40px 80px)}.xrps.g-tac .b2{background:linear-gradient(135deg,#0E1319,#05070A)}.xrps.g-tac .tx small{color:#F2B200}
   .xrp.g-quest .edge{box-shadow:inset 0 0 0 12px #2A1D0E,inset 0 0 0 16px #C9A24A;border-top-color:#C9A24A}.xrp.g-quest .bug b{background:#1F4D2E;color:#F3E8C8;font-family:Cinzel,Georgia,serif}.xrp.g-quest .bug s{background:#2A1D0E}.xrp.g-quest .bug span{background:#F3E8C8;color:#3B2A16}
   .xrps.g-quest .b1{background:#1F4D2E}.xrps.g-quest .b3{background:#C9A24A}.xrps.g-quest .b2{background:linear-gradient(135deg,#14301F,#0B1B2E)}.xrps.g-quest .tx b{font-family:Cinzel,Georgia,serif;color:#F3E8C8}.xrps.g-quest .tx small{color:#E6C65C;font-family:Cinzel,Georgia,serif}
   .xrp.g-chat .edge{box-shadow:inset 0 0 0 12px #FAF8F4;border-radius:24px;border-top-color:#C8643B}.xrp.g-chat .bug b{background:#1F1D1A;color:#F4F1EC;font-family:Inter,sans-serif}.xrp.g-chat .bug s{background:#FAF8F4}.xrp.g-chat .bug span{background:#C8643B;color:#fff}
@@ -533,6 +535,7 @@
     mgs: { brand: 'MISSION LOG', wm: 'MGS', word: 'MISSION REPLAY', live: 'MISSION RESUMED', gx: 'scan' },
     neon: { brand: 'BIGBOSSROBINSON', wm: 'BBR', word: 'REPLAY', live: 'LIVE', gx: '' },
     chat: { brand: 'BIGBOSSROBINSON', wm: 'BBR', word: 'Replay', live: 'Back live', gx: '' },
+    tac: { brand: 'BBR TACTICAL · BODYCAM', wm: 'BBR', word: 'BODYCAM REPLAY', live: 'BACK ON THE STACK', gx: 'rec' },
     quest: { brand: 'THE QUEST LOG', wm: 'QUEST', word: 'A TALE RETOLD', live: 'BACK TO THE QUEST', gx: '' },
   };
   const rpg = (g) => RPG[g] || RPG.football;

@@ -18,7 +18,7 @@ const TU = require('./lib/tuning');
 const { OBS } = require('./lib/obs');
 const { Diag } = require('./lib/diag');
 const { BSN, BSN_IMAGES, normTokens, fillStory, LEFTOVER_RE } = require('./lib/bsn');
-const APP_VERSION = '46';
+const APP_VERSION = '47';
 const ARCX = require('./lib/arc');
 const RLX = require('./lib/race');
 const BTX = require('./lib/battle');
@@ -151,10 +151,13 @@ const currentGame = () => twitch.game || kick.game || cfg.manualGame || '';
 const TRUCK_RE = /truck|ats\b|ets\s?2|euro truck|american truck/i, FOOTY_RE = /\bfc\b|fc \d|fifa|football|soccer|ea sports/i;
 // v45: Just Chatting (clean, minimal) and Hero's Quest (fantasy adventure, for Zelda games)
 const CHAT_RE = /just chatting|talk shows|\birl\b|chatting|podcast/i, QUEST_RE = /zelda|hyrule|tears of the kingdom|breath of the wild|link'?s awakening|ocarina of time|skyward sword|twilight princess|majora|echoes of wisdom|minish cap|wind waker/i;
-const THEMES = ['football', 'elite', 'ets', 'heist', 'chat', 'quest'];
+// v47: Breach & Clear (tactical SWAT, for Ready or Not). Original look, nothing from the game itself
+const TAC_RE = /ready or not|\bswat\b|rainbow six|door kickers|ground branch/i;
+const THEMES = ['football', 'elite', 'ets', 'heist', 'chat', 'quest', 'tac'];
 function themeName() {
   const g = currentGame(), auto = cfg.themeAuto !== false;
   if (auto && QUEST_RE.test(g)) return 'quest';
+  if (auto && TAC_RE.test(g)) return 'tac';
   if (auto && CHAT_RE.test(g)) return 'chat';
   if (auto && HEIST_RE.test(g)) return 'heist';
   if (auto && TRUCK_RE.test(g)) return 'ets';
@@ -1435,7 +1438,7 @@ function actionList() {
   try { ballon.state().noms.slice(0, 10).forEach((n, i) => add('Ballon d\'Or', 'ballon-myvote:' + (i + 1), 'My vote: #' + (i + 1) + ' ' + n.name, '/control/ballon-myvote?n=' + (i + 1), '#e8c468')); } catch (e) { /* ignore */ }
   add('Stream', 'theme-elite', 'Theme: Elite Playoffs (black & gold)', '/control/playoffs-on', '#d9b45a');
   add('Stream', 'theme-ets', 'Theme: Euro Truck Simulator', '/control/theme-ets', '#ffd400'); add('Stream', 'theme-football', 'Theme: Football', '/control/theme-football', '#e3132c'); add('Stream', 'theme-heist', 'Theme: Sunset Heist (GTA-style)', '/control/theme-heist', '#ff3d8b');
-  add('Stream', 'theme-chat', 'Theme: Just Chatting (clean)', '/control/theme-chat', '#e9e4da'); add('Stream', 'theme-quest', 'Theme: Hero\'s Quest (for Zelda)', '/control/theme-quest', '#4f9a5a'); add('Stream', 'theme-auto', 'Theme: follow the game', '/control/theme-auto', '#a7b0ba');
+  add('Stream', 'theme-chat', 'Theme: Just Chatting (clean)', '/control/theme-chat', '#e9e4da'); add('Stream', 'theme-quest', 'Theme: Hero\'s Quest (for Zelda)', '/control/theme-quest', '#4f9a5a'); add('Stream', 'theme-tac', 'Theme: Breach & Clear (for Ready or Not)', '/control/theme-tac', '#f2b200'); add('Stream', 'theme-auto', 'Theme: follow the game', '/control/theme-auto', '#a7b0ba');
   return A;
 }
 const BTN_DEFAULT = [['result-win', 'WIN', 'W', 'Game'], ['result-draw', 'DRAW', 'D', 'Game'], ['result-loss', 'LOSS', 'L', 'Game'], ['counter-plus:godfather', 'GODFATHER', '+1', 'Game'], ['redcard-y2', '2 YELLOWS', 'YY', 'Game'], ['redcard-red', 'STRAIGHT RED', 'RED', 'Game'], ['replay', 'REPLAY', 'RPL', 'Replay'], ['replay-slow', 'SLOW-MO', '0.5×', 'Replay'], ['replay-stop', 'BACK TO LIVE', 'LIVE', 'Replay'], ['challenge-done', 'GAME DONE', '✓', 'Game'],
@@ -1455,7 +1458,7 @@ function deckPack() {
   k('Screens', 'BRB / BACK', 'BRB', '#c58bff', '/control/brb'); k('Screens', 'BIG CAM', 'CAM', '#4dc3ff', '/control/bigcam-go'); k('Screens', 'NEXT SET', 'SET', '#4dc3ff', '/control/bigcam-next');
   k('Screens', 'PREV SET', 'SET', '#4dc3ff', '/control/bigcam-prev'); k('Screens', 'CAM MUSIC', '♪', '#4dc3ff', '/control/bigcam-music'); k('Screens', 'LINKS NOW', '@', '#9146ff', '/control/links-now');
   k('Screens', 'LINKS TIMER', '@', '#9146ff', '/control/links-toggle'); k('Screens', 'STINGER', '>>', '#ffd400', '/control/stinger'); k('Screens', 'MUSIC MUTE', '♪', '#a7b0ba', '/control/music-mute');
-  k('Screens', 'NEXT SONG', '♪>', '#a7b0ba', '/control/music-skip'); k('Screens', 'ETS THEME', 'ETS', '#ffd400', '/control/theme-ets'); k('Screens', 'FOOTY THEME', 'FC', '#e3132c', '/control/theme-football'); k('Screens', 'HEIST THEME', 'GTA', '#ff3d8b', '/control/theme-heist'); k('Screens', 'CHATTING THEME', 'CHAT', '#e9e4da', '/control/theme-chat'); k('Screens', 'QUEST THEME', 'QUEST', '#4f9a5a', '/control/theme-quest'); k('Screens', 'THEME AUTO', 'AUTO', '#a7b0ba', '/control/theme-auto');
+  k('Screens', 'NEXT SONG', '♪>', '#a7b0ba', '/control/music-skip'); k('Screens', 'ETS THEME', 'ETS', '#ffd400', '/control/theme-ets'); k('Screens', 'FOOTY THEME', 'FC', '#e3132c', '/control/theme-football'); k('Screens', 'HEIST THEME', 'GTA', '#ff3d8b', '/control/theme-heist'); k('Screens', 'CHATTING THEME', 'CHAT', '#e9e4da', '/control/theme-chat'); k('Screens', 'QUEST THEME', 'QUEST', '#4f9a5a', '/control/theme-quest'); k('Screens', 'SWAT THEME', 'SWAT', '#f2b200', '/control/theme-tac'); k('Screens', 'THEME AUTO', 'AUTO', '#a7b0ba', '/control/theme-auto');
   k('Screens', 'GAME CORNER', '◱', '#ff5aa0', '/control/corner'); k('Screens', 'GAME BACK', '▣', '#ff5aa0', '/control/restore'); k('Screens', 'SCORES', 'FT', '#e01e2e', '/control/scores');
   // Timers
   k('Timers', 'SOON START', '▶', '#3dff9a', '/control/starting-start'); k('Timers', 'SOON STOP', '■', '#ff6b7d', '/control/starting-stop'); k('Timers', 'SOON +1', '+1', '#4dc3ff', '/control/starting-plus1');
@@ -3697,7 +3700,7 @@ const server = http.createServer(async (req, res) => {
       else if (a === 'music-mute') { cfg.musicMuted = !cfg.musicMuted; saveCfg(); push({ type: 'music', act: cfg.musicMuted ? 'mute' : 'unmute' }); msg = cfg.musicMuted ? 'Music muted' : 'Music on'; }
       else if (a === 'playoffs' || a === 'playoffs-on' || a === 'playoffs-off') { const on = a === 'playoffs' ? !playoffs.S().on : a === 'playoffs-on'; playoffs.set({ on }); msg = on ? 'Playoff night ON: Elite Playoffs (black & gold)' : 'Playoff night off'; }
       else if (a === 'playoffs-newrun') { msg = playoffs.newRun().msg; }
-      else if (/^theme-(ets|football|heist|elite|chat|quest)$/.test(a)) { cfg.theme = a.slice(6); cfg.themeAuto = false; saveCfg(); themePush(); msg = ({ ets: 'Euro Truck Simulator', heist: 'Sunset Heist (GTA-style)', elite: 'Elite Playoffs', chat: 'Just Chatting', quest: 'Hero\'s Quest', football: 'Football' })[a.slice(6)] + ' theme on'; }
+      else if (/^theme-(ets|football|heist|elite|chat|quest|tac)$/.test(a)) { cfg.theme = a.slice(6); cfg.themeAuto = false; saveCfg(); themePush(); msg = ({ ets: 'Euro Truck Simulator', heist: 'Sunset Heist (GTA-style)', elite: 'Elite Playoffs', chat: 'Just Chatting', quest: 'Hero\'s Quest', tac: 'Breach & Clear', football: 'Football' })[a.slice(6)] + ' theme on'; }
       else if (a === 'theme-auto') { cfg.themeAuto = true; saveCfg(); themePush(); msg = 'Theme follows the game (' + themeName() + ')'; }
       else if (a === 'starting-stop') { stStop(); msg = 'Countdown stopped'; }
       else if (a === 'starting-plus1') { stAdd(60); msg = '+1 minute'; }

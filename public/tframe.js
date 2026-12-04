@@ -27,15 +27,22 @@
 .tf.quest .lab{left:50%;top:-64px;transform:translateX(-50%);font:700 22px Cinzel,Georgia,serif;letter-spacing:5px;color:#3B2A16;background:linear-gradient(180deg,#F3E8C8,#E2CF9B);padding:6px 22px;box-shadow:0 0 0 3px #3B2A16,0 0 0 6px #C9A24A}
 @keyframes tfPulse{50%{box-shadow:0 0 0 3px #1a0626,0 0 0 6px #3ee6ff,0 0 70px #ff4fd8,0 0 120px rgba(62,230,255,.55)}}
 .tf.heist .lab{left:50%;top:-66px;transform:translateX(-50%);font:800 44px 'Barlow Condensed',sans-serif;letter-spacing:6px;color:#ffe3fa;text-shadow:0 0 8px #ff4fd8,0 0 22px #ff4fd8}
+.tf.tac .b{border:3px solid #F2B200;box-shadow:0 0 0 6px rgba(11,14,18,.85),0 0 40px rgba(242,178,0,.25)}
+.tf.tac .c{position:absolute;width:46px;height:46px;border:6px solid #F2B200}
+.tf.tac .c1{left:-14px;top:-14px;border-right:0;border-bottom:0}.tf.tac .c2{right:-14px;top:-14px;border-left:0;border-bottom:0}.tf.tac .c3{left:-14px;bottom:-14px;border-right:0;border-top:0}.tf.tac .c4{right:-14px;bottom:-14px;border-left:0;border-top:0}
+.tf.tac .lab{left:0;top:-52px;font:700 22px 'Share Tech Mono',ui-monospace,monospace;letter-spacing:4px;color:#0B0E12;background:#F2B200;padding:6px 18px}
+.tf.tac .lab i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#E5343A;margin-right:10px;animation:tfTac 1s steps(1) infinite}
+@keyframes tfTac{50%{background:#2F7BFF}}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   let stage = null, el = null, S = { on: true, look: 'auto' }, theme = 'football', rect = null, onNow = false, offT = null;
-  function lookNow() { const L = S.look && S.look !== 'auto' ? S.look : theme; return /^(football|elite|ets|heist|chat|quest)$/.test(L) ? L : 'football'; }
+  function lookNow() { const L = S.look && S.look !== 'auto' ? S.look : theme; return /^(football|elite|ets|heist|chat|quest|tac)$/.test(L) ? L : 'football'; }
   function html(L) {
     if (L === 'elite') return '<div class="b"></div><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><div class="lab">TANGIA</div>';
     if (L === 'ets') return '<div class="b"></div><div class="lab">Tangia · next exit</div><div class="rec"><i></i>REC</div>';
     if (L === 'heist') return '<div class="b"></div><div class="lab">TANGIA</div>';
     if (L === 'chat') return '<div class="b"></div><div class="lab">Tangia</div>';
+    if (L === 'tac') return '<div class="b"></div><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><div class="lab"><i></i>TANGIA · LIVE FEED</div>';
     if (L === 'quest') return '<div class="b"></div><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><div class="lab">A WILD EVENT APPEARS</div>';
     return '<div class="b"></div><div class="lab"><b>TANGIA</b><span>LIVE INTERACTION</span></div>';
   }

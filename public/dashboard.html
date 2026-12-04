@@ -130,6 +130,13 @@ details summary{cursor:pointer;font-weight:600}.dp-page{margin-top:14px}.dp-keys
 .th-pv.th-chat span{position:absolute;left:16px;top:14px;background:#1F1D1A;color:#F4F1EC;border-radius:999px;font-size:11px;font-weight:700;padding:3px 9px}
 .th-pv.th-chat b{position:absolute;left:16px;top:58px;font-size:34px;font-weight:700;letter-spacing:-1.5px}
 .th-pv.th-chat em{position:absolute;left:16px;top:104px;font-style:normal;font-size:12.5px;color:#7A746B}
+.th-pv.th-tac{background:linear-gradient(180deg,#05070A,#0B1118 55%,#121A22)}
+.th-pv.th-tac .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(242,178,0,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(242,178,0,.08) 1px,transparent 1px);background-size:14px 14px}
+.th-pv.th-tac .bld{position:absolute;right:16px;bottom:22px;width:120px;height:80px;background:#0E141B;clip-path:polygon(0 100%,0 22%,30% 22%,30% 0,72% 0,72% 30%,100% 30%,100% 100%)}
+.th-pv.th-tac .str{position:absolute;left:0;right:0;bottom:0;height:70px;background:radial-gradient(ellipse at 20% 100%,rgba(229,52,58,.6),transparent 60%),radial-gradient(ellipse at 80% 100%,rgba(47,123,255,.6),transparent 60%)}
+.th-pv.th-tac .tape{position:absolute;left:-10px;right:-10px;bottom:12px;height:10px;transform:rotate(-2deg);background:repeating-linear-gradient(-45deg,#F2B200 0 8px,#0B0E12 8px 16px)}
+.th-pv.th-tac b{position:absolute;left:14px;top:22px;font:800 20px 'Barlow Condensed',sans-serif;letter-spacing:2px;color:#E8EDF2;border-left:5px solid #F2B200;padding-left:8px}
+.th-pv.th-tac em{position:absolute;left:14px;top:52px;font:700 11px ui-monospace,monospace;font-style:normal;letter-spacing:2px;color:#fff;background:#E5343A;padding:2px 8px}
 .th-pv.th-quest{background:linear-gradient(180deg,#0B1B2E,#173A4A 40%,#2E5B4B 62%,#14301F)}
 .th-pv.th-quest .moon{position:absolute;right:30px;top:16px;width:34px;height:34px;border-radius:50%;background:#F3E3B0;box-shadow:0 0 30px rgba(255,240,190,.5)}
 .th-pv.th-quest .mtn{position:absolute;left:0;right:0;bottom:40px;height:80px;background:#1B3B3A;clip-path:polygon(0 100%,10% 50%,22% 70%,36% 20%,50% 60%,64% 30%,80% 65%,92% 35%,100% 55%,100% 100%)}
@@ -1661,7 +1668,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <label class="tog"><input type="checkbox" id="rpOn"> Replays on</label>
       <div class="row">
         <div><label for="rpLayout">Look</label><select id="rpLayout"><option value="quick">Sky-style: clip full screen, game + camera in boxes</option><option value="studio">Studio: clip left, game + camera on the right</option></select></div>
-        <div><label for="rpStyle">Style</label><select id="rpStyle"><option value="auto">Matches the game I'm playing</option><option value="football">Boss Sports News (football)</option><option value="ets">Euro Truck dashcam</option><option value="ats">American Truck dashcam</option><option value="heist">Sunset Heist CCTV (GTA)</option><option value="arc">Raider cam (Arc Raiders)</option><option value="mgs">Mission log (Metal Gear)</option><option value="neon">Neon (anything)</option></select></div>
+        <div><label for="rpStyle">Style</label><select id="rpStyle"><option value="auto">Matches the game I'm playing</option><option value="football">Boss Sports News (football)</option><option value="ets">Euro Truck dashcam</option><option value="ats">American Truck dashcam</option><option value="heist">Sunset Heist CCTV (GTA)</option><option value="arc">Raider cam (Arc Raiders)</option><option value="mgs">Mission log (Metal Gear)</option><option value="quest">Quest log (Zelda)</option><option value="tac">Bodycam (Ready or Not)</option><option value="neon">Neon (anything)</option></select></div>
         <div><label for="rpCorner">Boxes go</label><select id="rpCorner"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option></select></div>
         <div><label for="rpBox">Box size</label><select id="rpBox"><option value="medium">Medium</option><option value="small">Small</option></select></div>
         <div><label for="rpTimes">Play it</label><select id="rpTimes"><option value="1">once</option><option value="2">twice</option><option value="3">three times</option></select></div>
@@ -2003,8 +2010,9 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
         <div class="th-card" id="thHeist"><div class="th-pv th-heist"><div class="sun"></div><div class="city"></div><b>THE JOB STARTS SOON</b><em>COAST NEWS 24</em></div><div class="th-row"><span><b>Sunset Heist (GTA-style)</b><br><small>Sunset &amp; neon · crew-file cards · burner-phone chat</small></span><button data-theme="heist">Use</button></div></div>
         <div class="th-card" id="thChat"><div class="th-pv th-chat"><i class="b1"></i><i class="b2"></i><span>BBR</span><b>Starting soon</b><em>Grab a drink and pull up a chair</em></div><div class="th-row"><span><b>Just Chatting</b><br><small>Clean &amp; minimal · warm white · one accent · no ticker</small></span><button data-theme="chat">Use</button></div></div>
         <div class="th-card" id="thQuest"><div class="th-pv th-quest"><i class="moon"></i><i class="mtn"></i><i class="trees"></i><b>THE QUEST BEGINS SOON</b><em>QUEST LOG</em></div><div class="th-row"><span><b>Hero's Quest (for Zelda)</b><br><small>Fantasy adventure · parchment &amp; gold · hearts countdown</small></span><button data-theme="quest">Use</button></div></div>
+        <div class="th-card" id="thTac"><div class="th-pv th-tac"><i class="grid"></i><i class="bld"></i><i class="str"></i><i class="tape"></i><b>BREACHING SOON</b><em>DISPATCH</em></div><div class="th-row"><span><b>Breach &amp; Clear (for Ready or Not)</b><br><small>Tactical SWAT · night ops &amp; hi-vis amber · strobe lights · mag countdown</small></span><button data-theme="tac">Use</button></div></div>
       </div>
-      <label class="tog"><input type="checkbox" id="thAuto"> <span>Switch by itself: a truck game on Twitch / Kick (Euro Truck Simulator 2, American Truck Simulator) picks the ETS theme, Grand Theft Auto picks Sunset Heist, Just Chatting picks Just Chatting, a Zelda game picks Hero's Quest, a football game picks Football</span></label>
+      <label class="tog"><input type="checkbox" id="thAuto"> <span>Switch by itself: a truck game on Twitch / Kick (Euro Truck Simulator 2, American Truck Simulator) picks the ETS theme, Grand Theft Auto picks Sunset Heist, Just Chatting picks Just Chatting, a Zelda game picks Hero's Quest, Ready or Not (or another SWAT game) picks Breach &amp; Clear, a football game picks Football</span></label>
       <p class="help" id="thNow"></p>
     </section>
     <section data-tab="theme" class="card">
@@ -2427,7 +2435,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <p class="help">A frame around Tangia while it plays, in the look of the game on stream. BBR hears Tangia through OBS (turn on "Control audio via OBS" on the Tangia browser source).</p>
       <label class="tog"><input type="checkbox" id="tfOn"> Frame around Tangia</label>
       <label for="tfLook">Look</label>
-      <select id="tfLook"><option value="auto">Follow the game (football, Elite, trucking, heist)</option><option value="football">Football</option><option value="elite">Elite Playoffs (black &amp; gold)</option><option value="ets">Trucking (dashcam)</option><option value="heist">Sunset Heist (neon)</option></select>
+      <select id="tfLook"><option value="auto">Follow the game</option><option value="football">Football</option><option value="elite">Elite Playoffs (black &amp; gold)</option><option value="ets">Trucking (dashcam)</option><option value="heist">Sunset Heist (neon)</option><option value="chat">Just Chatting</option><option value="quest">Hero's Quest</option><option value="tac">Breach &amp; Clear (SWAT)</option></select>
       <h3 class="sub">Where Tangia plays on screen</h3>
       <div class="row4"><div><label for="tfX">Left</label><input id="tfX" type="number"></div><div><label for="tfY">Top</label><input id="tfY" type="number"></div><div><label for="tfW">Width</label><input id="tfW" type="number"></div><div><label for="tfH">Height</label><input id="tfH" type="number"></div></div>
       <p class="help" id="tfFound"></p>
@@ -3195,10 +3203,10 @@ $('dpTxt').onclick = async () => { if (!DP.list) await loadDeckPack(); const a =
 // ===== v29: Theme tab =====
 async function loadTheme(r) {
   r = r || await fetch('/api/theme').then((x) => x.json()).catch(() => null); if (!r) return;
-  $('thFoot').classList.toggle('on', r.theme === 'football'); $('thEts').classList.toggle('on', r.theme === 'ets'); $('thHeist').classList.toggle('on', r.theme === 'heist'); $('thElite').classList.toggle('on', r.theme === 'elite'); $('thChat').classList.toggle('on', r.theme === 'chat'); $('thQuest').classList.toggle('on', r.theme === 'quest');
+  $('thFoot').classList.toggle('on', r.theme === 'football'); $('thEts').classList.toggle('on', r.theme === 'ets'); $('thHeist').classList.toggle('on', r.theme === 'heist'); $('thElite').classList.toggle('on', r.theme === 'elite'); $('thChat').classList.toggle('on', r.theme === 'chat'); $('thQuest').classList.toggle('on', r.theme === 'quest'); $('thTac').classList.toggle('on', r.theme === 'tac');
   document.querySelectorAll('[data-theme]').forEach((b) => { b.textContent = b.dataset.theme === r.theme ? 'IN USE' : 'Use'; });
   $('thAuto').checked = r.auto;
-  $('thNow').textContent = 'On stream now: ' + (r.theme === 'chat' ? 'Just Chatting' : r.theme === 'quest' ? 'Hero\'s Quest' : r.theme === 'ets' ? 'Euro Truck Simulator' : r.theme === 'heist' ? 'Sunset Heist (GTA-style)' : r.theme === 'elite' ? 'Elite Playoffs' + (r.playoffs ? ' (Playoff night)' : '') : 'Football') + (r.auto ? ' (switching by itself' + (r.game ? ': the game is ' + r.game : '') + ')' : ' (chosen by you)');
+  $('thNow').textContent = 'On stream now: ' + (r.theme === 'chat' ? 'Just Chatting' : r.theme === 'quest' ? 'Hero\'s Quest' : r.theme === 'tac' ? 'Breach & Clear' : r.theme === 'ets' ? 'Euro Truck Simulator' : r.theme === 'heist' ? 'Sunset Heist (GTA-style)' : r.theme === 'elite' ? 'Elite Playoffs' + (r.playoffs ? ' (Playoff night)' : '') : 'Football') + (r.auto ? ' (switching by itself' + (r.game ? ': the game is ' + r.game : '') + ')' : ' (chosen by you)');
   loadSs();
 }
 document.querySelectorAll('[data-theme]').forEach((b) => { b.onclick = async () => loadTheme(await post('/api/theme', { theme: b.dataset.theme, auto: false })); });
@@ -3456,7 +3464,7 @@ async function gmLoad(r) {
   if (!GM.form) {
     GM.form = 1;
     $('gmPreset').innerHTML = Object.entries(r.presets).map(([k, n]) => '<option value="' + k + '">' + esc(n) + '</option>').join('');
-    $('gmLook').innerHTML = '<option value="auto">Match the game (now: ' + esc(r.look) + ')</option>' + ['football', 'elite', 'ets', 'ats', 'heist', 'arc', 'mgs', 'neon'].map((k) => '<option value="' + k + '">' + ({ football: 'Football (Boss Sports News)', elite: 'Elite Playoffs (black & gold)', ets: 'Euro Truck Simulator', ats: 'American Truck Simulator', heist: 'Sunset Heist (GTA)', arc: 'Arc Raiders', mgs: 'Metal Gear', neon: 'Neon (anything)' }[k]) + '</option>').join('');
+    $('gmLook').innerHTML = '<option value="auto">Match the game (now: ' + esc(r.look) + ')</option>' + ['football', 'elite', 'ets', 'ats', 'heist', 'arc', 'mgs', 'chat', 'quest', 'tac', 'neon'].map((k) => '<option value="' + k + '">' + ({ football: 'Football (Boss Sports News)', elite: 'Elite Playoffs (black & gold)', ets: 'Euro Truck Simulator', ats: 'American Truck Simulator', heist: 'Sunset Heist (GTA)', arc: 'Arc Raiders', mgs: 'Metal Gear', chat: 'Just Chatting (clean)', quest: 'Hero\'s Quest (Zelda)', tac: 'Breach & Clear (Ready or Not)', neon: 'Neon (anything)' }[k]) + '</option>').join('');
     $('gmPreset').value = S.preset; $('gmGoal').value = S.goal; $('gmHours').value = S.hours; $('gmMins').value = S.mins; $('gmSecs').value = S.secs; $('gmKey').value = S.keyword; $('gmLook').value = S.look;
     $('gmPos').value = S.pos; $('gmScale').value = S.scale; $('gmX').value = S.x; $('gmY').value = S.y; $('gmWhere').value = S.where; $('gmHide').value = S.hideAfter;
     document.querySelectorAll('[data-gmw]').forEach((i) => { i.value = S.weights[i.dataset.gmw]; }); $('gmWeights').style.display = S.preset === 'mixed' ? '' : 'none';
