@@ -130,6 +130,12 @@ details summary{cursor:pointer;font-weight:600}.dp-page{margin-top:14px}.dp-keys
 .th-pv.th-chat span{position:absolute;left:16px;top:14px;background:#1F1D1A;color:#F4F1EC;border-radius:999px;font-size:11px;font-weight:700;padding:3px 9px}
 .th-pv.th-chat b{position:absolute;left:16px;top:58px;font-size:34px;font-weight:700;letter-spacing:-1.5px}
 .th-pv.th-chat em{position:absolute;left:16px;top:104px;font-style:normal;font-size:12.5px;color:#7A746B}
+.th-pv.th-spy{background:radial-gradient(ellipse at 70% 30%,#1b1712 0%,#0a0a0b 60%,#050505)}
+.th-pv.th-spy .sun{position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:repeating-conic-gradient(rgba(201,162,75,.18) 0deg 3deg,transparent 3deg 14deg)}
+.th-pv.th-spy .sky{position:absolute;left:0;right:0;bottom:0;height:40px;background:#050505;clip-path:polygon(0 100%,0 60%,10% 60%,10% 30%,18% 30%,18% 55%,30% 55%,30% 20%,36% 20%,36% 50%,50% 50%,50% 35%,62% 35%,62% 10%,66% 10%,66% 45%,80% 45%,80% 25%,90% 25%,90% 60%,100% 60%,100% 100%)}
+.th-pv.th-spy .gl{position:absolute;left:0;right:0;bottom:40px;height:1px;background:#C9A24B}
+.th-pv.th-spy b{position:absolute;left:14px;top:22px;font:800 19px Georgia,serif;letter-spacing:3px;color:#F3EDE2}
+.th-pv.th-spy em{position:absolute;left:14px;top:52px;font:700 11px Georgia,serif;font-style:normal;letter-spacing:3px;color:#8E1B22;border:2px solid #8E1B22;padding:0 6px;transform:rotate(-4deg)}
 .th-pv.th-tac{background:linear-gradient(180deg,#05070A,#0B1118 55%,#121A22)}
 .th-pv.th-tac .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(242,178,0,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(242,178,0,.08) 1px,transparent 1px);background-size:14px 14px}
 .th-pv.th-tac .bld{position:absolute;right:16px;bottom:22px;width:120px;height:80px;background:#0E141B;clip-path:polygon(0 100%,0 22%,30% 22%,30% 0,72% 0,72% 30%,100% 30%,100% 100%)}
@@ -656,9 +662,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
     <button data-go="battles" data-grp="battles" type="button">Battles</button>
     <button data-go="boss" data-grp="battles" type="button">Beat the Boss</button>
     <button data-go="teampens" data-grp="battles" type="button">Team shootout</button>
-    <button data-go="raidnight" data-grp="battles" type="button">Raid Night</button>
     <button data-go="tuning" data-grp="battles" type="button">Game tuning</button>
-    <button data-go="routes" data-grp="battles" type="button">Truck race</button>
     <button data-go="screen" data-grp="battles" type="button">Battle screen</button>
     <button data-go="bsn" data-grp="news" type="button">News desk <i class="dot" id="bsnDot"></i></button>
     <button data-go="bsnsquad" data-grp="news" type="button">Squad &amp; stories</button>
@@ -707,7 +711,6 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <div class="ld-status" id="ldStatus"></div>
       <div class="ld-toggles" id="ldToggles"></div>
       <div class="ld-next" id="ldNext"></div>
-      <div class="ld-queen hide" id="ldQueen"></div>
       <div class="ld-grid">
         <div><div class="ld-tiles" id="ldTiles"></div><div class="actions"><button id="ldEdit">Choose buttons</button><button id="ldUndo" disabled>Undo last action</button><span class="state" id="ldState"></span></div><div id="ldPick" class="hide"></div></div>
         <div class="ld-feed"><h3 class="sub" style="margin-top:0">What just happened</h3><div id="ldFeed"></div></div>
@@ -845,11 +848,10 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <div class="state" id="hubState"></div>
       <div class="bt-hub">
         <div class="bt-c"><b>Penalty shootout</b><span>1 v 1 · two viewers vs the AI keeper</span><div><button class="primary" data-hub="shootout">Start</button><button data-hubt="shootout">Test</button></div></div>
+        <div class="bt-c"><b>Team shootout 2 v 2</b><span>two-a-side · about 3 minutes</span><div><button class="primary" data-hubtp="2">Start</button><button data-hubtpt="2">Test</button><a href="#" data-goto="teampens">Settings</a></div></div>
         <div class="bt-c"><b>Team shootout 3 v 3</b><span>sides take turns · about 4 minutes</span><div><button class="primary" data-hubtp="3">Start</button><button data-hubtpt="3">Test</button><a href="#" data-goto="teampens">Settings</a></div></div>
         <div class="bt-c"><b>Team shootout 5 v 5</b><span>the big one · about 7 minutes</span><div><button class="primary" data-hubtp="5">Start</button><button data-hubtpt="5">Test</button><a href="#" data-goto="teampens">Settings</a></div></div>
         <div class="bt-c"><b>Beat the Boss</b><span>one viewer vs you</span><div><button class="primary" id="hubBoss">Open</button><a href="#" data-goto="boss">Settings</a></div></div>
-        <div class="bt-c"><b>BBR Haulage Cup</b><span>truck race · up to 8 drivers</span><div><button class="primary" data-hub="race">Start</button><button data-hubt="race">Test</button><a href="#" data-goto="routes">Settings</a></div></div>
-        <div class="bt-c"><b>Queen Raid</b><span>everyone vs the Veydr Queen</span><div><button class="primary" data-hub="arc">Start</button><button data-hubt="arc">Test</button><a href="#" data-goto="raidnight">Raid Night</a></div></div>
       </div>
       <div class="actions"><button id="hubCancel" style="color:#ff8080">Cancel the battle that's on</button></div>
     </section>
@@ -865,11 +867,8 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <div class="row">
         <div><label for="bMode">Which battle</label>
           <select id="bMode">
-            <option value="auto">Auto: match the game I'm playing</option>
-            <option value="alternate">Take turns</option>
+            <option value="auto">Auto</option>
             <option value="shootout">Always penalty shootout</option>
-            <option value="race">Always truck race</option>
-            <option value="arc">Always Queen Raid (ARC Raiders, everyone plays)</option>
           </select></div>
         <div><label for="bGame">Game (if there's no Twitch/Kick category, e.g. YouTube only)</label>
           <select id="bGame"><option value="">Use my stream category</option><option value="EA Sports FC">FC</option><option value="American Truck Simulator">American Truck Simulator</option><option value="Euro Truck Simulator 2">Euro Truck Simulator 2</option><option value="ARC Raiders">ARC Raiders</option><option value="Other">Something else</option></select></div>
@@ -878,18 +877,12 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <label class="tog"><input id="bEn" type="checkbox"> Automatic battles on</label>
       <label class="tog adv"><input id="bLive" type="checkbox"> Manual live mode (only if live detection isn't working)</label>
       <h3 class="sub">How each battle works</h3>
-      <p class="help"><b>Penalty Shootout</b> (2 players vs the AI keeper): type <code>L</code> <code>C</code> or <code>R</code> on your kick, no pick = a miss. Chat puts them off with <code>!boo</code> <code>!horn</code> <code>!flash</code> <code>!laser</code> <code>!flare</code> <code>!firework</code> or backs them with <code>!chant</code>. Watch the composure meter.<br>
-        <b>Truck Race</b> (up to 8 drivers): <code>!turbo</code> and <code>!dodge</code>. Chat uses <code>!rain</code> <code>!wind</code> <code>!lightning</code> <code>!traffic</code>: nobody picks a target, it usually hits the leader.<br>
-        <b>Queen Raid</b> (everyone plays): <code>!fire</code> <code>!grenade</code> <code>!heal</code>. Cheers and subs heal raiders and raise the team's win chance.</p>
-      <p class="help adv">Join lasts 30s (the shootout starts early with 2 players), then 15s to boost. Card points (each = +1 to the lowest stat, max 5 a day): shootout 3 / 1 · race 3 / 2 / 1 · Queen Raid won: MVP 3, 2nd-3rd 2, everyone who scored 1. Mods can type <code>!battle</code>, <code>!battle shootout</code>, <code>!battle race</code> or <code>!battle queen</code>.</p>
+      <p class="help"><b>Penalty Shootout</b> (2 players vs the AI keeper): type <code>L</code> <code>C</code> or <code>R</code> on your kick, no pick = a miss. Chat puts them off with <code>!boo</code> <code>!horn</code> <code>!flash</code> <code>!laser</code> <code>!flare</code> <code>!firework</code> or backs them with <code>!chant</code>. Watch the composure meter.<br></p>
+      <p class="help adv">Join lasts 30s (the shootout starts early with 2 players), then 15s to boost. Card points (each = +1 to the lowest stat, max 5 a day): shootout 3 / 1. Mods can type <code>!battle</code>, <code>!battle shootout</code> or <code>!battle team</code>.</p>
       <div class="actions">
         <button id="bSave">Save</button>
         <button class="primary" data-start="shootout">Start shootout now</button>
-        <button class="primary" data-start="race">Start truck race now</button>
-        <button class="primary" data-start="arc">Start Queen Raid now</button>
         <button data-test="shootout">Test shootout</button>
-        <button data-test="race">Test truck race</button>
-        <button data-test="arc">Test Queen Raid</button>
         <button id="bCancel">Cancel</button>
       </div>
     </section>
@@ -928,7 +921,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
     <section data-tab="tuning" class="card" id="tuCard">
       <h2>Game tuning</h2>
       <p class="help">Every number in the three battles. Changes save to your config and apply from the next kick / second of play. A changed box has a green outline. "Reset" puts that game back to the defaults.</p>
-      <div class="subtabs" id="tuTabs"><button data-g="raid" class="on">Queen Raid</button><button data-g="race">Truck Race</button><button data-g="shootout">Penalty Shootout</button><button data-g="general">All battles</button><button data-g="cards">Viewer cards</button></div>
+      <div class="subtabs" id="tuTabs"><button data-g="shootout" class="on">Penalty Shootout</button><button data-g="general">All battles</button><button data-g="cards">Viewer cards</button></div>
       <div id="tuBody"></div>
       <div class="sticky-save"><div class="actions" style="margin-top:0"><button class="primary" id="tuSave">Save changes</button><button id="tuSim">Test the odds (quick simulation)</button><button id="tuReset">Reset this game to defaults</button></div>
       <div class="state" id="tuState"></div><div id="tuSimOut"></div></div>
@@ -1092,21 +1085,6 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <div class="actions"><button class="primary" id="lgSave">Save changes</button><span class="state" id="lgState"></span></div>
     </section>
 
-    <section data-tab="routes" class="card">
-      <h2>Truck race: routes</h2>
-      <p class="help"><b>How a route is picked:</b> switched-off routes are skipped. If you're playing <b>American Truck Simulator</b> only ATS routes are used, <b>Euro Truck Simulator 2</b> = only ETS routes, any other game = all of them. The last 4 routes used are skipped so it doesn't repeat, then one is picked at random. Each city has a real landmark shown as the trucks leave and arrive.</p>
-      <div class="state" id="rtState"></div>
-      <div class="tablewrap"><table class="routes mini"><thead><tr><th>Use</th><th>Game</th><th>Route</th><th>Distance</th><th>Leaving</th><th>Arriving</th></tr></thead><tbody id="rtRows"></tbody></table></div>
-      <div class="actions"><button id="rtAll">Switch every route on</button></div>
-      <h2 style="margin-top:22px">Time of day and weather</h2>
-      <p class="help">Each race picks one ticked time of day at random, then the weather by these chances (0 = never). Rain and storms are slippery, snow and black ice slow everyone, fog hides obstacles until late, night brings more animals.</p>
-      <div class="row" id="rwTod" style="flex-wrap:wrap;gap:14px"></div>
-      <div class="tablewrap"><table class="mini"><thead><tr><th>Weather</th><th>Chance</th></tr></thead><tbody id="rwWx"></tbody></table></div>
-      <div class="actions"><button class="primary" id="rwSave">Save</button><span class="state" id="rwState"></span></div>
-      <h2 style="margin-top:22px">Cargo specials</h2>
-      <p class="help">Every truck gets a different cargo, and each driver can type <b>!special</b> once per race.</p>
-      <div class="tablewrap"><table class="mini"><thead><tr><th>Cargo</th><th>Special</th><th>What it does</th></tr></thead><tbody id="rwSp"></tbody></table></div>
-    </section>
 
     <section data-tab="screen" class="card">
       <h2>Battle screen</h2>
@@ -1176,7 +1154,6 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
         <button data-t="raid20">Raid / host · 20</button>
         <button data-t="card">!card</button>
         <button data-t="hello">Check-ins (first words)</button>
-        <button data-t="raidsquad">Raid Night squad (!enlist + !shoot)</button>
         <button data-t="link">!link this + next platform</button>
         <button data-t="snipe">!link code stolen (safety test)</button>
         <button id="clearTests">Clear test viewers</button>
@@ -1312,43 +1289,10 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <p class="help">Bits = the exact amount (cheer 300 = Spin). Channel points / custom Power-ups = the reward name contains the words. Stream Deck: <code>/control/cam-spin</code>, <code>/control/cam-reset</code>, <code>/control/cam-goal</code> (any effect name).</p>
     </section>
 
-    <section data-tab="raidnight" class="card">
-      <h2>Raid Night: the Queen comes out when the stream is busy</h2>
-      <p class="help">All stream, support fills the <b>War Chest</b> (subs = armour, bits / Kicks / Super Chats / Power-ups = firepower, gifted subs = extra time). When your viewers (Twitch + Kick + YouTube added up) reach the target and stay there, <b>the Queen wakes up</b>. Then the briefing starts after a short warning, or straight after the game you're in, or whenever you say. Drones still fly over now and then for chat to !shoot.</p>
-      <div class="state" id="rnState"></div>
-      <div class="actions" id="rnNow"></div>
-      <div class="actions"><button id="rnWake">Wake the Queen now</button><button id="rnBrief">Start the briefing now</button><button id="rnRaid">Skip the briefing, raid now</button><button id="rnDrone">Send a drone now</button><button id="rnSkip">Not tonight</button><button id="rnCredits">Roll the credits</button></div>
-      <h3 class="sub">When she wakes up</h3>
-      <div class="row">
-        <label class="tog"><input type="checkbox" id="rnOn"> Raid Night on</label>
-        <div><label for="rnMin">Wake the Queen at this many viewers</label><input type="number" id="rnMin" min="1" max="10000" style="width:110px"></div>
-        <div><label for="rnHold">...for this many minutes</label><input type="number" id="rnHold" min="0" max="15" style="width:90px"></div>
-        <div><label for="rnEarliest">Not before this many minutes live</label><input type="number" id="rnEarliest" min="0" max="240" style="width:90px"></div>
-      </div>
-      <div class="row">
-        <div><label for="rnMode">Then</label><select id="rnMode"><option value="auto">Warn chat, then start the briefing by itself</option><option value="ask">Wait for me to press a button</option></select></div>
-        <div><label for="rnWarn">Warning before the briefing (seconds)</label><input type="number" id="rnWarn" min="15" max="600" style="width:100px"></div>
-        <div><label for="rnBriefMin">Briefing length (minutes, for !enlist)</label><input type="number" id="rnBriefMin" min="1" max="30" style="width:90px"></div>
-        <div><label for="rnDrones">Drones per stream</label><input type="number" id="rnDrones" min="0" max="6" style="width:90px"></div>
-      </div>
-      <p class="help">In a match when she wakes? Press <b>After this game</b> (Live desk, phone or here): the briefing starts when you log the result on Team results. Or <b>Later</b> to push her back 10 minutes.</p>
-      <div class="row">
-        <div><label for="rnScene">Switch OBS to this scene for the briefing (optional)</label><input id="rnScene" placeholder="e.g. Raid Night"></div>
-        <label class="tog"><input type="checkbox" id="rnSeason"> The Queen gets 10% stronger every time she wins (season story)</label>
-        <label class="tog"><input type="checkbox" id="rnQuiet"> No shootouts or races while she's about to come out</label>
-        <label class="tog"><input type="checkbox" id="rnCmd"> Commander frame on my camera at the briefing</label>
-        <label class="tog"><input type="checkbox" id="rnAutoCredits"> Roll the credits after the raid</label>
-      </div>
-      <div class="actions"><button class="primary" id="rnSave">Save</button><span class="state" id="rnSaved"></span></div>
-      <h3>Season</h3>
-      <div id="rnSeasonBox"></div>
-      <h3>Last result card (for Discord)</h3>
-      <div id="rnCard"></div>
-    </section>
 
     <section data-tab="credits" class="card">
       <h2>End credits</h2>
-      <p class="help">Add a <b>Browser Source</b> in OBS on your end screen: <code id="crUrl"></code> (1920x1080), <b>above</b> your end video. When you switch to that scene the credits roll over your video, timed to the video's length. Everyone who helped this stream gets a role: subs are Executive producers, gifters are Patrons, bits / Kicks / Super Chats / Power-ups are Special effects, raiders are the Raid party, plus Queen slayers, new signings and everyone who checked in.</p>
+      <p class="help">Add a <b>Browser Source</b> in OBS on your end screen: <code id="crUrl"></code> (1920x1080), <b>above</b> your end video. When you switch to that scene the credits roll over your video, timed to the video's length. Everyone who helped this stream gets a role: subs are Executive producers, gifters are Patrons, bits / Kicks / Super Chats / Power-ups are Special effects, raiders are the Raid party, plus new signings and everyone who checked in.</p>
       <div class="row">
         <div><label for="crSecs">Roll length (seconds, match your end video)</label><input type="number" id="crSecs" min="15" max="600" style="width:110px"></div>
         <div><label for="crTeaser">Post-credits line</label><input id="crTeaser" placeholder="e.g. Next stream: Thursday 7pm"></div>
@@ -1568,12 +1512,12 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <h2>Starting soon, BRB and Ending scenes</h2>
       <p class="help">Add these as Browser Sources (1920 x 1080) in your Starting Soon, BRB and Ending scenes. They fill themselves: countdown, top cards, check-ins, results, next stream. Add <code>&amp;bg=1</code> for a background.</p>
       <div id="scUrls"></div>
-      <div class="actions"><label>Tonight <input id="scTonight" placeholder="FC 27 Pro Clubs, then Raid Night ~23:00" style="width:360px"></label><label>Countdown <input id="scMin" type="number" min="1" max="60" style="width:70px"> min</label><button class="primary" id="scnSave">Save</button><span class="state" id="scnState"></span></div>
+      <div class="actions"><label>Tonight <input id="scTonight" placeholder="FC 27 Pro Clubs, then Ready or Not ~23:00" style="width:360px"></label><label>Countdown <input id="scMin" type="number" min="1" max="60" style="width:70px"> min</label><button class="primary" id="scnSave">Save</button><span class="state" id="scnState"></span></div>
     </section>
     <section data-tab="extras" class="card">
       <h2>Post the night to Discord</h2>
       <p class="help">In Discord: Server settings → Integrations → Webhooks → New webhook → Copy URL. Paste it here. After the credits, the night's summary goes to that channel (once per stream).</p>
-      <div class="actions"><input id="dcHook" type="password" placeholder="https://discord.com/api/webhooks/…" style="width:420px" aria-label="Discord webhook address"><button id="dcSave">Save</button><label class="tog" style="margin:0"><input type="checkbox" id="dcAuto"> Post automatically after the credits</label><label class="tog" style="margin:0"><input type="checkbox" id="dcQueen"> "The Queen is stirring!" ping</label><button id="dcTest">Post tonight now</button><span class="state" id="dcState"></span></div>
+      <div class="actions"><input id="dcHook" type="password" placeholder="https://discord.com/api/webhooks/…" style="width:420px" aria-label="Discord webhook address"><button id="dcSave">Save</button><label class="tog" style="margin:0"><input type="checkbox" id="dcAuto"> Post automatically after the credits</label><button id="dcTest">Post tonight now</button><span class="state" id="dcState"></span></div>
     </section>
     <section data-tab="extras" class="card">
       <h2>Pre-stream check</h2>
@@ -1590,7 +1534,6 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
         <li><b>Smoother battles:</b> a Move Source on your game that shrinks it into a corner on a curve. Bind it to Battle starts, and a "back" move to Battle ends, then tick the box above.</li>
         <li><b>Goal celebration:</b> camera swoops to the middle for a goal, then glides back (two filters, the second with a delay).</li>
         <li><b>Gift bomb shake:</b> a Move Value on the scene's position that wobbles for 2 seconds.</li>
-        <li><b>Raid Night briefing:</b> slide your camera next to the briefing board.</li>
         <li><b>Face effects that follow you:</b> with an RTX card, the NVIDIA face-tracking Move filter can keep your camera framed on your face.</li></ul></details>
     </section>
 
@@ -1668,7 +1611,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <label class="tog"><input type="checkbox" id="rpOn"> Replays on</label>
       <div class="row">
         <div><label for="rpLayout">Look</label><select id="rpLayout"><option value="quick">Sky-style: clip full screen, game + camera in boxes</option><option value="studio">Studio: clip left, game + camera on the right</option></select></div>
-        <div><label for="rpStyle">Style</label><select id="rpStyle"><option value="auto">Matches the game I'm playing</option><option value="football">Boss Sports News (football)</option><option value="ets">Euro Truck dashcam</option><option value="ats">American Truck dashcam</option><option value="heist">Sunset Heist CCTV (GTA)</option><option value="arc">Raider cam (Arc Raiders)</option><option value="mgs">Mission log (Metal Gear)</option><option value="quest">Quest log (Zelda)</option><option value="tac">Bodycam (Ready or Not)</option><option value="neon">Neon (anything)</option></select></div>
+        <div><label for="rpStyle">Style</label><select id="rpStyle"><option value="auto">Matches the game I'm playing</option><option value="football">Boss Sports News (football)</option><option value="ets">Euro Truck dashcam</option><option value="ats">American Truck dashcam</option><option value="heist">Sunset Heist CCTV (GTA)</option><option value="arc">Raider cam (Arc Raiders)</option><option value="mgs">Mission log (Metal Gear)</option><option value="quest">Quest log (Zelda)</option><option value="tac">Bodycam (Ready or Not)</option><option value="spy">Surveillance (007 First Light)</option><option value="neon">Neon (anything)</option></select></div>
         <div><label for="rpCorner">Boxes go</label><select id="rpCorner"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option></select></div>
         <div><label for="rpBox">Box size</label><select id="rpBox"><option value="medium">Medium</option><option value="small">Small</option></select></div>
         <div><label for="rpTimes">Play it</label><select id="rpTimes"><option value="1">once</option><option value="2">twice</option><option value="3">three times</option></select></div>
@@ -2002,7 +1945,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
     <!-- ===== v29: Theme ===== -->
     <section data-tab="theme" class="card wide">
       <h2>Stream theme</h2>
-      <p class="help">One tap changes every overlay: Starting Soon, card alerts, chat, the ticker and the game banners. With the Euro Truck Simulator theme the default game is the Truck Race and the football ticker / scores are hidden.</p>
+      <p class="help">One tap changes every scene: Starting Soon, Be Right Back, Big Cam, card alerts, chat, the ticker, the giveaway meter, the Tangia frame and replays. Picking a theme also sets any scene you'd given its own look back to following the theme.</p>
       <div class="th-grid">
         <div class="th-card" id="thFoot"><div class="th-pv th-foot"><b>BBR</b><span>STARTING SOON</span><i>BOSS SPORTS NEWS · RUMOUR …</i></div><div class="th-row"><span><b>Football</b><br><small>Boss Sports News · FC 27</small></span><button data-theme="football">Use</button></div></div>
         <div class="th-card" id="thEts"><div class="th-pv th-ets"><div class="sg"><small>BBR HAULAGE</small><b>DEPARTING SOON</b></div><em>E40</em><i></i></div><div class="th-row"><span><b>Euro Truck Simulator</b><br><small>Motorway signs · BBR Haulage · CB radio chat</small></span><button data-theme="ets">Use</button></div></div>
@@ -2011,8 +1954,9 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
         <div class="th-card" id="thChat"><div class="th-pv th-chat"><i class="b1"></i><i class="b2"></i><span>BBR</span><b>Starting soon</b><em>Grab a drink and pull up a chair</em></div><div class="th-row"><span><b>Just Chatting</b><br><small>Clean &amp; minimal · warm white · one accent · no ticker</small></span><button data-theme="chat">Use</button></div></div>
         <div class="th-card" id="thQuest"><div class="th-pv th-quest"><i class="moon"></i><i class="mtn"></i><i class="trees"></i><b>THE QUEST BEGINS SOON</b><em>QUEST LOG</em></div><div class="th-row"><span><b>Hero's Quest (for Zelda)</b><br><small>Fantasy adventure · parchment &amp; gold · hearts countdown</small></span><button data-theme="quest">Use</button></div></div>
         <div class="th-card" id="thTac"><div class="th-pv th-tac"><i class="grid"></i><i class="bld"></i><i class="str"></i><i class="tape"></i><b>BREACHING SOON</b><em>DISPATCH</em></div><div class="th-row"><span><b>Breach &amp; Clear (for Ready or Not)</b><br><small>Tactical SWAT · night ops &amp; hi-vis amber · strobe lights · mag countdown</small></span><button data-theme="tac">Use</button></div></div>
+        <div class="th-card" id="thSpy"><div class="th-pv th-spy"><i class="sun"></i><i class="sky"></i><i class="gl"></i><b>MISSION STARTS SOON</b><em>CLASSIFIED</em></div><div class="th-row"><span><b>Secret Agent (for 007 First Light)</b><br><small>Tuxedo black, ivory &amp; gold · spy dossier · decrypting countdown</small></span><button data-theme="spy">Use</button></div></div>
       </div>
-      <label class="tog"><input type="checkbox" id="thAuto"> <span>Switch by itself: a truck game on Twitch / Kick (Euro Truck Simulator 2, American Truck Simulator) picks the ETS theme, Grand Theft Auto picks Sunset Heist, Just Chatting picks Just Chatting, a Zelda game picks Hero's Quest, Ready or Not (or another SWAT game) picks Breach &amp; Clear, a football game picks Football</span></label>
+      <label class="tog"><input type="checkbox" id="thAuto"> <span>Switch by itself: a truck game on Twitch / Kick (Euro Truck Simulator 2, American Truck Simulator) picks the ETS theme, Grand Theft Auto picks Sunset Heist, Just Chatting picks Just Chatting, a Zelda game picks Hero's Quest, Ready or Not (or another SWAT game) picks Breach &amp; Clear, 007 First Light (or Hitman) picks Secret Agent, a football game picks Football</span></label>
       <p class="help" id="thNow"></p>
     </section>
     <section data-tab="theme" class="card">
@@ -2262,7 +2206,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
     <section data-tab="teampens" class="card">
       <h2>Settings</h2>
       <div class="cc-grid">
-        <label>Team size <select id="tpSize"><option value="3">3 v 3 (about 4 minutes)</option><option value="5">5 v 5 (about 7 minutes)</option></select></label>
+        <label>Team size <select id="tpSize"><option value="2">2 v 2 (about 3 minutes)</option><option value="3">3 v 3 (about 4 minutes)</option><option value="5">5 v 5 (about 7 minutes)</option></select></label>
         <label>How teams are made <select id="tpMake"><option value="redblue">Two of your Pro Clubs teams, drawn at random: chat picks a side</option><option value="clubs">Two clubs you choose (below): chat picks a side</option><option value="platform">Platform war: Twitch v Kick v YouTube</option><option value="random">Random draw, balanced by card rating (two random clubs)</option></select></label>
         <label>Kicking order <select id="tpOrder"><option value="rating">By card rating (best player last)</option><option value="joined">In the order they joined</option><option value="captain">Captains pick (!order name name name)</option></select></label>
         <label>Join time <select id="tpJoin"><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="120">2 minutes</option></select></label>
@@ -2435,7 +2379,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <p class="help">A frame around Tangia while it plays, in the look of the game on stream. BBR hears Tangia through OBS (turn on "Control audio via OBS" on the Tangia browser source).</p>
       <label class="tog"><input type="checkbox" id="tfOn"> Frame around Tangia</label>
       <label for="tfLook">Look</label>
-      <select id="tfLook"><option value="auto">Follow the game</option><option value="football">Football</option><option value="elite">Elite Playoffs (black &amp; gold)</option><option value="ets">Trucking (dashcam)</option><option value="heist">Sunset Heist (neon)</option><option value="chat">Just Chatting</option><option value="quest">Hero's Quest</option><option value="tac">Breach &amp; Clear (SWAT)</option></select>
+      <select id="tfLook"><option value="auto">Follow the game</option><option value="football">Football</option><option value="elite">Elite Playoffs (black &amp; gold)</option><option value="ets">Trucking (dashcam)</option><option value="heist">Sunset Heist (neon)</option><option value="chat">Just Chatting</option><option value="quest">Hero's Quest</option><option value="tac">Breach &amp; Clear (SWAT)</option><option value="spy">Secret Agent</option></select>
       <h3 class="sub">Where Tangia plays on screen</h3>
       <div class="row4"><div><label for="tfX">Left</label><input id="tfX" type="number"></div><div><label for="tfY">Top</label><input id="tfY" type="number"></div><div><label for="tfW">Width</label><input id="tfW" type="number"></div><div><label for="tfH">Height</label><input id="tfH" type="number"></div></div>
       <p class="help" id="tfFound"></p>
@@ -2526,8 +2470,8 @@ async function loadStatus(first) {
     (y.loggedIn ? '<br><span style="color:var(--muted)">Daily YouTube quota used: ' + y.quotaUsed + ' / ' + y.quotaBudget + '</span>' : '') + err(y.error);
 
   const mins = Math.ceil(bt.nextInMs / 60000);
-  $('btState').innerHTML = bt.phase !== 'idle' ? ({ race: 'Truck race', arc: 'Queen Raid' }[bt.mode] || 'Shootout') + ' in progress: <b>' + bt.phase + '</b>' + (bt.phase === 'join' ? ' · ' + bt.joiners + ' joined' : '')
-    : !bt.enabled ? 'Automatic battles are off.' : bt.paused ? '<b style="color:#ffb020">Battles are PAUSED.</b> Press Resume when you\'re ready.' : bt.live ? 'Next battle: <b>' + esc({ race: 'Truck race', arc: 'Queen Raid', shootout: 'Penalty shootout' }[bt.nextMode] || '') + '</b> in about <b>' + mins + ' min</b> of stream time' + (bt.game ? ' · playing ' + esc(bt.game) : '') + '.' : 'Waiting for you to go live on any platform.';
+  $('btState').innerHTML = bt.phase !== 'idle' ? 'Shootout' + ' in progress: <b>' + bt.phase + '</b>' + (bt.phase === 'join' ? ' · ' + bt.joiners + ' joined' : '')
+    : !bt.enabled ? 'Automatic battles are off.' : bt.paused ? '<b style="color:#ffb020">Battles are PAUSED.</b> Press Resume when you\'re ready.' : bt.live ? 'Next battle: <b>' + esc({ shootout: 'Penalty shootout' }[bt.nextMode] || '') + '</b> in about <b>' + mins + ' min</b> of stream time' + (bt.game ? ' · playing ' + esc(bt.game) : '') + '.' : 'Waiting for you to go live on any platform.';
   $('bPause').textContent = bt.paused ? 'Resume battles' : 'Pause battles';
   $('bPause').dataset.paused = bt.paused ? '1' : '';
   const ob = status.obs || {};
@@ -2734,7 +2678,7 @@ loadObs();
 }
 
 // ---------- game tuning ----------
-let TU = null, tuGame = 'raid', tuDirty = {};
+let TU = null, tuGame = 'shootout', tuDirty = {};
 async function loadTuning() { TU = await fetch('/api/tuning').then((r) => r.json()); tuDirty = {}; renderTuning(); }
 const tuVal = (g, k) => (tuDirty[g] && k in tuDirty[g] ? tuDirty[g][k] : TU.values[g][k]);
 const tuSet = (g, k, v) => { (tuDirty[g] = tuDirty[g] || {})[k] = v; };
@@ -2772,7 +2716,7 @@ function renderTuning() {
     $('tuWtAdd').onclick = () => { const t = wt(); const last = t[t.length - 1], prev = t.length > 1 ? t[t.length - 2].upTo : 0; t.splice(t.length - 1, 0, { upTo: prev + 5, pct: last.pct, pctSupport: last.pctSupport }); tuSet('raid', 'winTable', t); renderTuning(); };
     $('tuBody').querySelectorAll('[data-en]').forEach((el) => { el.onchange = () => { const E = JSON.parse(JSON.stringify(tuVal('raid', 'enemies'))); E[el.dataset.en][el.dataset.f] = +el.value; tuSet('raid', 'enemies', E); renderTuning(); }; });
   }
-  $('tuSim').style.display = g === 'raid' || g === 'race' ? '' : 'none';
+  $('tuSim').style.display = 'none';
   $('tuSimOut').innerHTML = '';
   if (g === 'shootout') soOdds();
 }
@@ -2802,10 +2746,7 @@ $('tuSim').onclick = async () => {
   $('tuSimOut').innerHTML = '<p class="help">Simulating a few hundred battles...</p>';
   const r = await fetch('/api/tuning/sim?game=' + tuGame).then((x) => x.json());
   if (r.error) { $('tuSimOut').innerHTML = err(r.error); return; }
-  if (tuGame === 'raid') $('tuSimOut').innerHTML = '<h3 class="sub">Simulated Queen Raids (every raider typing)</h3><table class="simt"><thead><tr><th>Active players</th><th>No support: table</th><th>No support: won</th><th>With support: table</th><th>With support: won</th></tr></thead><tbody>' +
-    r.rows.map((x) => '<tr><td>' + x.raiders + '</td><td>' + (x.table != null ? x.table + '%' : 'off') + '</td><td><b>' + x.noSupport + '%</b></td><td>' + (x.tableSupport != null ? x.tableSupport + '%' : 'off') + '</td><td><b>' + x.withSupport + '%</b></td></tr>').join('') + '</tbody></table><p class="help">A few hundred random raids per row, so expect a few % of wobble.</p>';
-  else $('tuSimOut').innerHTML = '<h3 class="sub">Simulated races: one driver uses every turbo and dodges everything, the rest do nothing</h3><table class="simt"><thead><tr><th>Drivers</th><th>Fair share</th><th>Active driver wins</th></tr></thead><tbody>' +
-    r.rows.map((x) => '<tr><td>' + x.drivers + '</td><td>' + x.fair + '%</td><td><b>' + x.active + '%</b></td></tr>').join('') + '</tbody></table><p class="help">Real players react slower, so expect less than this.</p>';
+  $('tuSimOut').innerHTML = '';   // v48: only the shootout is left (no simulation)
 };
 loadTuning();
 
@@ -3203,10 +3144,10 @@ $('dpTxt').onclick = async () => { if (!DP.list) await loadDeckPack(); const a =
 // ===== v29: Theme tab =====
 async function loadTheme(r) {
   r = r || await fetch('/api/theme').then((x) => x.json()).catch(() => null); if (!r) return;
-  $('thFoot').classList.toggle('on', r.theme === 'football'); $('thEts').classList.toggle('on', r.theme === 'ets'); $('thHeist').classList.toggle('on', r.theme === 'heist'); $('thElite').classList.toggle('on', r.theme === 'elite'); $('thChat').classList.toggle('on', r.theme === 'chat'); $('thQuest').classList.toggle('on', r.theme === 'quest'); $('thTac').classList.toggle('on', r.theme === 'tac');
+  $('thFoot').classList.toggle('on', r.theme === 'football'); $('thEts').classList.toggle('on', r.theme === 'ets'); $('thHeist').classList.toggle('on', r.theme === 'heist'); $('thElite').classList.toggle('on', r.theme === 'elite'); $('thChat').classList.toggle('on', r.theme === 'chat'); $('thQuest').classList.toggle('on', r.theme === 'quest'); $('thTac').classList.toggle('on', r.theme === 'tac'); $('thSpy').classList.toggle('on', r.theme === 'spy');
   document.querySelectorAll('[data-theme]').forEach((b) => { b.textContent = b.dataset.theme === r.theme ? 'IN USE' : 'Use'; });
   $('thAuto').checked = r.auto;
-  $('thNow').textContent = 'On stream now: ' + (r.theme === 'chat' ? 'Just Chatting' : r.theme === 'quest' ? 'Hero\'s Quest' : r.theme === 'tac' ? 'Breach & Clear' : r.theme === 'ets' ? 'Euro Truck Simulator' : r.theme === 'heist' ? 'Sunset Heist (GTA-style)' : r.theme === 'elite' ? 'Elite Playoffs' + (r.playoffs ? ' (Playoff night)' : '') : 'Football') + (r.auto ? ' (switching by itself' + (r.game ? ': the game is ' + r.game : '') + ')' : ' (chosen by you)');
+  $('thNow').textContent = 'On stream now: ' + (r.theme === 'chat' ? 'Just Chatting' : r.theme === 'quest' ? 'Hero\'s Quest' : r.theme === 'tac' ? 'Breach & Clear' : r.theme === 'spy' ? 'Secret Agent' : r.theme === 'ets' ? 'Euro Truck Simulator' : r.theme === 'heist' ? 'Sunset Heist (GTA-style)' : r.theme === 'elite' ? 'Elite Playoffs' + (r.playoffs ? ' (Playoff night)' : '') : 'Football') + (r.auto ? ' (switching by itself' + (r.game ? ': the game is ' + r.game : '') + ')' : ' (chosen by you)');
   loadSs();
 }
 document.querySelectorAll('[data-theme]').forEach((b) => { b.onclick = async () => loadTheme(await post('/api/theme', { theme: b.dataset.theme, auto: false })); });
@@ -3464,7 +3405,7 @@ async function gmLoad(r) {
   if (!GM.form) {
     GM.form = 1;
     $('gmPreset').innerHTML = Object.entries(r.presets).map(([k, n]) => '<option value="' + k + '">' + esc(n) + '</option>').join('');
-    $('gmLook').innerHTML = '<option value="auto">Match the game (now: ' + esc(r.look) + ')</option>' + ['football', 'elite', 'ets', 'ats', 'heist', 'arc', 'mgs', 'chat', 'quest', 'tac', 'neon'].map((k) => '<option value="' + k + '">' + ({ football: 'Football (Boss Sports News)', elite: 'Elite Playoffs (black & gold)', ets: 'Euro Truck Simulator', ats: 'American Truck Simulator', heist: 'Sunset Heist (GTA)', arc: 'Arc Raiders', mgs: 'Metal Gear', chat: 'Just Chatting (clean)', quest: 'Hero\'s Quest (Zelda)', tac: 'Breach & Clear (Ready or Not)', neon: 'Neon (anything)' }[k]) + '</option>').join('');
+    $('gmLook').innerHTML = '<option value="auto">Match the game (now: ' + esc(r.look) + ')</option>' + ['football', 'elite', 'ets', 'ats', 'heist', 'arc', 'mgs', 'chat', 'quest', 'tac', 'spy', 'neon'].map((k) => '<option value="' + k + '">' + ({ football: 'Football (Boss Sports News)', elite: 'Elite Playoffs (black & gold)', ets: 'Euro Truck Simulator', ats: 'American Truck Simulator', heist: 'Sunset Heist (GTA)', arc: 'Arc Raiders', mgs: 'Metal Gear', chat: 'Just Chatting (clean)', quest: 'Hero\'s Quest (Zelda)', tac: 'Breach & Clear (Ready or Not)', spy: 'Secret Agent (007 First Light)', neon: 'Neon (anything)' }[k]) + '</option>').join('');
     $('gmPreset').value = S.preset; $('gmGoal').value = S.goal; $('gmHours').value = S.hours; $('gmMins').value = S.mins; $('gmSecs').value = S.secs; $('gmKey').value = S.keyword; $('gmLook').value = S.look;
     $('gmPos').value = S.pos; $('gmScale').value = S.scale; $('gmX').value = S.x; $('gmY').value = S.y; $('gmWhere').value = S.where; $('gmHide').value = S.hideAfter;
     document.querySelectorAll('[data-gmw]').forEach((i) => { i.value = S.weights[i.dataset.gmw]; }); $('gmWeights').style.display = S.preset === 'mixed' ? '' : 'none';
@@ -3605,31 +3546,6 @@ $('cmGuard').onchange = () => post('/api/camera', { settings: { guard: $('cmGuar
 $('cmSize').oninput = () => { $('cmSizeV').textContent = $('cmSize').value + '%'; };
 $('cmSize').onchange = async () => { const x = await post('/api/camera', { size: +$('cmSize').value }); if (x.error) $('cmState').textContent = x.error; };
 
-// ---------- raid night ----------
-async function loadRaidNight(r) {
-  r = r || await fetch('/api/raidnight').then((x) => x.json());
-  const S = r.settings, N = r.night, se = r.season;
-  const vw = r.viewers || {}, ago = (t) => Math.max(0, Math.round((t - Date.now()) / 1000));
-  const mm = (t) => { const x = ago(t); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
-  if (r.error) $('rnState').textContent = r.error;
-  else $('rnState').innerHTML = !S.on ? 'Raid Night is off.' : !N ? 'Starts counting when you go live.' : N.skipped ? 'Not tonight.' :
-    '<b>' + ({ chest: 'Waiting for viewers', taunt: 'The Queen is stirring', ready: N.afterGame ? 'Queen awake: after this game' : N.startAt ? 'Queen awake: briefing in ' + mm(N.startAt) : 'Queen awake: waiting for you', briefing: 'Briefing on', raid: 'Raid on', done: 'Done for tonight' }[N.stage] || esc(N.stage)) + '</b>' +
-    ' · viewers <b>' + (vw.n != null ? vw.n : '?') + '</b> / ' + S.minViewers + (vw.test ? ' (test number)' : '') + (N.delayUntil && N.delayUntil > Date.now() ? ' · delayed ' + mm(N.delayUntil) : '') +
-    ' · War Chest <b>' + N.chest.armour + '</b> armour, <b>' + N.chest.fire + '</b> firepower, <b>+' + N.chest.time + 's</b> · ' + N.enlisted.length + ' enlisted · drones ' + N.drones.filter((d) => d.down).length + '/' + N.drones.length + ' down';
-  $('rnNow').innerHTML = N && N.stage === 'ready' ? '<button class="primary" data-rq="brief">Start now</button><button data-rq="aftergame">After this game</button><button data-rq="later">Later (+10 min)</button><button data-rq="skip">Not tonight</button>' : '';
-  $('rnNow').querySelectorAll('[data-rq]').forEach((b) => { b.onclick = async () => loadRaidNight(await post('/api/raidnight', b.dataset.rq === 'later' ? { action: 'delay', mins: 10 } : { action: b.dataset.rq })); });
-  $('rnOn').checked = S.on; $('rnMin').value = S.minViewers; $('rnHold').value = S.holdMin; $('rnEarliest').value = S.earliestMin; $('rnMode').value = S.mode; $('rnWarn').value = S.warnSecs;
-  $('rnBriefMin').value = S.briefMin; $('rnDrones').value = S.drones; $('rnScene').value = S.scene;
-  $('rnSeason').checked = S.season; $('rnQuiet').checked = S.quiet; $('rnCmd').checked = S.commander; $('rnAutoCredits').checked = S.autoCredits;
-  $('rnSeasonBox').innerHTML = '<p>Raiders <b>' + se.raidWins + '</b> - <b>' + se.queenWins + '</b> Queen · Queen strength <b>' + (se.mult > 1 ? '+' + Math.round((se.mult - 1) * 100) + '%' : 'normal') + '</b> · best run ' + (se.best || 0) + ' wins</p>' +
-    (se.slayers.length ? '<p>Top Queen slayers: ' + se.slayers.map((x) => esc(x.name) + ' (' + x.n + ')').join(', ') + '</p>' : '') + '<button id="rnReset">Start a new season</button>';
-  $('rnReset').onclick = async () => { if (await ask('Reset the season (wins and Queen strength)?')) loadRaidNight(await post('/api/raidnight', { settings: {}, action: 'season-reset' })); };
-  const L = r.last;
-  $('rnCard').innerHTML = L ? '<div style="padding:14px;border-radius:12px;border:2px solid ' + (L.win ? '#3dff9a' : '#c58bff') + ';max-width:520px"><b style="font-size:20px">' + (L.win ? 'THE QUEEN IS DOWN' : 'THE QUEEN SURVIVED') + '</b><br>Stream #' + L.no + ' · ' + L.squad + ' raiders' + (L.mvp ? ' · MVP ' + esc(L.mvp) : '') + '<br>War Chest: ' + L.chest.armour + ' armour, ' + L.chest.fire + ' firepower, +' + L.chest.time + 's<br>Season: raiders ' + L.season.raidWins + ' - ' + L.season.queenWins + ' Queen</div><p class="help">Use End credits &gt; Picture to share for an image.</p>' : '<p class="help">No Raid Night played yet.</p>';
-}
-const rnAct = (a) => async () => loadRaidNight(await post('/api/raidnight', { action: a }));
-$('rnBrief').onclick = rnAct('brief'); $('rnRaid').onclick = rnAct('raid'); $('rnDrone').onclick = rnAct('drone'); $('rnSkip').onclick = rnAct('skip'); $('rnCredits').onclick = rnAct('credits'); $('rnWake').onclick = rnAct('wake');
-$('rnSave').onclick = async () => { await post('/api/raidnight', { settings: { on: $('rnOn').checked, minViewers: +$('rnMin').value, holdMin: +$('rnHold').value, earliestMin: +$('rnEarliest').value, mode: $('rnMode').value, warnSecs: +$('rnWarn').value, briefMin: +$('rnBriefMin').value, drones: +$('rnDrones').value, scene: $('rnScene').value, season: $('rnSeason').checked, quiet: $('rnQuiet').checked, commander: $('rnCmd').checked, autoCredits: $('rnAutoCredits').checked } }); $('rnSaved').textContent = 'Saved'; loadRaidNight(); };
 // ---------- chat bots ----------
 async function loadBots() { const d = await fetch('/api/bots').then((x) => x.json()); $('botMine').value = d.mine.join(', '); $('botSuffix').checked = d.suffix; $('botBuiltIn').textContent = d.builtIn.join(', '); $('botsState').textContent = d.found.length ? 'Bot cards still here: ' + d.found.join(', ') : 'No bot cards.'; }
 $('botsSave').onclick = async () => { const r = await post('/api/bots', { mine: $('botMine').value.split(/[,\n]/), suffix: $('botSuffix').checked, clean: true }); $('botsState').textContent = r.removed.length ? 'Removed: ' + r.removed.join(', ') : 'Saved. No bot cards found.'; };
@@ -3767,12 +3683,16 @@ async function loadEditor(key) {
   const d = await fetch('/api/viewer/edit?key=' + encodeURIComponent(key)).then((x) => x.json());
   if (d.error) { $('prevEdit').innerHTML = ''; return; }
   const c = d.card;
-  $('prevEdit').innerHTML = '<h3 class="sub" style="margin-top:14px">Adjust by hand</h3>' + KEYS7.map((k) => '<div style="display:flex;align-items:center;gap:6px;margin:4px 0"><b style="width:40px">' + k + '</b><span style="flex:1">' + c.stats[k] + (d.manual[k] ? ' <span class="help">(' + (d.manual[k] > 0 ? '+' : '') + d.manual[k] + ' by you)</span>' : '') + '</span><button data-adj="' + k + '" data-d="-1" aria-label="Minus one ' + k + '" style="min-width:40px">−</button><button data-adj="' + k + '" data-d="1" aria-label="Plus one ' + k + '" style="min-width:40px">+</button></div>').join('') +
+  $('prevEdit').innerHTML = '<h3 class="sub" style="margin-top:14px">Penalties</h3><div class="actions" style="margin-top:0"><label>Kicking foot <select id="edFoot"><option value="R">Right foot</option><option value="L">Left foot</option></select></label><span class="state" id="edFootMsg" role="status"></span></div>' +
+    '<p class="help" style="margin-top:2px">A left-footer runs up from the other side of the ball. Viewers can set their own with <code>!foot left</code> / <code>!foot right</code>.</p>' +
+    '<h3 class="sub" style="margin-top:14px">Adjust by hand</h3>' + KEYS7.map((k) => '<div style="display:flex;align-items:center;gap:6px;margin:4px 0"><b style="width:40px">' + k + '</b><span style="flex:1">' + c.stats[k] + (d.manual[k] ? ' <span class="help">(' + (d.manual[k] > 0 ? '+' : '') + d.manual[k] + ' by you)</span>' : '') + '</span><button data-adj="' + k + '" data-d="-1" aria-label="Minus one ' + k + '" style="min-width:40px">−</button><button data-adj="' + k + '" data-d="1" aria-label="Plus one ' + k + '" style="min-width:40px">+</button></div>').join('') +
     '<div class="row" style="margin-top:8px"><div><label for="edBits">Bits (all time)</label><input id="edBits" type="number" min="0" value="' + d.bits + '"></div><div><label for="edGifts">Gifted subs (all time)</label><input id="edGifts" type="number" min="0" value="' + d.gifts + '"></div><div><label for="edMonths">Sub months</label><input id="edMonths" type="number" min="0" value="' + d.months + '"></div></div>' +
     '<label for="edWhy">Reason (kept in the history)</label><input id="edWhy" placeholder="e.g. bits from 2025, before the cards">' +
     '<div class="actions"><button class="primary" id="edSave">Save</button><button id="edUndo">Undo last change</button></div><div class="state" id="edState"></div>' +
     (d.edits.length ? '<p class="help">' + d.edits.slice(0, 6).map((e) => new Date(e.at).toLocaleDateString() + ' · ' + esc(e.what)).join('<br>') + '</p>' : '');
   const refresh = (r) => { if (r.error) { $('edState').innerHTML = err(r.error); return; } loadEditor(key); loadViewers(); if (r.card) { $('prev').innerHTML = '<div class="' + BBR.wrapClass(r.card.tier) + '">' + BBR.render(r.card, { accent }) + '</div>'; } };
+  $('edFoot').value = d.foot === 'L' ? 'L' : 'R';
+  $('edFoot').onchange = async () => { const r = await post('/api/viewer/edit', { key, foot: $('edFoot').value }); $('edFootMsg').textContent = r.error || 'Saved: ' + ($('edFoot').value === 'L' ? 'left' : 'right') + '-footed'; };
   $('prevEdit').querySelectorAll('[data-adj]').forEach((b) => { b.onclick = async () => refresh(await post('/api/viewer/edit', { key, manual: { [b.dataset.adj]: +b.dataset.d }, reason: $('edWhy').value })); });
   $('edSave').onclick = async () => refresh(await post('/api/viewer/edit', { key, bits: +$('edBits').value, gifts: +$('edGifts').value, months: +$('edMonths').value, reason: $('edWhy').value }));
   $('edUndo').onclick = async () => refresh(await post('/api/viewer/edit', { key, undo: true }));
@@ -3811,8 +3731,8 @@ $('lbCsv').onclick = () => { const d = LBS.d; if (!d) return; const csv = 'rank,
 // ======== v19: on screen, layout, results, extras, Move, Tangia, calculator ========
 const OS_GROUPS = [
   ['Cards', [['checkinCards', 'Check-ins show their card levelling up', 'Mini cards with the stat that went up (+1 STK etc.)'], ['cardFacts', 'Facts strip on cards', 'Best two numbers, streak, "member since" and playstyle'], ['cardFlip', 'Cards flip to show the back on !card', 'The player file: watch time, bits, battles...'], ['cardProfile', '!card shows the wide player profile', 'Card + stat shape + numbers'], ['crown', 'First chatter wears a crown', 'First person to chat each stream'], ['subBand', 'Sub band across cards'], ['giftAllTime', 'All-time gifted + rank on gift alerts'], ['rewardNames', 'Show who redeemed channel points', 'Off = nobody\'s name on screen for channel points']]],
-  ['Boxes on screen', [['chat', 'Chat overlay (Twitch + Kick + YouTube)', 'Settings below'], ['squadSheet', 'Matchday squad box + team sheet'], ['mvpRace', 'Race for MVP (top 3 live)'], ['challenges', 'Challenge tracker'], ['nextTimer', 'Next battle countdown'], ['results', 'Team results box'], ['resultsCard', 'Full-time card after a result'], ['scores', 'Live score bug (real football)'], ['scoresPanel', 'Scores round-up every 10 minutes', 'You can also show it any time from the Live desk'], ['subGoal', 'Sub goal bar'], ['rnPill', 'Raid Night pill']]],
-  ['Moments', [['mvpReveal', 'Viewer of the Stream reveal'], ['redCard', 'Red card rule'], ['hype', 'Hype meter', '3 alerts in a minute = glowing border for 30 seconds'], ['gameBanner', '"Now playing" banner when your category changes'], ['featured', 'Featured chat messages'], ['breaking', 'BREAKING news banner'], ['camFrames', 'Camera effect frames (WANTED etc.)'], ['raidTaunt', 'Raid Night Queen taunts'], ['drones', 'Raid Night drones'], ['predictions', 'Twitch Predictions on shootouts', 'Affiliates and partners only']]]
+  ['Boxes on screen', [['chat', 'Chat overlay (Twitch + Kick + YouTube)', 'Settings below'], ['squadSheet', 'Matchday squad box + team sheet'], ['mvpRace', 'Race for MVP (top 3 live)'], ['challenges', 'Challenge tracker'], ['nextTimer', 'Next battle countdown'], ['results', 'Team results box'], ['resultsCard', 'Full-time card after a result'], ['scores', 'Live score bug (real football)'], ['scoresPanel', 'Scores round-up every 10 minutes', 'You can also show it any time from the Live desk'], ['subGoal', 'Sub goal bar']]],
+  ['Moments', [['mvpReveal', 'Viewer of the Stream reveal'], ['redCard', 'Red card rule'], ['hype', 'Hype meter', '3 alerts in a minute = glowing border for 30 seconds'], ['gameBanner', '"Now playing" banner when your category changes'], ['featured', 'Featured chat messages'], ['breaking', 'BREAKING news banner'], ['camFrames', 'Camera effect frames (WANTED etc.)'], ['predictions', 'Twitch Predictions on shootouts', 'Affiliates and partners only']]]
 ];
 const OS = { d: null };
 async function loadOnScreen() {
@@ -3912,13 +3832,12 @@ async function loadExtras() {
   const base = location.origin + '/scenes?mode=';
   $('scUrls').innerHTML = [['start', 'Starting soon'], ['brb', 'Be right back'], ['end', 'Ending']].map(([m, n]) => '<div class="copy" style="margin-top:6px"><b style="width:120px">' + n + '</b><code>' + base + m + '</code><button data-cp="' + base + m + '">Copy</button></div>').join('');
   $('scUrls').querySelectorAll('[data-cp]').forEach((b) => { b.onclick = () => { navigator.clipboard.writeText(b.dataset.cp); b.textContent = 'Copied'; }; });
-  const dc = await fetch('/api/discord').then((x) => x.json()); $('dcAuto').checked = dc.auto; $('dcQueen').checked = dc.queenPing !== false; $('dcHook').placeholder = dc.webhook ? 'Saved (paste a new one to change it)' : 'https://discord.com/api/webhooks/…';
+  const dc = await fetch('/api/discord').then((x) => x.json()); $('dcAuto').checked = dc.auto; $('dcHook').placeholder = dc.webhook ? 'Saved (paste a new one to change it)' : 'https://discord.com/api/webhooks/…';
 }
 $('sgSave').onclick = async () => { const rewards = $('sgRewards').value.split('\n').map((l) => { const m = /^\s*(\d+)\s*[=:\-]\s*(.+)$/.exec(l); return m ? { at: +m[1], text: m[2].trim() } : null; }).filter(Boolean); const r = await post('/api/subgoal', { label: $('sgLabel').value, target: +$('sgTarget').value, rewards }); $('sgState').textContent = 'Saved. Tonight: ' + r.n + ' / ' + r.target + (OS.d && OS.d.show && !OS.d.show.subGoal ? ' (switch it on in On screen)' : ''); };
 $('scnSave').onclick = async () => { await post('/api/scenes', { tonight: $('scTonight').value, startMin: +$('scMin').value }); $('scnState').textContent = 'Saved'; };
 $('dcSave').onclick = async () => { if (!$('dcHook').value.trim()) return; await post('/api/discord', { webhook: $('dcHook').value.trim() }); $('dcHook').value = ''; $('dcState').textContent = 'Saved'; loadExtras(); };
 $('dcAuto').onchange = async () => { await post('/api/discord', { auto: $('dcAuto').checked }); };
-$('dcQueen').onchange = async () => { await post('/api/discord', { queenPing: $('dcQueen').checked }); };
 $('dcTest').onclick = async () => { $('dcState').textContent = 'Posting...'; const r = await post('/api/discord', { test: true }); $('dcState').textContent = r.error || 'Posted to Discord'; };
 async function runPrecheck(box) {
   box.innerHTML = '<p class="help">Checking...</p>';
@@ -4299,8 +4218,6 @@ const TILES = {
   'cam-goal': { k: 'CAMERA', t: 'Goal cam', c: '#ff5aa0', u: '/control/cam-goal', undo: '/control/cam-reset' },
   'cam-bighead': { k: 'CAMERA', t: 'Big head', c: '#ff5aa0', u: '/control/cam-bighead', undo: '/control/cam-reset' },
   'cam-spin': { k: 'CAMERA', t: 'Spin', c: '#ff5aa0', u: '/control/cam-spin' },
-  'raidnight-brief': { k: 'RAID NIGHT', t: 'Start the briefing', c: '#c58bff', u: '/control/raidnight-brief' },
-  'raidnight-drone': { k: 'RAID NIGHT', t: 'Send a drone', c: '#c58bff', u: '/control/raidnight-drone' },
   'credits': { k: 'END', t: 'Roll the credits', c: '#4dc3ff', u: '/control/credits' },
   'held-play': { k: 'ALERTS', t: 'Play waiting alerts', c: '#4dc3ff', u: '/control/held-play' },
   'panic': { k: 'PANIC', t: 'Hide everything / bring it back', c: '#ff6b7d', u: '/control/panic' },
@@ -4315,12 +4232,9 @@ const TILES = {
   'squad-next': { k: 'SQUAD', t: 'Next team sheet', c: '#f6d77a', u: '/control/squad-next' },
   'chat-toggle': { k: 'CHAT', t: 'Chat on / off', c: '#4dc3ff', u: '/control/show?k=chat' },
   'counter-plus': { k: 'GODFATHER', t: '+1 penalty given away', c: '#ff3b3b', u: '/control/counter-plus', undo: '/control/counter-undo' },
-  'counter-minus': { k: 'GODFATHER', t: '-1 (take one off)', c: '#ff3b3b', u: '/control/counter-minus' },
-  'queen-wake': { k: 'RAID NIGHT', t: 'Wake the Queen', c: '#c58bff', u: '/control/queen-wake' },
-  'queen-aftergame': { k: 'RAID NIGHT', t: 'Queen after this game', c: '#c58bff', u: '/control/queen-aftergame' },
-  'queen-later': { k: 'RAID NIGHT', t: 'Queen later (+10 min)', c: '#c58bff', u: '/control/queen-later' }
+  'counter-minus': { k: 'GODFATHER', t: '-1 (take one off)', c: '#ff3b3b', u: '/control/counter-minus' }
 };
-const PIN_DEFAULT = ['challenge-done', 'result-win', 'result-draw', 'result-loss', 'counter-plus', 'top20', 'cam-goal', 'queen-aftergame', 'marker', 'panic'];
+const PIN_DEFAULT = ['challenge-done', 'result-win', 'result-draw', 'result-loss', 'counter-plus', 'top20', 'cam-goal', 'credits', 'marker', 'panic'];
 const LD = { d: null, undo: null };
 const ago2 = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? s + 's' : s < 3600 ? Math.round(s / 60) + 'm' : Math.round(s / 3600) + 'h'; };
 async function runTile(id) {
@@ -4336,25 +4250,16 @@ async function loadLive() {
   const pfs = Object.entries(d.platforms).filter(([, x]) => x.on).map(([k, x]) => '<span><b style="color:' + PCOL[k] + '">' + PNAME[k] + '</b> ' + (x.live ? 'live' : x.connected ? 'connected' : 'offline') + '</span>').join(' · ');
   $('ldStatus').innerHTML = '<span class="ld-live' + (d.live ? '' : ' off') + '"><i></i>' + (d.live ? 'LIVE ' + Math.floor(mins / 60) + ':' + String(mins % 60).padStart(2, '0') : 'OFFLINE') + '</span>' + pfs + '<span>OBS: <b>' + esc(d.obs ? (d.scene || 'connected') : 'not connected') + '</b></span>' + (d.held ? '<span style="color:#ffb86b">' + d.held + ' alerts waiting</span>' : '') + '<button id="ldK" style="margin-left:auto">Find anything (Ctrl K)</button>';
   $('ldK').onclick = openCmdK;
-  const TG = [['battles', 'Battles'], ['hold', 'Hold alerts off-scene'], ['tickerFront', 'Ticker in front of camera'], ['camChat', 'Chat camera effects'], ['camLock', 'Lock effects (serious game)'], ['raidNight', 'Raid Night']];
+  const TG = [['battles', 'Battles'], ['hold', 'Hold alerts off-scene'], ['tickerFront', 'Ticker in front of camera'], ['camChat', 'Chat camera effects'], ['camLock', 'Lock effects (serious game)']];
   $('ldToggles').innerHTML = TG.map(([k, n]) => '<button class="ld-tog' + (d.toggles[k] ? ' on' : '') + '" data-tg="' + k + '" aria-pressed="' + !!d.toggles[k] + '"><s></s>' + n + '</button>').join('');
   document.querySelectorAll('[data-tg]').forEach((b) => { b.onclick = async () => { const r = await post('/api/live', { toggle: { id: b.dataset.tg, on: !d.toggles[b.dataset.tg] } }); if (r.error) $('ldState').textContent = r.error; loadLive(); }; });
   const n = d.next || {}, inMin = n.inMs != null ? Math.ceil(n.inMs / 60000) : null;
   $('ldNext').innerHTML = '<div style="flex-grow:1"><div class="help" style="margin:0">NEXT BATTLE</div><b>' + (d.battle !== 'idle' ? 'A battle is on now' : n.paused ? 'Battles paused' : esc(n.label || d.nextMode || '') + (inMin != null ? ' in ' + inMin + ' min' : '')) + '</b></div>' +
-    '<button class="primary" data-run="start">Start now</button><button data-run="delay">+5 min</button><select id="ldSwap" aria-label="Swap the next game"><option value="">Swap game…</option><option value="shootout">Penalty shootout</option><option value="race">Truck race</option><option value="arc">Queen Raid</option></select>';
+    '<button class="primary" data-run="start">Start now</button><button data-run="delay">+5 min</button><select id="ldSwap" aria-label="Swap the next game"><option value="">Swap game…</option><option value="shootout">Penalty shootout</option><option value="teampens">Team shootout</option></select>';
   $('ldNext').querySelectorAll('[data-run]').forEach((b) => { b.onclick = () => runTile(b.dataset.run); });
   $('ldSwap').onchange = async () => { if ($('ldSwap').value) { await post('/api/live', { swap: $('ldSwap').value }); loadLive(); } };
-  const q = d.queen || {}, qb = $('ldQueen');
-  if (q.on && (q.stage === 'ready' || q.stage === 'chest' || q.stage === 'taunt')) {
-    const mm = (t) => { const x = Math.max(0, Math.round((t - Date.now()) / 1000)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
-    qb.classList.remove('hide'); qb.classList.toggle('awake', q.stage === 'ready');
-    qb.innerHTML = q.stage === 'ready' ? '<div style="flex-grow:1"><div class="help" style="margin:0;color:#ff9a9a">THE QUEEN IS AWAKE' + (q.viewers != null ? ' · ' + q.viewers + ' VIEWERS' : '') + '</div><b>' + (q.afterGame ? 'Briefing straight after this game (log the result)' : q.startAt ? 'Briefing in ' + mm(q.startAt) : 'Waiting for you') + '</b></div>' +
-      '<button class="primary" data-q="now">Start now</button><button data-q="aftergame">After this game</button><button data-q="later">Later +10</button><button data-q="skip">Not tonight</button>'
-      : '<div style="flex-grow:1"><div class="help" style="margin:0">RAID NIGHT</div><b>Queen wakes at ' + q.need + ' viewers · ' + (q.viewers != null ? q.viewers + ' now' : 'no viewer count yet') + '</b>' + (q.delayUntil ? ' <span class="help">(delayed ' + mm(q.delayUntil) + ')</span>' : '') + '</div><button data-q="wake">Wake her now</button>';
-    qb.querySelectorAll('[data-q]').forEach((b) => { b.onclick = async () => { $('ldState').textContent = await fetch('/control/queen-' + b.dataset.q).then((x) => x.text()); loadLive(); }; });
-  } else qb.classList.add('hide');
   const pins = d.pins || PIN_DEFAULT;
-  const sub = { 'challenge-done': d.challenge ? d.challenge.name + ' · ' + d.challenge.left + ' left' : 'no challenge running', 'held-play': d.held ? d.held + ' waiting' : 'nothing waiting', 'raidnight-brief': d.raid ? 'stage: ' + d.raid.stage : '', 'raidnight-drone': d.raid ? d.raid.drones.length + ' sent' : '' };
+  const sub = { 'challenge-done': d.challenge ? d.challenge.name + ' · ' + d.challenge.left + ' left' : 'no challenge running', 'held-play': d.held ? d.held + ' waiting' : 'nothing waiting' };
   $('ldTiles').innerHTML = pins.filter((id) => TILES[id]).map((id) => '<button class="ld-tile" style="--c:' + TILES[id].c + '" data-tile="' + id + '"><small>' + TILES[id].k + '</small><b>' + esc(TILES[id].t) + '</b><span>' + esc(sub[id] || '') + '</span></button>').join('');
   $('ldTiles').querySelectorAll('[data-tile]').forEach((b) => { b.onclick = () => runTile(b.dataset.tile); });
   $('ldFeed').innerHTML = d.feed.length ? d.feed.map((f) => '<div class="ld-fr"><i style="background:' + f.color + '"></i><span>' + esc(f.text) + '</span><em>' + ago2(f.at) + '</em></div>').join('') : '<p class="help">Nothing yet this session.</p>';
@@ -4389,26 +4294,6 @@ function openCmdK() {
 }
 document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdK(); } });
 loadLive();
-// ---------- truck routes ----------
-async function loadRoutes(data) {
-  const r = data || await fetch('/api/routes').then((x) => x.json());
-  $('rtState').innerHTML = r.want ? 'You\'re playing <b>' + esc(r.game) + '</b>, so only <b>' + r.want + '</b> routes are used right now.' : 'Current game: <b>' + esc(r.game || 'not set') + '</b>, so every switched-on route can come up.';
-  $('rtRows').innerHTML = r.routes.map((x) => '<tr' + (x.inPool ? '' : ' style="opacity:.55"') + '><td><input type="checkbox" data-rt="' + esc(x.id) + '"' + (x.on ? ' checked' : '') + ' style="width:18px;height:18px"></td><td>' + x.game + '</td><td><b>' + esc(x.from) + ' → ' + esc(x.to) + '</b>' + (x.on && !x.inPool ? '<small>not this game</small>' : '') + '</td><td>' + x.km + ' km</td><td>' + esc(x.lmFrom || '') + '<small>' + esc(x.from) + '</small></td><td>' + esc(x.lmTo || '') + '<small>' + esc(x.to) + '</small></td></tr>').join('');
-  $('rtRows').querySelectorAll('[data-rt]').forEach((c) => { c.onchange = async () => loadRoutes(await post('/api/routes', { id: c.dataset.rt, on: c.checked })); });
-}
-$('rtAll').onclick = async () => loadRoutes(await post('/api/routes', { all: true }));
-async function loadRaceWx() {
-  const r = await fetch('/api/racewx').then((x) => x.json());
-  $('rwTod').innerHTML = r.tods.map((t) => '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-tod="' + t.id + '"' + (r.on.includes(t.id) ? ' checked' : '') + ' style="width:18px;height:18px">' + esc(t.label) + '</label>').join('');
-  $('rwWx').innerHTML = r.weather.map((w) => '<tr><td>' + esc(w.label) + '</td><td><input type="number" min="0" max="100" data-wx="' + w.id + '" value="' + (r.wx[w.id] != null ? r.wx[w.id] : w.w) + '" style="width:80px"></td></tr>').join('');
-  const WHERE = { behind: 'Dropped behind you: hits whoever follows in that lane', ahead: 'Lands in front of the truck ahead of you', area: 'Dazzles every truck close to you', self: 'Helps you' };
-  $('rwSp').innerHTML = r.specials.map((x) => '<tr><td>' + esc(x.cargo) + '</td><td><b>' + esc(x.name) + '</b></td><td>' + (x.id === 'fuel' ? 'Tops up your tank' : x.id === 'pit' ? 'Repairs all damage (a short stop)' : WHERE[x.where] + (x.lanes > 1 ? ' (' + x.lanes + ' lanes)' : '')) + '</td></tr>').join('');
-}
-$('rwSave').onclick = async () => {
-  const on = Array.from(document.querySelectorAll('[data-tod]')).filter((c) => c.checked).map((c) => c.dataset.tod);
-  const wx = {}; document.querySelectorAll('[data-wx]').forEach((i) => { wx[i.dataset.wx] = +i.value || 0; });
-  await post('/api/racewx', { on, wx }); $('rwState').textContent = on.length ? 'Saved' : 'Saved (nothing ticked = any time of day)';
-};
 // ---------- diagnostics ----------
 const LV = { error: 3, warn: 2, info: 1, ok: 0 };
 async function loadDiag() {
@@ -4431,25 +4316,16 @@ const GLOSSARY = {
   'OVR': 'Overall rating: the average of a card\'s six stats (Watch, Subs, Bits, Chat, Loyalty, Raids).',
   'composure': 'The penalty taker\'s nerves (0-100). It drops every kick and from crowd heckles. Low composure = more misses.',
   'ON TARGET': 'A shot bought by chat support that can\'t go wide or over the bar (the keeper can still save it).',
-  'active players': 'Raiders who actually typed !fire, !grenade or !heal recently. People who joined and went quiet don\'t count.',
   'support points': '100 bits / 100 Kicks / 1 Super Chat = 1 point. A sub or gifted sub = 5 points.',
-  'supply drop': 'A cheer without a raider\'s name: boosts the whole team\'s damage.',
-  'firepower': 'A raider\'s weapon level (0-10). Each level adds damage. Comes from cheers with their name.',
-  'turbo': 'A driver types !turbo for a short speed burst. Limited uses per race, with a cooldown.',
-  'dodge': 'When a hazard is flagged on your truck, typing !dodge quickly cuts the slowdown.',
-  'leader': 'The truck in first place right now. Chat chaos (lightning, traffic) hits the leader most of the time.',
-  'swarm': 'Phase 1 of the Queen Raid: a group of Veydr machines to clear before the Queen lands.',
   'Browser Source': 'An OBS source that shows a web page. The overlay is added as one (1920 × 1080).',
   'WebSocket': 'OBS\'s remote-control feature (Tools > WebSocket Server Settings). Lets this app move your scene during battles.',
   'Stream Deck': 'Elgato\'s button pad. A "Website" action can call the links listed here to pause battles etc.',
   'quota': 'YouTube limits how many requests an app can make per day. Reading chat uses most of it.',
   'linked': 'One person\'s Twitch, Kick and YouTube accounts joined into one card, so everything adds up together.',
-  'MVP': 'Most valuable player: the top scorer in a Queen Raid.',
+  'MVP': 'Most valuable player: the viewer who did the most for the stream tonight.',
   'sudden death': 'After 5 kicks each with the scores level, it goes kick-for-kick until one scores and the other misses.',
   'tier': 'Card level from the rating: Bronze, Silver 65+, Gold 75+, Legend 90+.',
-  'win chance': 'For the Queen Raid you set the team\'s chance of winning. The result is rolled when the Queen lands, and her health is steered so the fight looks natural.',
   'auto-fix': 'Safe automatic repairs: reconnecting chat and OBS, resetting a stuck battle, putting your OBS scene back.',
-  'landmark': 'A real building or sight from each route\'s start and finish city, drawn beside the road.'
 };
 const glossRe = new RegExp('\\b(' + Object.keys(GLOSSARY).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b', 'i');
 function glossify(root) {
@@ -4914,14 +4790,12 @@ function showTab(t) {
   const btn = document.querySelector('#tabs [data-go="' + t + '"]');
   if (btn) { showGroup(btn.dataset.grp); GROUP_LAST[btn.dataset.grp] = t; }
   if (btn && $('pageTitle')) $('pageTitle').textContent = btn.childNodes[0].textContent.trim();
-  if (t === 'routes') { loadRoutes(); loadRaceWx(); }
   if (t === 'screen') loadScreen();
   if (t === 'streaks') loadStreaks();
   if (t === 'challenges') loadChallenges();
   if (t === 'camera') { loadCamera(); loadTeeth(); if (CQ.live) cqLoop(); else cqSnap(); }
   if (t === 'rewards') loadRewards();
   if (t === 'leaderboards') loadLb();
-  if (t === 'raidnight') loadRaidNight();
   if (t === 'credits') loadCredits();
   if (t === 'stats') { loadStats(); loadEarn(); }
   if (t === 'viewers') loadLinks();

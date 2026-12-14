@@ -138,7 +138,7 @@ window.TPEN = (function () {
     css();
     const T = a.teams, K = T.sides.length;
     if (!hud) { hud = document.createElement('div'); hud.className = 'tph'; stage.appendChild(hud); }
-    const sh = T.shooter, nx = T.next, N = T.size;
+    const sh = T.shooter, nx = T.next, N = T.reg || T.size;
     const maxTaken = Math.max(...T.sides.map((s) => s.taken));
     const minTaken = Math.min(...T.sides.filter((s) => !s.out).map((s) => s.taken));
     const sub = T.sd ? 'SUDDEN DEATH' : sh ? 'KICK ' + Math.min(N, T.sides[sh.side].taken + 1) + ' OF ' + N + ' · ' + T.sides[sh.side].name + ' TO SHOOT' : 'KICK ' + Math.min(N, minTaken + 1) + ' OF ' + N;
@@ -153,7 +153,7 @@ window.TPEN = (function () {
       }).join('');
       return '<div class="ros" style="left:' + X[si] + 'px;width:' + W + 'px"><div class="rh" style="background:' + s.color + (s.color === '#53fc18' ? ';color:#061233' : '') + '"><span>' + esc(s.name) + '</span><span>' + s.score + '</span></div>' + rows + (s.shields ? '<span class="shd">' + s.shields + ' ON-TARGET SHOT' + (s.shields > 1 ? 'S' : '') + '</span>' : '') + '</div>';
     }).join('');
-    hud.innerHTML = (K > 2 ? '' : '<div class="bug"><b>PENALTIES</b><span>BOSS SPORTS NEWS · ' + N + ' v ' + N + '</span></div>') +
+    hud.innerHTML = (K > 2 ? '' : '<div class="bug"><b>PENALTIES</b><span>BOSS SPORTS NEWS · ' + T.size + ' v ' + T.size + '</span></div>') +
       '<div class="sb"><div class="sbr">' + score + '</div><span class="sub' + (T.sd ? ' sd' : '') + '">' + sub + '</span></div>' + ros + (T.paused ? '<div class="pz">PAUSED AFTER THIS KICK</div>' : '');
   }
   function start(a) { lobbyOut(); draw(a); }
@@ -171,7 +171,7 @@ window.TPEN = (function () {
     const grid = T.sides.map((s, si) => {
       const ks = [];
       // the kicks in the order they were taken: the order list repeats in sudden death
-      for (let r = 0; r < s.taken; r++) { const p = s.players[r % N], k = p.res[Math.floor(r / N)]; ks.push('<i class="' + (k || 'm') + (r >= N ? ' sd' : '') + '">' + (k === 'g' ? '✓' : '✕') + '</i>'); }
+      for (let r = 0; r < s.taken; r++) { const p = s.players[r % N], k = p.res[Math.floor(r / N)]; ks.push('<i class="' + (k || 'm') + (r >= (T.reg || N) ? ' sd' : '') + '">' + (k === 'g' ? '✓' : '✕') + '</i>'); }
       return '<div class="gr"><b style="color:' + s.color + '">' + esc(s.name) + '</b>' + ks.join('') + '</div>';
     }).join('');
     const m = a.mvp;

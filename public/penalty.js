@@ -681,16 +681,18 @@ window.PEN = (function () {
     // keeper settles into the set position
     poseTo(Object.assign({}, READY, { sq: 0.1, aL: 44, aR: 44 }), 500, 'out');
     // run-up
-    objs.taker.animate([{ transform: S3D.pos(-150, 0, SPOT_Z + 200) + ' rotateY(180deg)' }, { transform: S3D.pos(-90, 6, SPOT_Z + 120) + ' rotateY(180deg)' },
-      { transform: S3D.pos(-40, 0, SPOT_Z + 40) + ' rotateY(180deg) rotateX(-8deg)' }], { duration: 900, easing: 'ease-in', fill: 'forwards' });
-    objs.tShadow.animate([{ transform: S3D.pos(-150, 1, SPOT_Z + 200) + ' rotateX(90deg)' }, { transform: S3D.pos(-40, 1, SPOT_Z + 40) + ' rotateX(90deg)' }], { duration: 900, easing: 'ease-in', fill: 'forwards' });
+    // v48: a left-footer runs in from the other side of the ball
+    const sx = k.foot === 'L' ? -1 : 1;
+    objs.taker.animate([{ transform: S3D.pos(-150 * sx, 0, SPOT_Z + 200) + ' rotateY(180deg)' }, { transform: S3D.pos(-90 * sx, 6, SPOT_Z + 120) + ' rotateY(180deg)' },
+      { transform: S3D.pos(-40 * sx, 0, SPOT_Z + 40) + ' rotateY(180deg) rotateX(-8deg)' }], { duration: 900, easing: 'ease-in', fill: 'forwards' });
+    objs.tShadow.animate([{ transform: S3D.pos(-150 * sx, 1, SPOT_Z + 200) + ' rotateX(90deg)' }, { transform: S3D.pos(-40 * sx, 1, SPOT_Z + 40) + ' rotateX(90deg)' }], { duration: 900, easing: 'ease-in', fill: 'forwards' });
     sc.to({ dist: 1800, tz: 330, yaw: 0, pitch: 10 }, 1100);
     await wait(900);
     if (tok !== poseTok) return;
     SFX.play('kick');
     const tg = ZONE[k.target] || ZONE.BM;
     const sideOf = (z) => (z && z[1] === 'L' ? -1 : z && z[1] === 'R' ? 1 : 0);
-    const F = 560;
+    const F = k.pan ? 1000 : 560;   // v48: a Panenka floats in slowly
     const save = k.result === 'save', goal = k.result === 'goal';
     // where the keeper goes
     let kp;
@@ -699,17 +701,18 @@ window.PEN = (function () {
     else if (k.dive === 'STAY' || !ZONE[k.dive]) kp = Object.assign({}, READY, { y: 30, aL: 120, aR: 120, sq: 0 });
     else kp = reachPose(ZONE[k.dive][0], ZONE[k.dive][1]);
     const dir = Math.sign(kp.rot) || 0;
-    later(() => { if (tok === poseTok) poseTo(kp, F - 90, 'out'); }, 90);
+    later(() => { if (tok === poseTok) poseTo(kp, (k.pan ? 560 : F) - 90, 'out'); }, 90);
     // the ball: into the gloves on a save, otherwise to its target
     const ballEnd = save ? (() => { const h = hands(kp); return [h[0], h[1] - 14, h[2]]; })() : k.result === 'miss' ? [tg[0], tg[1], -60] : [tg[0], tg[1], -14];
-    await flight([0, 15, SPOT_Z], ballEnd, F, k.target[0] === 'T' || /^OVER/.test(k.target) ? 70 : k.target[0] === 'M' ? 45 : 25, tg[0] * 0.08);
+    if (k.pan) bar('<b>' + esc(sh.display) + '</b> goes for the <b>PANENKA</b>…', '');
+    await flight([0, 15, SPOT_Z], ballEnd, F, k.pan ? 150 : k.target[0] === 'T' || /^OVER/.test(k.target) ? 70 : k.target[0] === 'M' ? 45 : 25, k.pan ? 0 : tg[0] * 0.08);
     if (tok !== poseTok) return;
     $('#score').textContent = k.score[0] + ' – ' + k.score[1];
     data.kicks.push(k);
     dots(data.kicks);
     const DN = { L: 'LEFT', C: 'CENTRE', R: 'RIGHT' };
     const kd = k.dive === 'STAY' ? 'stayed central' : 'dived ' + (sideOf(k.dive) < 0 ? 'left' : sideOf(k.dive) > 0 ? 'right' : 'centre');
-    const how = k.noPick ? 'No direction picked in time, so the shot was scuffed' + (k.crowd ? ' · the crowd got to them' : '') : 'Shot <b>' + ({ T: 'TOP ', B: 'BOTTOM ' }[k.h] || '') + (DN[k.dir] || '') + '</b>' + ' · keeper ' + kd + (k.shield ? ' · <b>on-target shot used</b>' : '') + (k.nerves && k.result !== 'goal' ? ' · <b>nerves got to them</b>' : '');
+    const how = k.noPick ? 'No direction picked in time, so the shot was scuffed' + (k.crowd ? ' · the crowd got to them' : '') : (k.pan ? 'A <b>PANENKA</b>, chipped down the middle' : 'Shot <b>' + ({ T: 'TOP ', B: 'BOTTOM ' }[k.h] || '') + (DN[k.dir] || '') + '</b>') + ' · keeper ' + kd + (k.shield ? ' · <b>on-target shot used</b>' : '') + (k.nerves && k.result !== 'goal' ? ' · <b>nerves got to them</b>' : '');
     setBoosts(k.shields || []);
     heart(false);
     later(() => setComp(k.comp, k.compBefore), 900);
@@ -809,7 +812,7 @@ window.PEN = (function () {
       dots(data.kicks);
       const DN = { L: 'LEFT', C: 'CENTRE', R: 'RIGHT' }, sideOf = (z) => (z && z[1] === 'L' ? -1 : z && z[1] === 'R' ? 1 : 0);
       const kd = k.dive === 'STAY' ? 'stayed central' : 'dived ' + (sideOf(k.dive) < 0 ? 'left' : sideOf(k.dive) > 0 ? 'right' : 'centre');
-      const how = k.noPick ? 'No direction picked in time, so the shot was scuffed' + (k.crowd ? ' · the crowd got to them' : '') : 'Shot <b>' + ({ T: 'TOP ', B: 'BOTTOM ' }[k.h] || '') + (DN[k.dir] || '') + '</b>' + ' · keeper ' + kd + (k.shield ? ' · <b>on-target shot used</b>' : '') + (k.nerves && k.result !== 'goal' ? ' · <b>nerves got to them</b>' : '');
+      const how = k.noPick ? 'No direction picked in time, so the shot was scuffed' + (k.crowd ? ' · the crowd got to them' : '') : (k.pan ? 'A <b>PANENKA</b>, chipped down the middle' : 'Shot <b>' + ({ T: 'TOP ', B: 'BOTTOM ' }[k.h] || '') + (DN[k.dir] || '') + '</b>') + ' · keeper ' + kd + (k.shield ? ' · <b>on-target shot used</b>' : '') + (k.nerves && k.result !== 'goal' ? ' · <b>nerves got to them</b>' : '');
       setBoosts(k.shields || []);
       heart(false);
       later(() => setComp(k.comp, k.compBefore), 900);

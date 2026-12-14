@@ -117,6 +117,14 @@
     });
     // the page was (re)loaded while the credits were already rolling (OBS "refresh when the scene becomes active")
     load().then(() => { if (D && D.liveRoll && !rolling) roll(D.liveRoll.secs); }).catch(() => {});
+    // v48: tell the app which scene OBS has on air (now, and every time it changes). If that's the credits scene, they roll.
+    const tellScene = (name) => {
+      if (!name) return;
+      fetch('/api/credits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scene: name }) }).then((r) => r.json())
+        .then((r) => { if (r && r.credits && r.rolling) { clearTimeout(fb); fb = setTimeout(() => { if (!rolling) roll(); }, 30000); } }).catch(() => {});
+    };
+    try { if (window.obsstudio.getCurrentScene) window.obsstudio.getCurrentScene((sc) => tellScene(sc && sc.name)); } catch (e) { /* older OBS */ }
+    window.addEventListener('obsSceneChanged', (e) => tellScene(e.detail && e.detail.name));
   } else if (Q.get('play')) roll(+Q.get('secs') || 0);
   else { const h = $('help'); h.hidden = false; h.textContent = 'BBR Credits: add this page as a Browser Source on your end screen. It rolls when that scene goes live. Preview: add ?play=1 to the address.'; }
 })();

@@ -119,8 +119,10 @@ window.PEN3D = (function () {
     const P = G3.P, s = a.s, sh = a.shooter || (a.fighters ? a.fighters[s] : null) || (a0.fighters || [])[s] || {};
     const name = a0.boss && s === 1 ? 'BOSS' : shortName(sh.display);
     const ki = kits[s] || kits[0];
-    const t = G3.player('T', { kit: ki, name, num: sh.ovr || '', pos: [P.cx, P.spotZ - 6], yaw: 0 });
-    const start = kickStart(); t.pos = start.pos.slice(); t.yaw = 0; G3.setAnim(t, 'idle', 0, true);
+    // v48: a left-footer is mirrored: he stands on the other side of the ball and strikes it with his left foot
+    const lf = sh.foot === 'L';
+    const t = G3.player('T', { kit: ki, name, num: sh.ovr || '', pos: [P.cx, P.spotZ - 6], yaw: 0, mirror: lf });
+    const start = kickStart(); t.pos = lf ? [2 * P.cx - start.pos[0], start.pos[1]] : start.pos.slice(); t.mirror = lf; t.yaw = 0; G3.setAnim(t, 'idle', 0, true);
     const k = G3.player('K', { kit: s ? 'keeper2' : 'keeper', pos: [P.cx, P.gz - 1], yaw: 180, off: null, mirror: false }); G3.setAnim(k, 'gk_idle', 0, true);
     // the rest wait at the edge of the box
     const wait = [];
@@ -180,22 +182,25 @@ window.PEN3D = (function () {
     if (k.result === 'save') { off = [M().clamp(tgt[0] - h0[0], -16, 16), M().clamp(tgt[1] - h0[1], -5, 9), 0]; end = [h0[0] + off[0], h0[1] + off[1], h0[2]]; }
     else if (k.result === 'goal' && !kp.stay && Math.sign(tgt[0] - P.cx) === kp.sd) { off = [M().clamp(tgt[0] - h0[0] - kp.sd * 9, -16, 16), M().clamp(tgt[1] - h0[1] - 3, -5, 6), 0]; }
     if (k.result === 'miss') end = [tgt[0], tgt[1], P.gz + 1];
-    const F = k.result === 'miss' && /^OVER/.test(k.target) ? 600 : 520;
-    const Sk = C + F - kp.K.tc * 1000;
+    // v48: a Panenka floats: slow and high, and the keeper has already gone (or stands there and catches it)
+    const F = k.pan ? 1050 : k.result === 'miss' && /^OVER/.test(k.target) ? 600 : 520;
+    const Sk = C + (k.pan ? 520 : F) - kp.K.tc * 1000;
     const hold = k.result === 'save' && !!k.hold;
-    const arc = tz[1] > 120 ? 3 : 1;
+    const arc = k.pan ? 9 : tz[1] > 120 ? 3 : 1;
     const curl = (tgt[0] - P.cx) * 0.06;
     const mv = G3.rootMove('kick'), rs = G3.localScale();
-    const takerEnd = [ks.pos[0] + mv[0] * rs, ks.pos[1] + mv[1] * rs];
+    const lf = k.foot === 'L', tpos = lf ? [2 * P.cx - ks.pos[0], ks.pos[1]] : ks.pos.slice();
+    const takerEnd = [tpos[0] + (lf ? -1 : 1) * mv[0] * rs, tpos[1] + mv[1] * rs];
     const goal = k.result === 'goal';
-    return { k, C, F, Sk, kp, off, end, tgt, ball0, hold, arc, curl, ks, kpos, takerEnd, mv, goal, A: C + F };
+    return { k, C, F, Sk, kp, off, end, tgt, ball0, hold, arc, curl, ks, kpos, takerEnd, mv, goal, A: C + F, lf, tpos };
   }
   function bounceY(u, h) { return Math.abs(Math.sin(u * Math.PI * 2.2)) * h * (1 - u); }
   function apply(p, t) {
     const T = G3.player('T'), K = G3.player('K'), b = G3.ball, L = M().lerp, sm = M().smooth;
     // ---- taker ----
     const kd = G3.dur('kick') * 1000;
-    if (t < kd + 150) { T.pos = p.ks.pos.slice(); T.yaw = 0; G3.setAnim(T, 'kick', Math.max(0, t) / 1000, false, t < 150 ? { anim: 'idle', t: 0, loop: true } : null, t / 150); }
+    T.mirror = !!p.lf;
+    if (t < kd + 150) { T.pos = p.tpos.slice(); T.yaw = 0; G3.setAnim(T, 'kick', Math.max(0, t) / 1000, false, t < 150 ? { anim: 'idle', t: 0, loop: true } : null, t / 150); }
     else {
       const from = { anim: 'kick', t: kd / 1000, loop: false, shift: p.mv };
       const w = (t - kd - 150) / 300;

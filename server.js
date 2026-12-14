@@ -18,7 +18,7 @@ const TU = require('./lib/tuning');
 const { OBS } = require('./lib/obs');
 const { Diag } = require('./lib/diag');
 const { BSN, BSN_IMAGES, normTokens, fillStory, LEFTOVER_RE } = require('./lib/bsn');
-const APP_VERSION = '47';
+const APP_VERSION = '48';
 const ARCX = require('./lib/arc');
 const RLX = require('./lib/race');
 const BTX = require('./lib/battle');
@@ -153,11 +153,14 @@ const TRUCK_RE = /truck|ats\b|ets\s?2|euro truck|american truck/i, FOOTY_RE = /\
 const CHAT_RE = /just chatting|talk shows|\birl\b|chatting|podcast/i, QUEST_RE = /zelda|hyrule|tears of the kingdom|breath of the wild|link'?s awakening|ocarina of time|skyward sword|twilight princess|majora|echoes of wisdom|minish cap|wind waker/i;
 // v47: Breach & Clear (tactical SWAT, for Ready or Not). Original look, nothing from the game itself
 const TAC_RE = /ready or not|\bswat\b|rainbow six|door kickers|ground branch/i;
-const THEMES = ['football', 'elite', 'ets', 'heist', 'chat', 'quest', 'tac'];
+// v48: Secret Agent (for 007 First Light): original spy look, nothing from the films
+const SPY_RE = /\b007\b|first light|james bond|\bbond\b|hitman/i;
+const THEMES = ['football', 'elite', 'ets', 'heist', 'chat', 'quest', 'tac', 'spy'];
 function themeName() {
   const g = currentGame(), auto = cfg.themeAuto !== false;
   if (auto && QUEST_RE.test(g)) return 'quest';
   if (auto && TAC_RE.test(g)) return 'tac';
+  if (auto && SPY_RE.test(g)) return 'spy';
   if (auto && CHAT_RE.test(g)) return 'chat';
   if (auto && HEIST_RE.test(g)) return 'heist';
   if (auto && TRUCK_RE.test(g)) return 'ets';
@@ -467,25 +470,13 @@ function setBattlesOff(off) {
   return off ? 'Battles are OFF: nothing starts, !join is ignored, nothing shows on stream' : 'Battles are back ON';
 }
 
-let liveMs = 0, lastBattleLive = 0, lastAutoMode = 'race';
-// peek = just say which battle would come next, without moving the "take turns" cycle on
-function chooseMode(requested, peek) {
-  if (requested === 'shootout' || requested === 'race' || requested === 'arc') return requested;
-  if (['shootout', 'race', 'arc'].includes(cfg.nextModeOnce)) return cfg.nextModeOnce;   // "Swap game" on the Live desk
-  const setting = cfg.battleMode || 'auto';
-  if (setting === 'shootout' || setting === 'race' || setting === 'arc') return setting;
-  const game = currentGame();
-  if (setting === 'auto' && /truck|ats\b|ets\s?2|euro truck|american truck/i.test(game)) return 'race';
-  if (setting === 'auto' && themeName() === 'ets') return 'race';   // v29: the ETS theme plays the truck race by default
-  if (setting === 'auto' && /\bfc\b|fc \d|fifa|football|soccer|ea sports/i.test(game)) return 'shootout';
-  if (setting === 'auto' && /arc raiders/i.test(game)) return 'arc';
-  const cycle = ['shootout', 'race', 'arc'];
-  const next = cycle[(cycle.indexOf(lastAutoMode) + 1) % cycle.length];
-  if (!peek) lastAutoMode = next;
-  return next;
-}
+let liveMs = 0, lastBattleLive = 0;
+// v48: the truck race (BBR Haulage Cup) and the Queen Raid are gone: every battle is a penalty shootout (1 v 1 or a team one)
+// eslint-disable-next-line no-unused-vars
+function chooseMode(requested, peek) { return 'shootout'; }
+const GONE_MODES = /^(race|arc|truck|queen|raid)$/i;
 // ---------- team shootout (3 v 3 / 5 v 5) ----------
-function tpS() { const c = cfg.teamPens || {}; return { size: c.size === 3 ? 3 : 5, make: ['redblue', 'platform', 'clubs', 'random'].includes(c.make) ? c.make : 'redblue', order: ['rating', 'joined', 'captain'].includes(c.order) ? c.order : 'rating',
+function tpS() { const c = cfg.teamPens || {}; return { size: c.size === 2 || c.size === 3 ? c.size : 5, make: ['redblue', 'platform', 'clubs', 'random'].includes(c.make) ? c.make : 'redblue', order: ['rating', 'joined', 'captain'].includes(c.order) ? c.order : 'rating',
   subsFirst: c.subsFirst !== false, boosts: c.boosts !== false, ticker: c.ticker !== false, rotate: !!c.rotate, joinSecs: [30, 45, 60, 90, 120].includes(+c.joinSecs) ? +c.joinSecs : 60,
   clubs: Array.isArray(c.clubs) && c.clubs.length === 2 && c.clubs.every((x) => String(x || '').trim()) ? c.clubs.map((x) => String(x).trim().slice(0, 18)) : ['Diamond Dogs', 'The Rivals'],
   winPts: c.winPts != null ? Math.max(0, Math.min(20, Math.round(+c.winPts) || 0)) : 3, losePts: c.losePts != null ? Math.max(0, Math.min(20, Math.round(+c.losePts) || 0)) : 1, goalPts: c.goalPts != null ? Math.max(0, Math.min(10, Math.round(+c.goalPts) || 0)) : 1, mvpDouble: c.mvpDouble !== false }; }
@@ -503,6 +494,8 @@ function testTeams(o) {
 }
 function startBattle(requested) {
   if (battlesOff()) return false;
+  if (requested && GONE_MODES.test(requested)) return false;
+  if (!requested && cfg.nextModeOnce === 'teampens') { delete cfg.nextModeOnce; saveCfg(); return startTeams(); }   // "Swap game" on the Live desk
   if (requested === 'teampens' || (!requested && chooseMode(null, true) === 'shootout' && tpS().rotate && (lastShootKind = lastShootKind === 'team' ? 'solo' : 'team') === 'team')) return startTeams();
   const ok = battle.open(chooseMode(requested), () => { lastBattleLive = liveMs; }); if (ok && cfg.nextModeOnce) { delete cfg.nextModeOnce; saveCfg(); } pushNext(); return ok; }
 let lastShootKind = 'team';
@@ -586,7 +579,7 @@ function battleCommands(mode) {
   const corner = obs.settings().on ? obs.settings().corner : null;
   const add = (o) => Object.assign(o, { corner });
   if (mode === 'shootout') return add({ title: 'PENALTY SHOOTOUT', join: '!join (2 players)',
-    players: [['L', 'C', 'R'], 'on your kick · no pick = miss'], chat: [['!boo', '!horn', '!flash', '!laser', '!flare', '!firework'], 'put them off', ['!chant'], 'back them'],
+    players: [['L', 'C', 'R', 'P'], 'on your kick (P = Panenka) · no pick = miss'], chat: [['!boo', '!horn', '!flash', '!laser', '!flare', '!firework'], 'put them off', ['!chant'], 'back them'],
     support: 'Cheer bits / Kicks / Super Chat with a player\'s name = ON TARGET shot' });
   if (mode === 'race') return add({ title: 'BBR HAULAGE CUP', join: '!join (up to 8 drivers)',
     players: [['L', 'R'], 'change lane (L2 / R2)', ['!turbo'], '×' + B.turbo.uses, ['!special'], 'your cargo', ['!horn', '!dodge'], ''], chat: [['!rain', '!wind', '!lightning', '!traffic'], 'one each · hits the leader ' + Math.round(B.chat.leaderChance * 100) + '%'],
@@ -676,8 +669,8 @@ function boardRows(kind, period) {
 const LB_CATS = {
   cards: { label: 'Top cards', unit: 'OVR', allOnly: true }, gifts: { label: 'Gift subs', unit: 'gifted' }, support: { label: 'Bits + support', unit: 'pts' },
   bits: { label: 'Bits, Kicks + Super Chats', unit: 'bits' }, months: { label: 'Sub months', unit: 'months', allOnly: true }, streaks: { label: 'Streaks', unit: 'in a row', allOnly: true },
-  watch: { label: 'Watch time', unit: 'hours' }, battles: { label: 'Battle points', unit: 'pts' }, races: { label: 'Race wins', unit: 'wins' },
-  slayers: { label: 'Queen slayers', unit: 'MVPs' }, checkins: { label: 'Check-ins', unit: 'streams' }, drones: { label: 'Drone hunters', unit: 'drones' }, raids: { label: 'Raids', unit: 'raids', allOnly: true }
+  watch: { label: 'Watch time', unit: 'hours' }, battles: { label: 'Battle points', unit: 'pts' },
+  checkins: { label: 'Check-ins', unit: 'streams' }, raids: { label: 'Raids', unit: 'raids', allOnly: true }
 };
 function lbRows(cat, period, top) {
   const C = LB_CATS[cat] ? cat : 'cards', per = LB_CATS[C].allOnly ? 'all' : (PERIOD_LABEL[period] ? period : 'all');
@@ -766,7 +759,16 @@ function p3Files() { return ['stadium.glb', 'player.glb', 'kitmask.png'].filter(
 setImmediate(() => connectHooks.push(() => Object.assign({ type: 'pen3d' }, p3S())));
 // v29: the theme goes to every overlay (and again whenever the game on stream changes it)
 let lastTheme = null;
-function themePush() { lastTheme = themeName(); push({ type: 'theme', theme: lastTheme }); try { stPush(); } catch (e) { /* ignore */ } try { screens.brbPush(); screens.bigPush(); } catch (e) { /* ignore */ } }   // v45: BRB + Big Cam change look straight away too
+// v48: picking a theme makes every screen follow it again (any screen you'd set to its own look goes back to "follow")
+function themeFollowAll() {
+  (cfg.startingWords || (cfg.startingWords = {})).look = 'auto';
+  if (cfg.brb) cfg.brb.look = 'auto';
+  if (cfg.bigcam) { if (cfg.bigcam.set !== 'photo') cfg.bigcam.set = 'auto'; cfg.bigcam.deskSet = 'auto'; }
+  if (cfg.gmeter) cfg.gmeter.look = 'auto';
+  if (cfg.replay) cfg.replay.style = 'auto';
+  if (cfg.ealerts && cfg.ealerts.tangia) cfg.ealerts.tangia.look = 'auto';
+}
+function themePush() { lastTheme = themeName(); push({ type: 'theme', theme: lastTheme }); try { stPush(); } catch (e) { /* ignore */ } try { screens.brbPush(); screens.bigPush(); } catch (e) { /* ignore */ } try { push(gmeter.payload()); } catch (e) { /* ignore */ } }   // v45: BRB + Big Cam change look straight away too
 setImmediate(() => connectHooks.push(() => ({ type: 'theme', theme: themeName() })));
 setInterval(() => { if (themeName() !== lastTheme) themePush(); }, 20000).unref();
 let lastStLook = null; setInterval(() => { try { const l = stLook(); if (lastStLook && l !== lastStLook && ST.on) stPush(); lastStLook = l; } catch (e) { /* not ready */ } }, 15000).unref();
@@ -999,7 +1001,7 @@ const spin = new (require('./lib/spin').Spin)({ cfg: () => cfg, saveCfg: () => s
     if (r.from === 'gmeter') { gmeter.st.blocked = gmeter.st.blocked || {}; gmeter.st.blocked[r.key] = Date.now(); gmeter.drop(r.key); gmeter.note('Removed ' + r.display + ' (' + why.toLowerCase() + ')'); }
   } });
 setImmediate(() => connectHooks.push(() => spin.payload()));
-const screens = new SCR.Screens({ cfg: () => cfg, saveCfg: () => saveCfg(), push: (e) => push(e), obs, media, game: () => currentGame(), theme: () => themeName(), feed: (a, b) => feedAdd(a, b), socials: () => screenSettings().socials, live: () => isLive() });
+const screens = new SCR.Screens({ cfg: () => cfg, saveCfg: () => saveCfg(), push: (e) => push(e), obs, media, game: () => currentGame(), theme: () => themeName(), manual: () => cfg.themeAuto === false, feed: (a, b) => feedAdd(a, b), socials: () => screenSettings().socials, live: () => isLive() });
 setInterval(() => { screens.sceneList().catch(() => {}); }, 60000).unref(); setTimeout(() => { screens.sceneList().catch(() => {}); }, 8000).unref();
 connectHooks.push(() => ({ type: 'music', act: cfg.musicMuted ? 'mute' : 'unmute' }), () => screens.brbState(), () => screens.bigState(), () => Object.assign({ type: 'linkscfg' }, screens.linksPayload()));
 setInterval(() => { try { const s = screens.bigState(); const k = s.set + s.deskSet + s.look; if (k !== screens._bigKey) { if (screens._bigKey) screens.bigPush(); screens._bigKey = k; } } catch (e) { /* ignore */ } }, 20000).unref();
@@ -1013,7 +1015,7 @@ function earnAdd(v, platform, kind, n, tier) { try { if (v && !v.test) earnings.
 setInterval(() => { const cut = Date.now() - 10 * 60000; streamLog.tickMinute(store.all().filter((v) => (v.lastChatAt || 0) > cut || (v.nowOn && (v.lastSeen || 0) > cut)).length); }, 60000).unref();
 
 // ---------- card editor: past support + hand adjustments (with history and undo) ----------
-const SNAP_KEYS = ['xp', 'bonus', 'manual', 'bank', 'bits', 'giftsBase', 'giftedSubs', 'subMonths', 'tk', 'cardLock'];
+const SNAP_KEYS = ['xp', 'bonus', 'manual', 'bank', 'bits', 'giftsBase', 'giftedSubs', 'subMonths', 'tk', 'cardLock', 'foot'];
 function snap(v) { const o = {}; for (const k of SNAP_KEYS) o[k] = v[k] == null ? null : JSON.parse(JSON.stringify(v[k])); return o; }
 
 // v29 card editor: what each stat is made of (earned from real data, card points, streak boost, your edits)
@@ -1070,13 +1072,11 @@ var raidNight = new RaidNight({
   sceneHeld: () => sceneHeld,
   chatters: () => { const cut = Date.now() - 10 * 60000; return store.all().filter((v) => !v.test && (v.lastChatAt || 0) > cut).length; },
   displayOf: (k) => (store.data.viewers[k] && store.data.viewers[k].display) || k,
-  startRaid: (enlisted) => {
-    if (!battle.open('arc', () => { lastBattleLive = liveMs; })) return false;
-    setTimeout(() => enlisted.forEach((e) => { try { battle.join(e.platform, e.login, e.display); } catch (err) { /* skip */ } }), 800);
-    pushNext(); return true;
-  },
+  startRaid: () => false,   // v48: the Queen Raid is gone
   rollCredits: () => rollCredits()
 });
+// v48: Raid Night (the Queen) has been removed: it's switched off for good and can't be switched back on
+{ const set0 = raidNight.set.bind(raidNight); raidNight.set = (n) => set0(Object.assign({}, n || {}, { on: false })); try { if (raidNight.S().on) raidNight.set({}); } catch (e) { /* ignore */ } raidNight.blocksBattles = () => false; }
 { const ev = streamLog.event.bind(streamLog); streamLog.event = (k, n, key, extra) => { ev(k, n, key, extra); try { raidNight.fromLog(k, n, extra); if ((k === 'sub' || k === 'gift') && showOn('subGoal')) push(subGoalState()); } catch (e) { /* ignore */ } }; }
 connectHooks.push(() => raidNight.state());
 
@@ -1180,23 +1180,29 @@ async function mvpReveal() {
 // or when the page tells us it went on air. Once per visit to the scene.
 const CR = { names: [], at: 0, busy: false, last: '', rolledAt: 0, rollAt: 0, secs: 0 };
 const CR_URL = /\/credits(\b|\?|#|$)/;
-async function crFindScenes(force) {
-  if (!obs.ready || CR.busy || (!force && Date.now() - CR.at < 30000)) return CR.names;
-  CR.busy = true;
-  try { CR.names = await obs.scenesWithUrl(CR_URL); CR.at = Date.now(); } catch (e) { /* OBS busy */ } finally { CR.busy = false; }
-  return CR.names;
+// v48: one scan at a time (a second caller waits for it), fresh addresses each time, any host, and a scene NAMED like
+// "Credits" / "End" / "Outro" counts too (works without OBS telling us what's inside)
+const CR_NAME = /credit|\bend\b|ending|outro|\bbye\b|end screen|goodnight|good night/i;
+let crScan = null;
+function crFindScenes(force) {
+  if (!obs.ready) return Promise.resolve(CR.names);
+  if (crScan) return crScan;
+  if (!force && Date.now() - CR.at < 30000) return Promise.resolve(CR.names);
+  crScan = (async () => { try { obs.urlCache = {}; CR.names = await obs.scenesWithUrl(CR_URL, true); CR.at = Date.now(); } catch (e) { /* OBS busy */ } finally { crScan = null; } return CR.names; })();
+  return crScan;
 }
-const isCreditsScene = (x) => !!x && CR.names.some((n) => n.toLowerCase() === String(x).trim().toLowerCase());
+const isCreditsScene = (x) => !!x && (CR.names.some((n) => n.toLowerCase() === String(x).trim().toLowerCase()) || CR_NAME.test(String(x)));
 function crAutoRoll(why) {
   if (!creditsSettings().auto || Date.now() - CR.rolledAt < 30000) return false;
   CR.rolledAt = Date.now(); feedAdd('Credits rolling (' + why + ')', '#4dc3ff'); rollCredits().catch(() => {}); return true;
 }
-async function crSceneCheck() {
-  const sc = obs.onAirScene || '';
-  if (sc === CR.last) return;
-  CR.last = sc;
-  if (sc && !isCreditsScene(sc)) await crFindScenes(false);
-  if (isCreditsScene(sc)) crAutoRoll('you switched OBS to ' + sc);
+async function crSceneCheck(name) {
+  const sc = name || obs.onAirScene || '';
+  if (!sc || sc === CR.last) return false;
+  if (!isCreditsScene(sc)) await crFindScenes(true);   // a scene we haven't looked inside yet (or it changed): look now
+  if (sc !== (name || obs.onAirScene || '')) return false;   // OBS moved on while we looked
+  CR.last = sc;   // only marked as checked once we really know
+  return isCreditsScene(sc) ? crAutoRoll('you switched OBS to ' + sc) : false;
 }
 async function rollCredits() {
   try { const R = replay.S(), c = R.on && R.ofNight ? replay.bestOfNight(streamNo()) : null; if (c && obs.ready) { const r = await replay.play(c.id, { label: 'REPLAY OF THE NIGHT' + (c.label ? ' · ' + c.label : ''), ofNight: true, temp: true }); if (r.ok) await new Promise((res) => setTimeout(res, (r.playing.secs / r.playing.speed * r.playing.times + 2.5) * 1000)); } } catch (e) { /* ignore */ }
@@ -1256,7 +1262,6 @@ const showSw = (id, zone, label, desc) => sw(id, zone, label, desc, { get: () =>
 const SWITCHES = [
   showSw('nextTimer', 'top', 'Next battle countdown', 'The little pill at the very top'),
   showSw('subGoal', 'top', 'Sub goal bar', 'Progress bar to your sub goal'),
-  showSw('rnPill', 'top', 'Raid Night pill', 'Only on Raid Nights'),
   showSw('challenges', 'topleft', 'Challenge tracker', 'Tonight\'s challenges, top left'),
   showSw('results', 'topright', 'Team results', 'W / D / L for tonight (football)'),
   sw('playoffs', 'topright', 'Playoff tracker', 'The Elite Playoffs plate', { get: () => { const P = playoffs.S(); return P.on && P.show; }, set: (on) => { if (on && !playoffs.S().on) return; playoffs.set({ show: !!on }); } }),
@@ -1282,7 +1287,7 @@ const SWITCHES = [
   showSw('redCard', 'middle', 'Red card rule', ''),
   showSw('camFrames', 'middle', 'Camera effect frames', 'WANTED and the rest'),
   showSw('crown', 'middle', 'Crown for the first chatter', ''),
-  showSw('raidTaunt', 'middle', 'Raid Night taunts', ''), showSw('drones', 'middle', 'Raid Night drones', ''),
+
 ];
 const SW_ZONES = { top: 'Top', topleft: 'Top left', topright: 'Top right', left: 'Left side', right: 'Right side', bottomleft: 'Bottom left', bottom: 'Bottom', bottomright: 'Bottom right', middle: 'Pop-ups (middle of the screen)' };
 const BOXES = ['nextTimer', 'subGoal', 'rnPill', 'challenges', 'results', 'playoffs', 'scores', 'mvpRace', 'squadSheet', 'counters', 'bp', 'bossRecord', 'chat', 'ticker', 'ballonCorner'];
@@ -1403,8 +1408,7 @@ function actionList() {
   add('Battles', 'boss-start', 'Beat the Boss: open', '/control/boss-start', '#ff3b3b'); add('Battles', 'boss-l', 'Boss: LEFT', '/control/boss-l', '#ff3b3b'); add('Battles', 'boss-c', 'Boss: CENTRE', '/control/boss-c', '#ff3b3b'); add('Battles', 'boss-r', 'Boss: RIGHT', '/control/boss-r', '#ff3b3b');
   add('Game', 'bp-up', 'Blood pressure +5', '/control/bp-up', '#ff8a2a'); add('Game', 'bp-up15', 'Blood pressure +15', '/control/bp-up15', '#ff3b3b'); add('Game', 'bp-down', 'Blood pressure: calm -10', '/control/bp-down', '#3dff9a'); add('Game', 'bp-melt', 'MELTDOWN', '/control/bp-melt', '#ff1744'); add('Game', 'bp-reset', 'Blood pressure reset', '/control/bp-reset', '#a7b0ba');
   add('Stream', 'starting-start', 'Starting soon: start', '/control/starting-start', '#4dc3ff'); add('Stream', 'starting-look-fc', 'Starting soon look: FC 27', '/control/starting-look?look=football', '#4dc3ff'); add('Stream', 'starting-look-auto', 'Starting soon look: follow the game', '/control/starting-look?look=auto', '#4dc3ff'); add('Stream', 'starting-pause', 'Starting soon: pause / go', '/control/starting-pause', '#4dc3ff'); add('Stream', 'starting-add30', 'Starting soon +30s', '/control/starting-add30', '#4dc3ff'); add('Stream', 'starting-live', 'Kick-off: go live now', '/control/starting-live', '#3dff9a');
-  add('Battles', 'teampens-open', 'Team shootout: open', '/control/teampens-open', '#f5c400'); add('Battles', 'teampens-3', 'Team shootout 3 v 3', '/control/teampens-3', '#f5c400'); add('Battles', 'teampens-5', 'Team shootout 5 v 5', '/control/teampens-5', '#f5c400'); add('Battles', 'teampens-skip', 'Team shootout: skip AFK shooter', '/control/teampens-skip', '#f5c400'); add('Battles', 'teampens-pause', 'Team shootout: pause / go', '/control/teampens-pause', '#f5c400'); add('Battles', 'teampens-end', 'Team shootout: end', '/control/teampens-end', '#ff6b7d');
-  add('Battles', 'queen-wake', 'Wake the Queen', '/control/queen-wake', '#c58bff'); add('Battles', 'queen-now', 'Queen: start now', '/control/queen-now', '#c58bff'); add('Battles', 'queen-aftergame', 'Queen after this game', '/control/queen-aftergame', '#c58bff'); add('Battles', 'queen-later', 'Queen later +10', '/control/queen-later', '#c58bff'); add('Battles', 'raidnight-drone', 'Send a drone', '/control/raidnight-drone', '#c58bff');
+  add('Battles', 'teampens-open', 'Team shootout: open', '/control/teampens-open', '#f5c400'); add('Battles', 'teampens-2', 'Team shootout 2 v 2', '/control/teampens-2', '#f5c400'); add('Battles', 'teampens-3', 'Team shootout 3 v 3', '/control/teampens-3', '#f5c400'); add('Battles', 'teampens-5', 'Team shootout 5 v 5', '/control/teampens-5', '#f5c400'); add('Battles', 'teampens-skip', 'Team shootout: skip AFK shooter', '/control/teampens-skip', '#f5c400'); add('Battles', 'teampens-pause', 'Team shootout: pause / go', '/control/teampens-pause', '#f5c400'); add('Battles', 'teampens-end', 'Team shootout: end', '/control/teampens-end', '#ff6b7d');
   add('Camera', 'cam-reset', 'Camera: reset (back to your saved spot)', '/control/cam-reset', '#ff5aa0'); add('Camera', 'cam-savespot', 'Camera: save this spot', '/control/cam-savespot', '#ff5aa0'); add('Camera', 'corner', 'Game to corner', '/control/corner', '#ff5aa0'); add('Camera', 'restore', 'Game back', '/control/restore', '#ff5aa0');
   for (const k of Object.keys(CAMX.FX).filter((x) => x !== 'reset')) add('Camera', 'cam-' + k, 'Camera: ' + CAMX.FX[k].label, '/control/cam-' + k, '#ff5aa0');
   // v29
@@ -1438,7 +1442,7 @@ function actionList() {
   try { ballon.state().noms.slice(0, 10).forEach((n, i) => add('Ballon d\'Or', 'ballon-myvote:' + (i + 1), 'My vote: #' + (i + 1) + ' ' + n.name, '/control/ballon-myvote?n=' + (i + 1), '#e8c468')); } catch (e) { /* ignore */ }
   add('Stream', 'theme-elite', 'Theme: Elite Playoffs (black & gold)', '/control/playoffs-on', '#d9b45a');
   add('Stream', 'theme-ets', 'Theme: Euro Truck Simulator', '/control/theme-ets', '#ffd400'); add('Stream', 'theme-football', 'Theme: Football', '/control/theme-football', '#e3132c'); add('Stream', 'theme-heist', 'Theme: Sunset Heist (GTA-style)', '/control/theme-heist', '#ff3d8b');
-  add('Stream', 'theme-chat', 'Theme: Just Chatting (clean)', '/control/theme-chat', '#e9e4da'); add('Stream', 'theme-quest', 'Theme: Hero\'s Quest (for Zelda)', '/control/theme-quest', '#4f9a5a'); add('Stream', 'theme-tac', 'Theme: Breach & Clear (for Ready or Not)', '/control/theme-tac', '#f2b200'); add('Stream', 'theme-auto', 'Theme: follow the game', '/control/theme-auto', '#a7b0ba');
+  add('Stream', 'theme-chat', 'Theme: Just Chatting (clean)', '/control/theme-chat', '#e9e4da'); add('Stream', 'theme-quest', 'Theme: Hero\'s Quest (for Zelda)', '/control/theme-quest', '#4f9a5a'); add('Stream', 'theme-tac', 'Theme: Breach & Clear (for Ready or Not)', '/control/theme-tac', '#f2b200'); add('Stream', 'theme-spy', 'Theme: Secret Agent (for 007 First Light)', '/control/theme-spy', '#c9a24b'); add('Stream', 'theme-auto', 'Theme: follow the game', '/control/theme-auto', '#a7b0ba');
   return A;
 }
 const BTN_DEFAULT = [['result-win', 'WIN', 'W', 'Game'], ['result-draw', 'DRAW', 'D', 'Game'], ['result-loss', 'LOSS', 'L', 'Game'], ['counter-plus:godfather', 'GODFATHER', '+1', 'Game'], ['redcard-y2', '2 YELLOWS', 'YY', 'Game'], ['redcard-red', 'STRAIGHT RED', 'RED', 'Game'], ['replay', 'REPLAY', 'RPL', 'Replay'], ['replay-slow', 'SLOW-MO', '0.5×', 'Replay'], ['replay-stop', 'BACK TO LIVE', 'LIVE', 'Replay'], ['challenge-done', 'GAME DONE', '✓', 'Game'],
@@ -1458,7 +1462,7 @@ function deckPack() {
   k('Screens', 'BRB / BACK', 'BRB', '#c58bff', '/control/brb'); k('Screens', 'BIG CAM', 'CAM', '#4dc3ff', '/control/bigcam-go'); k('Screens', 'NEXT SET', 'SET', '#4dc3ff', '/control/bigcam-next');
   k('Screens', 'PREV SET', 'SET', '#4dc3ff', '/control/bigcam-prev'); k('Screens', 'CAM MUSIC', '♪', '#4dc3ff', '/control/bigcam-music'); k('Screens', 'LINKS NOW', '@', '#9146ff', '/control/links-now');
   k('Screens', 'LINKS TIMER', '@', '#9146ff', '/control/links-toggle'); k('Screens', 'STINGER', '>>', '#ffd400', '/control/stinger'); k('Screens', 'MUSIC MUTE', '♪', '#a7b0ba', '/control/music-mute');
-  k('Screens', 'NEXT SONG', '♪>', '#a7b0ba', '/control/music-skip'); k('Screens', 'ETS THEME', 'ETS', '#ffd400', '/control/theme-ets'); k('Screens', 'FOOTY THEME', 'FC', '#e3132c', '/control/theme-football'); k('Screens', 'HEIST THEME', 'GTA', '#ff3d8b', '/control/theme-heist'); k('Screens', 'CHATTING THEME', 'CHAT', '#e9e4da', '/control/theme-chat'); k('Screens', 'QUEST THEME', 'QUEST', '#4f9a5a', '/control/theme-quest'); k('Screens', 'SWAT THEME', 'SWAT', '#f2b200', '/control/theme-tac'); k('Screens', 'THEME AUTO', 'AUTO', '#a7b0ba', '/control/theme-auto');
+  k('Screens', 'NEXT SONG', '♪>', '#a7b0ba', '/control/music-skip'); k('Screens', 'ETS THEME', 'ETS', '#ffd400', '/control/theme-ets'); k('Screens', 'FOOTY THEME', 'FC', '#e3132c', '/control/theme-football'); k('Screens', 'HEIST THEME', 'GTA', '#ff3d8b', '/control/theme-heist'); k('Screens', 'CHATTING THEME', 'CHAT', '#e9e4da', '/control/theme-chat'); k('Screens', 'QUEST THEME', 'QUEST', '#4f9a5a', '/control/theme-quest'); k('Screens', 'SWAT THEME', 'SWAT', '#f2b200', '/control/theme-tac'); k('Screens', 'AGENT THEME', 'SPY', '#c9a24b', '/control/theme-spy'); k('Screens', 'THEME AUTO', 'AUTO', '#a7b0ba', '/control/theme-auto');
   k('Screens', 'GAME CORNER', '◱', '#ff5aa0', '/control/corner'); k('Screens', 'GAME BACK', '▣', '#ff5aa0', '/control/restore'); k('Screens', 'SCORES', 'FT', '#e01e2e', '/control/scores');
   // Timers
   k('Timers', 'SOON START', '▶', '#3dff9a', '/control/starting-start'); k('Timers', 'SOON STOP', '■', '#ff6b7d', '/control/starting-stop'); k('Timers', 'SOON +1', '+1', '#4dc3ff', '/control/starting-plus1');
@@ -1478,9 +1482,9 @@ function deckPack() {
   k('Replay', 'GOAL CLIP', 'GOAL', '#3dff9a', '/control/replay?label=GOAL'); k('Replay', 'SAVE CLIP', 'SAVE', '#4dc3ff', '/control/replay?label=SAVE'); k('Replay', 'HOWLER', 'LOL', '#ff6b7d', '/control/replay?label=HOWLER');
   // Games
   k('Games', 'PENS 1v1', '1v1', '#3dff9a', '/control/start?mode=shootout'); k('Games', 'TEAM PENS', '5v5', '#f5c400', '/control/teampens-open'); k('Games', 'BEAT BOSS', 'BB', '#ff3b3b', '/control/boss-start');
-  k('Games', 'TRUCK RACE', 'RACE', '#ffd400', '/control/start?mode=race'); k('Games', 'QUEEN RAID', 'Q', '#c58bff', '/control/start?mode=arc'); k('Games', 'START NOW', 'GO', '#f5c400', '/control/start-now');
+  k('Games', 'TEAM 2v2', '2v2', '#f5c400', '/control/teampens-2'); k('Games', 'START NOW', 'GO', '#f5c400', '/control/start-now');
   k('Games', 'BATTLES ON/OFF', 'OFF', '#ff6b7d', '/control/battles-switch'); k('Games', 'CANCEL', '✕', '#ff6b7d', '/control/cancel'); k('Games', 'AUTO GAMES', 'A', '#3dff9a', '/control/toggle'); k('Games', 'SKIP AFK', '>>', '#f5c400', '/control/teampens-skip');
-  k('Games', 'GAME +5 MIN', '+5', '#3dff9a', '/control/delay?min=5'); k('Games', 'QUEEN AFTER', 'Q+', '#c58bff', '/control/queen-aftergame'); k('Games', 'TEAM 3v3', '3v3', '#f5c400', '/control/teampens-3');
+  k('Games', 'GAME +5 MIN', '+5', '#3dff9a', '/control/delay?min=5'); k('Games', 'TEAM 3v3', '3v3', '#f5c400', '/control/teampens-3');
   // Boss kick (number-pad layout)
   for (const [lab, id] of [['TOP L', 'lt'], ['TOP', 'ct'], ['TOP R', 'rt'], ['LEFT', 'l'], ['CENTRE', 'c'], ['RIGHT', 'r'], ['LOW L', 'lb'], ['LOW', 'cb'], ['LOW R', 'rb']]) k('Boss kick', lab, id.toUpperCase(), '#ff3b3b', '/control/boss-' + id);
   // Fix it
@@ -1901,7 +1905,7 @@ function stSpotlight() {
 function stLook() {
   const w = cfg.startingWords || {};
   if (w.look && w.look !== 'auto' && SCR.START_WORDS[w.look]) return w.look;
-  return SCR.lookOf(currentGame(), themeName());
+  return SCR.lookOf(currentGame(), themeName(), cfg.themeAuto === false);
 }
 function stWords() { return SCR.startWords(stLook(), (cfg.startingWords || {}).custom); }
 function stState() {
@@ -2689,13 +2693,12 @@ async function onChat(platform, e, test) {
   } else if ((cmd === '!leaderboard' || cmd === '!lb' || cmd === '!top20') && cfg.lbChat) {
     if (onCooldown('!leaderboard', 600000)) return;
     showLb('cards', 'all', 20, 30);
-  } else if (cmd === '!enlist' || cmd === '!enroll' || cmd === '!enrol') {
-    raidNight.enlist(v.key, v.display, platform, e.login);
-  } else if (cmd === '!shoot' || cmd === '!bang' || cmd === '!pew') {
-    raidNight.shoot(v.key, v.display);
-  } else if (cmd === '!raidnight' || cmd === '!warchest' || cmd === '!queen') {
-    if (onCooldown('!raidnight-' + platform, 30000)) return;
-    sayOnce(platform, raidNight.chatLine());
+  } else if (cmd === '!foot' || cmd === '!leftfoot' || cmd === '!rightfoot') {
+    // v48: viewers pick their own kicking foot for the penalty shootouts
+    const w = cmd === '!leftfoot' ? 'left' : cmd === '!rightfoot' ? 'right' : (parts[1] || '').toLowerCase();
+    if (onCooldown('!foot-' + v.key, 10000)) return;
+    if (/^(l|left|lefty|leftie)$/.test(w) || /^(r|right|righty)$/.test(w)) { v.foot = /^l/.test(w) ? 'L' : 'R'; store.save(); say(platform, '@' + v.display + ' you\'re ' + (v.foot === 'L' ? 'left' : 'right') + '-footed now. You\'ll run up from that side in the shootouts.'); }
+    else say(platform, '@' + v.display + ' you\'re ' + (v.foot === 'L' ? 'left' : 'right') + '-footed. Change it: !foot left or !foot right');
   } else if (cmd === '!challenges' || cmd === '!challenge') {
     if (onCooldown('!challenges-' + platform, 30000)) return;
     sayOnce(platform, challenges.chatLine());
@@ -2730,7 +2733,7 @@ async function onChat(platform, e, test) {
     const topic = (parts[1] || '').toLowerCase();
     const BITS = {
       card: 'Your card: 7 stats (watch, sub, support, chat, loyalty, raids, streak), average = your rating. Bronze, Silver 65+, Gold 75+, Legend 90+. Streams in a row boost every stat (3 = +1 up to 40 = +5). Type !card. Lurking? !here checks you in. Link platforms with !link.',
-      battles: 'Type !join when a battle opens. SHOOTOUT: type L, C or R each kick, add T / B for top / bottom e.g. LT RB (no pick = miss); fans !boo !horn !flare !chant. RACE (8 trucks): drivers !turbo !dodge; fans !rain !wind !lightning !traffic (usually hits the leader). RAID: !fire !grenade !heal. Cheer bits with a name to help them.',
+      battles: 'Type !join when a battle opens. SHOOTOUT: type L, C or R each kick, add T / B for top / bottom e.g. LT RB, or P for a risky Panenka (no pick = miss); fans !boo !horn !flare !chant. !foot left / right sets your kicking foot. Cheer bits with a name to help them.',
       tickets: 'Tickets are free: 2 per hour watching (more on 2-3 linked platforms at once), 2 per stream, bonus for streaks and battles. Max 15 a day. Type !tickets.',
       giveaway: 'Giveaways every Thursday, The Big One on the last Thursday. Follow + type !enter for a free entry, !enter 5 adds extra entries with tickets. Winner has 10 minutes to type !claim. No purchase needed.'
     };
@@ -2775,7 +2778,9 @@ async function onChat(platform, e, test) {
     if (/^(resume|unpause|go|on)$/.test(want)) { pauseBattles(false); say(platform, 'Battles back on. Next one in ' + Math.ceil(nextInMs() / 60000) + ' min.'); return; }
     if (want === 'delay') { const m = delayBattle(parts[2] || 5); say(platform, 'Next battle pushed back ' + m + ' min.'); return; }
     if (want === 'cancel') { battle.cancel(); return; }
-    startBattle(/race|truck/.test(want) ? 'race' : /shoot|pen/.test(want) ? 'shootout' : /arc|raid|queen|topside|squad/.test(want) ? 'arc' : null);
+    if (GONE_MODES.test(want) || /^(truck|trucks|racing|queenraid)$/.test(want)) { say(platform, 'The truck race and the Queen Raid have been removed: it\'s penalty shootouts now (!battle, !battle team, !battle 2v2).'); return; }
+    if (/^(team|teams|5v5|3v3|2v2)$/.test(want)) { startTeams(want === '2v2' ? { size: 2 } : want === '3v3' ? { size: 3 } : want === '5v5' ? { size: 5 } : {}); return; }
+    startBattle(/shoot|pen/.test(want) ? 'shootout' : null);
   } else if ((cmd === '!lb' || cmd === '!leaderboard' || cmd === '!board') && (v.isBroadcaster || v.isMod)) {
     const a = (parts[1] || '').toLowerCase(), b2 = (parts[2] || '').toLowerCase();
     const kind = /sup|bit|sub|don|money|chat/.test(a) ? 'support' : 'battles';
@@ -3611,6 +3616,7 @@ const server = http.createServer(async (req, res) => {
       else if (a === 'battles-on') msg = setBattlesOff(false);
       else if (a === 'battles-switch') msg = setBattlesOff(!battlesOff());
       else if (a === 'delay') msg = 'Delayed ' + delayBattle(q.get('min') || 5) + ' min';
+      else if (a === 'start' && GONE_MODES.test(q.get('mode') || '')) msg = 'That game has been removed (penalty shootouts only)';
       else if (a === 'start') msg = battlesOff() ? 'Battles are switched OFF (turn them on: Battles page, dock › Games or /control/battles-on)' : startBattle(q.get('mode')) ? 'Battle starting' : 'A battle is already running';
       else if (a === 'cancel') { battle.cancel(); msg = 'Cancelled'; }
       else if (a === 'board' && LB_CATS[q.get('type')] && !['battles', 'support'].includes(q.get('type'))) { showLb(q.get('type'), q.get('period') || 'all', +q.get('top') || 20, q.get('secs')); msg = 'Showing leaderboard'; }
@@ -3619,6 +3625,7 @@ const server = http.createServer(async (req, res) => {
       else if (a === 'challenge-done') { const c = challenges.step(1); msg = c ? c.name + ': ' + (c.left || 0) + ' left' : 'No challenge running'; }
       else if (a === 'challenge-pause') { const c0 = challenges.data().list[0]; const c = c0 ? challenges.edit(c0.id, { paused: !c0.paused }) : null; msg = c ? c.name + (c.paused ? ' paused (hidden)' : ' back on screen') : 'No challenge running'; }
       else if (a === 'challenge-undo') { const c = challenges.step(-1); msg = c ? c.name + ': ' + c.left + ' left' : 'No challenge running'; }
+      else if (/^(raidnight-|queen-)/.test(a)) msg = 'Raid Night and the Queen Raid have been removed';
       else if (a === 'raidnight-brief') { const r = await raidNight.briefing(); msg = r.error || 'Briefing started'; }
       else if (a === 'raidnight-drone') { if (!raidNight.drone) raidNight.startDrone(); msg = 'Drone up'; }
       else if (a === 'credits') { await rollCredits(); msg = 'Credits rolling'; }
@@ -3700,8 +3707,8 @@ const server = http.createServer(async (req, res) => {
       else if (a === 'music-mute') { cfg.musicMuted = !cfg.musicMuted; saveCfg(); push({ type: 'music', act: cfg.musicMuted ? 'mute' : 'unmute' }); msg = cfg.musicMuted ? 'Music muted' : 'Music on'; }
       else if (a === 'playoffs' || a === 'playoffs-on' || a === 'playoffs-off') { const on = a === 'playoffs' ? !playoffs.S().on : a === 'playoffs-on'; playoffs.set({ on }); msg = on ? 'Playoff night ON: Elite Playoffs (black & gold)' : 'Playoff night off'; }
       else if (a === 'playoffs-newrun') { msg = playoffs.newRun().msg; }
-      else if (/^theme-(ets|football|heist|elite|chat|quest|tac)$/.test(a)) { cfg.theme = a.slice(6); cfg.themeAuto = false; saveCfg(); themePush(); msg = ({ ets: 'Euro Truck Simulator', heist: 'Sunset Heist (GTA-style)', elite: 'Elite Playoffs', chat: 'Just Chatting', quest: 'Hero\'s Quest', tac: 'Breach & Clear', football: 'Football' })[a.slice(6)] + ' theme on'; }
-      else if (a === 'theme-auto') { cfg.themeAuto = true; saveCfg(); themePush(); msg = 'Theme follows the game (' + themeName() + ')'; }
+      else if (/^theme-(ets|football|heist|elite|chat|quest|tac|spy)$/.test(a)) { cfg.theme = a.slice(6); cfg.themeAuto = false; themeFollowAll(); saveCfg(); themePush(); msg = ({ ets: 'Euro Truck Simulator', heist: 'Sunset Heist (GTA-style)', elite: 'Elite Playoffs', chat: 'Just Chatting', quest: 'Hero\'s Quest', tac: 'Breach & Clear', spy: 'Secret Agent', football: 'Football' })[a.slice(6)] + ' theme on'; }
+      else if (a === 'theme-auto') { cfg.themeAuto = true; themeFollowAll(); saveCfg(); themePush(); msg = 'Theme follows the game (' + themeName() + ')'; }
       else if (a === 'starting-stop') { stStop(); msg = 'Countdown stopped'; }
       else if (a === 'starting-plus1') { stAdd(60); msg = '+1 minute'; }
       else if (a === 'starting-minus1') { stAdd(-60); msg = '-1 minute'; }
@@ -3709,7 +3716,7 @@ const server = http.createServer(async (req, res) => {
       else if (a === 'starting-add30') { stAdd(30); msg = '+30 seconds'; }
       else if (a === 'starting-minus30') { stAdd(-30); msg = '-30 seconds'; }
       else if (a === 'starting-live') { stLive(true); msg = 'Kick-off!'; }
-      else if (a === 'teampens-open' || a === 'teampens-3' || a === 'teampens-5') msg = startTeams(a === 'teampens-open' ? {} : { size: +a.slice(-1) }) ? 'Team shootout open: chat types !join' : 'A battle is already running';
+      else if (a === 'teampens-open' || a === 'teampens-2' || a === 'teampens-3' || a === 'teampens-5') msg = startTeams(a === 'teampens-open' ? {} : { size: +a.slice(-1) }) ? 'Team shootout open: chat types !join' : 'A battle is already running';
       else if (a === 'cards-freeze') { const fz = safety.frozen(); msg = fz ? (safety.release(true), 'Cards un-frozen: held changes added') : (safety.freeze(true), 'Cards frozen: changes are held until you un-freeze'); }
       else if (a === 'cards-apply') { const r = safety.release(true); msg = 'Held changes added to ' + r.cards + ' card' + (r.cards === 1 ? '' : 's'); }
       else if (a === 'cards-discard') { const r = safety.release(false); msg = 'Held changes thrown away (' + r.cards + ' card' + (r.cards === 1 ? '' : 's') + ')'; }
@@ -3842,7 +3849,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, Object.assign(r, { settings: screens.stingS(), looks: SCR.LOOKS, scenes: await screens.sceneList() }));
     }
     if (p === '/api/theme') {
-      if (req.method === 'POST') { const b = await readBody(req); if (THEMES.includes(b.theme)) cfg.theme = b.theme; if (typeof b.auto === 'boolean') cfg.themeAuto = b.auto; saveCfg(); themePush(); }
+      if (req.method === 'POST') { const b = await readBody(req); if (THEMES.includes(b.theme)) { cfg.theme = b.theme; themeFollowAll(); } if (typeof b.auto === 'boolean') cfg.themeAuto = b.auto; saveCfg(); themePush(); }
       return send(res, 200, { theme: themeName(), chosen: THEMES.includes(cfg.theme) ? cfg.theme : 'football', auto: cfg.themeAuto !== false, game: currentGame(), playoffs: playoffs.S().on });
     }
     if (p === '/api/pen3d') { if (req.method === 'POST') { const b = await readBody(req); if (b.settings) p3Set(b.settings); } return send(res, 200, { settings: p3S(), live: p3Live(), missing: p3Files(), kickMs: BTX.MODES.shootout.timing.kick, clubs: require('./public/kits.js').KITS.map((k) => ({ id: k.id, name: k.name, ui: k.ui, words: k.words })) }); }
@@ -4283,7 +4290,7 @@ const server = http.createServer(async (req, res) => {
         feedAdd('You: ' + b.toggle.id + ' ' + (on ? 'on' : 'off'), '#a7b0ba');
       }
       if (Array.isArray(b.pins)) { cfg.pins = b.pins.filter((x) => typeof x === 'string').slice(0, 24); saveCfg(); }
-      if (b.swap && ['shootout', 'race', 'arc'].includes(b.swap)) { cfg.nextModeOnce = b.swap; saveCfg(); pushNext(); }
+      if (b.swap && ['shootout', 'teampens'].includes(b.swap)) { cfg.nextModeOnce = b.swap; saveCfg(); pushNext(); }
       if (b.phone) { cfg.phone = Object.assign({}, cfg.phone, { on: !!b.phone.on }); if (!cfg.phone.key) cfg.phone.key = crypto.randomBytes(9).toString('base64url'); saveCfg(); startPhone(); }
       return send(res, 200, { ok: true, phone: phoneInfo() });
     }
@@ -4345,7 +4352,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/viewer/edit' && req.method === 'GET') {
       const v = store.data.viewers[url.searchParams.get('key') || '']; if (!v) return send(res, 404, { error: 'not found' });
-      return send(res, 200, { key: v.key, bits: v.bits || 0, gifts: S.giftsAllTime(v), months: v.subMonths || 0, manual: v.manual || {}, edits: (v.edits || []).slice().reverse().map((e) => ({ at: e.at, what: e.what })), card: card(v) });
+      return send(res, 200, { key: v.key, foot: v.foot === 'L' ? 'L' : 'R', bits: v.bits || 0, gifts: S.giftsAllTime(v), months: v.subMonths || 0, manual: v.manual || {}, edits: (v.edits || []).slice().reverse().map((e) => ({ at: e.at, what: e.what })), card: card(v) });
     }
     if (p === '/api/viewer/edit' && req.method === 'POST') {
       const b = await readBody(req), v = store.data.viewers[b.key || ''];
@@ -4358,6 +4365,8 @@ const server = http.createServer(async (req, res) => {
         for (const [k, d] of Object.entries(b.manual)) if (S.STAT_KEYS.includes(k) && +d) { v.manual[k] = Math.max(-59, Math.min(59, (v.manual[k] || 0) + Math.round(+d))); did.push((+d > 0 ? '+' : '') + Math.round(+d) + ' ' + k); }
       }
       did.push(...setAllTime(v, b, now));
+      // v48: kicking foot (penalties: a left-footer runs in from the other side)
+      if ((b.foot === 'L' || b.foot === 'R') && (v.foot === 'L' ? 'L' : 'R') !== b.foot) { v.foot = b.foot; did.push(b.foot === 'L' ? 'left-footed' : 'right-footed'); }
       if (!did.length) return send(res, 200, { ok: true, card: card(v) });
       editLog(v, did.join(', ') + (b.reason ? ' · ' + String(b.reason).slice(0, 80) : ''), before);
       S.releaseBank(v, R, now); store.save();
@@ -4411,6 +4420,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, Object.assign(rewardsPayload(), { ok: true }));
     }
     // ----- raid night -----
+    if (p === '/api/raidnight') return send(res, 410, { error: 'Raid Night has been removed' });   // v48
     if (p === '/api/raidnight' && req.method === 'GET') return send(res, 200, raidNight.info());
     if (p === '/api/raidnight' && req.method === 'POST') {
       const b = await readBody(req);
@@ -4437,6 +4447,8 @@ const server = http.createServer(async (req, res) => {
       if (b.roll) { CR.rolledAt = Date.now(); await rollCredits(); }
       // v46: the credits page went on air in OBS
       if (b.onair) return send(res, 200, { ok: true, rolling: crAutoRoll('the credits screen went on air') || Date.now() - CR.rolledAt < 30000, settings: creditsSettings() });
+      // v48: the credits page tells us which OBS scene is on air (it can see it even without the OBS connection)
+      if (typeof b.scene === 'string') { const sc = b.scene.slice(0, 120); let r = false; if (sc !== CR.last) { if (!isCreditsScene(sc)) await crFindScenes(true); CR.last = sc; r = isCreditsScene(sc) && crAutoRoll('you switched OBS to ' + sc); } return send(res, 200, { ok: true, credits: isCreditsScene(sc), rolling: r || Date.now() - CR.rolledAt < 30000, settings: creditsSettings() }); }
       return send(res, 200, { ok: true, settings: creditsSettings() });
     }
     // ----- camera studio -----
@@ -4590,6 +4602,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ok: true });
     }
     // ----- truck race routes -----
+    if (p === '/api/routes' || p === '/api/racewx') return send(res, 410, { error: 'The truck race has been removed' });   // v48
     if (p === '/api/routes' && req.method === 'GET') return send(res, 200, Object.assign(RLX.routeList({ game: currentGame(), disabled: cfg.routesOff || [] }), { game: currentGame() }));
     if (p === '/api/routes' && req.method === 'POST') {
       const b = await readBody(req);
@@ -4657,7 +4670,7 @@ const server = http.createServer(async (req, res) => {
       if (typeof b.battlesOff === 'boolean') setBattlesOff(b.battlesOff);
       if (typeof b.showNextTimer === 'boolean') cfg.showNextTimer = b.showNextTimer;
       if (typeof b.giveawaysOn === 'boolean') cfg.giveawaysOn = b.giveawaysOn;
-      if (['auto', 'shootout', 'race', 'arc', 'alternate'].includes(b.battleMode)) cfg.battleMode = b.battleMode;
+      if (['auto', 'shootout'].includes(b.battleMode)) cfg.battleMode = b.battleMode;
       if ('manualGame' in b) cfg.manualGame = str(b.manualGame).slice(0, 60);
       if (Number(b.battleIntervalMin) >= 5) cfg.battleIntervalMin = Math.min(240, Math.round(Number(b.battleIntervalMin)));
       saveCfg();
@@ -4810,13 +4823,15 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/battle' && req.method === 'POST') {
       const b = await readBody(req);
+      if (b.action === 'start' && b.mode && GONE_MODES.test(b.mode)) return send(res, 200, { ok: false, error: 'That game has been removed' });
       if (b.action === 'start') return send(res, 200, { ok: startBattle(b.mode) });
       if (b.action === 'cancel') { battle.cancel(); return send(res, 200, { ok: true }); }
       if (b.action === 'pause') return send(res, 200, { ok: true, paused: pauseBattles(true) });
       if (b.action === 'resume') return send(res, 200, { ok: true, paused: pauseBattles(false) });
       if (b.action === 'delay') return send(res, 200, { ok: true, delayed: delayBattle(b.min), nextInMs: nextInMs() });
       if (b.action === 'test') {
-        if (!testBattle(['race', 'arc'].includes(b.mode) ? b.mode : 'shootout')) return send(res, 409, { error: 'A battle is already running' });
+        if (b.mode && GONE_MODES.test(b.mode)) return send(res, 410, { error: 'That game has been removed' });
+        if (!testBattle('shootout')) return send(res, 409, { error: 'A battle is already running' });
         return send(res, 200, { ok: true });
       }
       return send(res, 400, { error: 'unknown action' });

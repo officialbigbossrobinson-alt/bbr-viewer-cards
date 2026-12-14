@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>BBR Big Cam</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=VT323&family=Share+Tech+Mono&family=Bodoni+Moda:wght@600;800&display=swap" rel="stylesheet">
 <style>
   /* v30 Big Cam backdrops. Two OBS Browser Sources in your Big Cam scene (1920 x 1080):
      /bigcam?layer=back  (at the bottom: the wall behind you, plays the music)
@@ -95,6 +95,18 @@
           : i === 1 ? D('left:94px;top:4px;width:320px;height:320px;border-radius:50%;border:2px solid #3dff7a;background:repeating-radial-gradient(circle,transparent 0 38px,rgba(61,255,122,.3) 38px 40px)', D('inset:0;border-radius:50%;background:conic-gradient(rgba(61,255,122,.55),transparent 60deg);' + (m ? 'animation:spin 3s linear infinite' : '')))
           : D('inset:0;background-image:linear-gradient(rgba(61,255,122,.3) 2px,transparent 2px),linear-gradient(90deg,rgba(61,255,122,.3) 2px,transparent 2px);background-size:40px 40px') + D('left:200px;top:120px;width:22px;height:22px;background:#ff3b3b;border-radius:50%;' + (m ? 'animation:blink 1s infinite' : '')))).join('') +
       D('inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 2px,transparent 2px 4px)') + D('left:0;right:0;top:720px;bottom:0;background:#0a120d'),
+    // v48 Secret Agent: agency office at night (original art)
+    agency: (m) => D('inset:0;background:linear-gradient(180deg,#2a1d12,#140d08)') +
+      D('inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 2px,transparent 2px 160px)') +
+      D('left:160px;top:110px;width:1100px;height:560px;background:#d9cdb3;border:14px solid #3a2a17;box-shadow:0 20px 50px rgba(0,0,0,.6)',
+        D('inset:0;background:radial-gradient(ellipse at 20% 40%,#b9a98a 0 14%,transparent 15%),radial-gradient(ellipse at 52% 35%,#b9a98a 0 18%,transparent 19%),radial-gradient(ellipse at 75% 60%,#b9a98a 0 12%,transparent 13%),radial-gradient(ellipse at 40% 75%,#b9a98a 0 9%,transparent 10%);opacity:.9') +
+        '<svg class="a" style="inset:0" width="1072" height="532" viewBox="0 0 1072 532" aria-hidden="true"><path d="M180 210 L560 180 L820 330 L420 400 Z" stroke="#8E1B22" stroke-width="3" fill="none"/></svg>' +
+        [[160, 190], [540, 160], [800, 310], [400, 380]].map(([x, y], i) => D('left:' + (x - 40) + 'px;top:' + (y - 60) + 'px;width:80px;height:100px;background:#f3ede2;box-shadow:0 6px 12px rgba(0,0,0,.4);transform:rotate(' + (i % 2 ? 4 : -5) + 'deg)', D('left:8px;top:8px;width:64px;height:62px;background:#2a2a2a'))).join('') +
+        D('right:30px;top:24px;font:800 40px \'Bodoni Moda\',Georgia,serif;color:#8E1B22;letter-spacing:6px;border:4px solid #8E1B22;padding:0 14px;transform:rotate(-8deg)', 'CLASSIFIED')) +
+      D('left:1380px;top:120px;width:380px;height:540px;background:linear-gradient(180deg,#0b1b2e,#071019);border:14px solid #3a2a17',
+        D('inset:0;background:radial-gradient(circle at 70% 25%,#f3ede2 0 18px,transparent 19px)') + D('left:0;right:0;bottom:0;height:200px;background:#050a10;clip-path:polygon(0 100%,0 50%,12% 50%,12% 20%,24% 20%,24% 55%,40% 55%,40% 10%,52% 10%,52% 45%,70% 45%,70% 25%,82% 25%,82% 60%,100% 60%,100% 100%)')) +
+      D('left:0;right:0;top:0;height:720px;background:radial-gradient(ellipse at 50% 0%,rgba(243,215,150,.18),transparent 60%)') +
+      D('left:0;right:0;top:720px;bottom:0;background:#120c08'),
     // v47 Breach & Clear: tactical HQ briefing room (original art)
     hq: (m) => D('inset:0;background:linear-gradient(180deg,#0B1118,#070A0E)') +
       D('inset:0;background-image:linear-gradient(rgba(242,178,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(242,178,0,.05) 1px,transparent 1px);background-size:60px 60px') +
@@ -185,6 +197,11 @@
         D('left:0;right:0;top:0;height:290px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.5) 40%,transparent 50%),linear-gradient(60deg,transparent 60%,rgba(120,100,140,.15) 62%,transparent 64%)') +
         D('left:240px;top:-120px;width:90px;height:130px;background:linear-gradient(90deg,rgba(255,255,255,.4),rgba(255,255,255,.15));border:3px solid rgba(255,255,255,.7);border-radius:0 0 12px 12px', D('left:0;right:0;bottom:0;height:50px;background:#c87a2a;opacity:.85;border-radius:0 0 10px 10px')) +
         D('left:50%;top:110px;margin-left:-500px;width:1000px;text-align:center;font-size:58px;font-weight:900;color:#d4a94a;letter-spacing:12px;white-space:nowrap', 'BIG BOSS HOLDINGS')),
+    agency: () => D('left:0;right:0;bottom:0;height:290px;background:linear-gradient(180deg,#4a3320,#2a1d12);border-top:10px solid #6b4a2a;box-shadow:0 -6px 30px rgba(0,0,0,.5)',
+        D('left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#C9A24B 20%,#E9D49B 50%,#C9A24B 80%,transparent)') +
+        D('left:240px;top:-70px;width:220px;height:80px;background:#0a0a0a;border-radius:16px 16px 6px 6px', D('left:70px;top:-30px;width:80px;height:40px;border:8px solid #0a0a0a;border-bottom:0;border-radius:40px 40px 0 0')) +
+        D('right:300px;top:-40px;width:260px;height:44px;background:#d9cdb3;transform:rotate(-4deg);box-shadow:0 6px 12px rgba(0,0,0,.4)', D('left:16px;top:8px;font:800 20px \'Bodoni Moda\',Georgia,serif;color:#8E1B22;letter-spacing:4px', 'TOP SECRET')) +
+        D('left:50%;top:110px;margin-left:-500px;width:1000px;text-align:center;font:600 50px \'Bodoni Moda\',Georgia,serif;color:#C9A24B;letter-spacing:16px;white-space:nowrap', 'BBR · AGENCY')),
     hq: () => D('left:0;right:0;bottom:0;height:290px;background:linear-gradient(180deg,#2A323B,#151A20);border-top:12px solid #3A444F;box-shadow:0 -6px 30px rgba(0,0,0,.5)',
         D('left:0;right:0;top:0;height:22px;background:repeating-linear-gradient(-45deg,#F2B200 0 22px,#0B0E12 22px 44px)') +
         D('left:260px;top:-90px;width:170px;height:100px;background:#1C232B;border-radius:80px 80px 10px 10px;box-shadow:inset 0 -14px 0 #11161B', D('left:30px;top:34px;width:110px;height:26px;background:#0B0E12;border-radius:6px')) +

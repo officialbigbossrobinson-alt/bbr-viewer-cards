@@ -257,8 +257,9 @@ window.G3 = (function () {
     KB = { data, list: Int32Array.from(L), type: Uint8Array.from(T), shade: Float32Array.from(S) };
     return KB;
   }
-  function kitTexture(kitId, name, num) {
-    const key = kitId + '|' + (name || '') + '|' + (num || '');
+  // v48: mirror = the player is drawn mirrored (a left-footer): the writing is drawn back to front so it reads the right way
+  function kitTexture(kitId, name, num, mirror) {
+    const key = kitId + '|' + (name || '') + '|' + (num || '') + (mirror ? '|m' : '');
     if (kitCache.has(key)) { const t = kitCache.get(key); kitCache.delete(key); kitCache.set(key, t); return t; }
     const k = (window.KITS && KITS.byId(kitId)) || (window.KITS && KITS.EXTRA.keeper);
     if (!k || !maskData) return SK.baseTex;
@@ -266,9 +267,10 @@ window.G3 = (function () {
     drawPattern(x, k, kitId);
     // badge where the model's crest was
     x.fillStyle = k.shirt.trim; x.beginPath(); x.arc(214, 268, 17, 0, 7); x.fill(); x.fillStyle = k.shirt.base; x.font = '800 15px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText(k.name.replace(/^The\s+/i, '').split(/\s+/).map((w) => w[0]).join('').slice(0, 3).toUpperCase(), 214, 269);
+    { const ini = k.name.replace(/^The\s+/i, '').split(/\s+/).map((w) => w[0]).join('').slice(0, 3).toUpperCase(); if (mirror) { x.save(); x.translate(214, 0); x.scale(-1, 1); x.fillText(ini, 0, 269); x.restore(); } else x.fillText(ini, 214, 269); }
     // club name across the chest, player name + number on the back
-    const txt = (s, cx, cy, size, maxW, col) => { x.font = '800 ' + size + 'px "Barlow Condensed", Arial Narrow, Arial'; x.lineJoin = 'round'; x.lineWidth = Math.max(3, size / 9); x.strokeStyle = 'rgba(0,0,0,.55)'; x.fillStyle = col; x.strokeText(s, cx, cy, maxW); x.fillText(s, cx, cy, maxW); };
+    const txt0 = (s, cx, cy, size, maxW, col) => { x.font = '800 ' + size + 'px "Barlow Condensed", Arial Narrow, Arial'; x.lineJoin = 'round'; x.lineWidth = Math.max(3, size / 9); x.strokeStyle = 'rgba(0,0,0,.55)'; x.fillStyle = col; x.strokeText(s, cx, cy, maxW); x.fillText(s, cx, cy, maxW); };
+    const txt = (s, cx, cy, size, maxW, col) => { if (!mirror) return txt0(s, cx, cy, size, maxW, col); x.save(); x.translate(cx, 0); x.scale(-1, 1); txt0(s, 0, cy, size, maxW, col); x.restore(); };
     const words = k.name.split(/\s+/); const l1 = words.length > 2 ? words.slice(0, words.length - 1).join(' ') : words[0], l2 = words.length > 2 ? words[words.length - 1] : words.slice(1).join(' ');
     txt(l1, 172, l2 ? 332 : 348, 34, 190, k.shirt.text); if (l2) txt(l2, 172, 368, 34, 190, k.shirt.text);
     if (name) txt(String(name).toUpperCase().slice(0, 14), 556, 712, 34, 190, k.shirt.text);
@@ -421,7 +423,7 @@ window.G3 = (function () {
   function player(id, o) {
     let pl = players.get(id);
     if (!pl) { pl = { id, pos: [P.cx, P.spotZ], yaw: 0, show: true, a: { anim: 'idle', t: 0, loop: true }, b: null, bw: 0 }; players.set(id, pl); }
-    if (o) { if (o.kit) pl.tex = kitTexture(o.kit, o.name, o.num); Object.assign(pl, o); }
+    if (o) { if (o.kit) pl.tex = kitTexture(o.kit, o.name, o.num, !!o.mirror); Object.assign(pl, o); }
     return pl;
   }
   // set what a player is doing at this moment; a crossfade from `from` over `fade` seconds

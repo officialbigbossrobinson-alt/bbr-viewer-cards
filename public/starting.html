@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>BBR Starting Soon</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=VT323&family=Share+Tech+Mono&family=Bodoni+Moda:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/card.css">
 <style>
   html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#061233;color:#f6f7fa;font-family:'Barlow Condensed','Arial Narrow',sans-serif}
@@ -384,6 +384,61 @@
   body.tac #ets-tick{background:#0B0E12;color:#E8EDF2;border-top:3px solid #F2B200;font-family:'Share Tech Mono',ui-monospace,monospace}
   body.tac #ets-tick b{background:#E5343A;color:#fff;font-family:'Share Tech Mono',ui-monospace,monospace;letter-spacing:3px;animation:tDisp 2.2s steps(1) infinite}
   @keyframes tDisp{50%{background:#2F7BFF}}
+
+  /* v48 Secret Agent (for 007 First Light): tuxedo black, ivory and gold Art Deco. Original art only */
+  .sset{background:radial-gradient(ellipse at 70% 30%,#1b1712 0%,#0a0a0b 55%,#050505 100%)}
+  .sset .deco{position:absolute;right:-200px;top:-200px;width:1400px;height:1400px;background:repeating-conic-gradient(from 0deg,rgba(201,162,75,.10) 0deg 2deg,transparent 2deg 12deg);border-radius:50%;animation:sSpin 140s linear infinite}
+  @keyframes sSpin{to{transform:rotate(360deg)}}
+  .sset .cone{position:absolute;left:52%;top:-80px;width:900px;height:1250px;transform:translateX(-50%);background:linear-gradient(180deg,rgba(243,237,226,.16),rgba(243,237,226,0) 80%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);animation:sCone 9s ease-in-out infinite alternate}
+  @keyframes sCone{from{transform:translateX(-58%) rotate(-4deg)}to{transform:translateX(-42%) rotate(4deg)}}
+  .sset .sky{position:absolute;left:0;right:0;bottom:0;height:330px;background:#060606;clip-path:polygon(0 100%,0 62%,4% 62%,4% 40%,8% 40%,8% 55%,13% 55%,13% 30%,15% 30%,15% 18%,17% 30%,19% 30%,19% 50%,26% 50%,26% 36%,31% 36%,31% 58%,38% 58%,38% 44%,42% 44%,42% 24%,45% 24%,45% 44%,52% 44%,52% 60%,58% 60%,58% 38%,61% 38%,61% 20%,62% 12%,63% 20%,63% 38%,70% 38%,70% 52%,77% 52%,77% 34%,83% 34%,83% 56%,90% 56%,90% 42%,95% 42%,95% 60%,100% 60%,100% 100%)}
+  .sset .lights{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(233,198,106,.85) 0 2px,transparent 3px);background-size:46px 38px;opacity:.4}
+  .sset .gold{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#C9A24B 20%,#E9D49B 50%,#C9A24B 80%,transparent)}
+  .sset .dos{position:absolute;right:170px;top:150px;width:430px;height:300px;background:#2a2318;border:1px solid rgba(201,162,75,.5);transform:rotate(6deg);box-shadow:0 30px 60px rgba(0,0,0,.6)}
+  .sset .dos::before{content:"CLASSIFIED";position:absolute;right:30px;top:40px;font:800 44px 'Bodoni Moda',Georgia,serif;letter-spacing:6px;color:rgba(142,27,34,.85);border:4px solid rgba(142,27,34,.85);padding:2px 16px;transform:rotate(-12deg)}
+  .sset .dos::after{content:"";position:absolute;left:30px;top:150px;width:220px;height:110px;background:repeating-linear-gradient(180deg,rgba(243,237,226,.25) 0 3px,transparent 3px 16px)}
+  body.nopic.spy #bg{background:radial-gradient(ellipse at 50% 35%,#1b1712 0%,#050505 70%)}
+  body.spy #shade{background:linear-gradient(90deg,rgba(5,5,5,.9) 0%,rgba(5,5,5,.55) 45%,rgba(5,5,5,0) 62%,rgba(5,5,5,.35) 100%)}
+  body.spy .bug b{background:#C9A24B;color:#0A0A0B;font-family:'Bodoni Moda',Georgia,serif;letter-spacing:4px}
+  body.spy .bug span{background:#0A0A0B;color:#F3EDE2;letter-spacing:4px;border:1px solid rgba(201,162,75,.6)}
+  body.spy .bug i{background:#8E1B22;color:#F3EDE2}body.spy .bug i:before{background:#F3EDE2}
+  body.spy .kick{color:#C9A24B;letter-spacing:7px}
+  body.spy .title{font-family:'Bodoni Moda',Georgia,serif;font-weight:800;letter-spacing:4px;color:#F3EDE2;text-shadow:0 2px 0 #000,0 0 40px rgba(201,162,75,.25)}
+  body.spy .title::after{content:"";display:block;width:62%;height:2px;margin-top:10px;background:linear-gradient(90deg,#C9A24B,rgba(201,162,75,0))}
+  body.spy .tonight{color:#D8CFC0;letter-spacing:3px}
+  body.spy .chips span{background:rgba(10,10,11,.92);color:#F3EDE2;border:1px solid rgba(201,162,75,.55);border-radius:0}
+  body.spy .cd .lb{background:transparent;color:#C9A24B;letter-spacing:8px;border-bottom:1px solid #C9A24B;font-family:'Bodoni Moda',Georgia,serif}
+  body.spy .cd .box{background:rgba(10,10,11,.92);color:#F3EDE2;border:1px solid #C9A24B;border-radius:0;box-shadow:inset 0 0 0 6px #0A0A0B,inset 0 0 0 7px rgba(201,162,75,.45),0 24px 60px rgba(0,0,0,.6)}
+  body.spy .cd .box .bar{background:linear-gradient(90deg,#8E1B22,#C9A24B)}
+  body.spy .cd .dig{font-family:'Bodoni Moda',Georgia,serif;font-weight:600;letter-spacing:6px;color:#F3EDE2}
+  body.spy .cd .dig.hot{color:#E9D49B}
+  body.spy .cd .pg{background:rgba(243,237,226,.12)}body.spy .cd .pg i{background:#C9A24B}
+  body.spy .cd .held{background:#8E1B22;color:#F3EDE2}
+  body.spy .hearts{display:flex;gap:4px;margin-top:16px;align-items:center}
+  body.spy .hearts::before{content:"DECRYPTING";font:600 16px 'Share Tech Mono',ui-monospace,monospace;color:#C9A24B;letter-spacing:4px;margin-right:12px}
+  body.spy .hearts i{width:30px;height:12px;background:#C9A24B;box-shadow:0 0 10px rgba(201,162,75,.5)}
+  body.spy .hearts i.e{background:rgba(243,237,226,.12);box-shadow:none}
+  body.spy .spot .lab{background:#C9A24B;color:#0A0A0B}
+  body.spy .spot .nm{font-family:'Bodoni Moda',Georgia,serif;color:#F3EDE2}
+  body.spy .spot .st2 span{background:rgba(10,10,11,.9);color:#F3EDE2}body.spy .spot .st2 b{color:#C9A24B}
+  body.spy .arr{background:rgba(10,10,11,.9);color:#F3EDE2;border-top:1px solid #C9A24B}
+  body.spy .arr .h{letter-spacing:3px}body.spy .arr .h b{color:#C9A24B}
+  body.spy .arr .r{border-top-color:rgba(243,237,226,.08)}body.spy .arr .r .t{color:#A89F90}
+  body.spy .arr .hint{color:#A89F90}
+  body.spy .chat{background:rgba(10,10,11,.82);border:1px solid rgba(201,162,75,.45)}
+  body.spy .chat .h b{background:#C9A24B;color:#0A0A0B;font-family:'Bodoni Moda',Georgia,serif;letter-spacing:5px}
+  body.spy .chat .h span{background:#0A0A0B;color:#F3EDE2}
+  body.spy .msg{background:rgba(243,237,226,.05);border-left:2px solid #C9A24B;border-radius:0}
+  body.spy .msg .who{color:#C9A24B}body.spy .msg .tx{color:#F3EDE2}
+  body.spy .chat .empty{background:rgba(10,10,11,.9);color:#A89F90}
+  body.spy .al{background:#0A0A0B;color:#F3EDE2;border:1px solid #C9A24B;border-radius:0;box-shadow:inset 0 0 0 5px #0A0A0B,inset 0 0 0 6px rgba(201,162,75,.45),0 20px 60px rgba(0,0,0,.6)}
+  body.spy .al .k{background:#8E1B22;letter-spacing:4px}
+  body.spy .al .n{font-family:'Bodoni Moda',Georgia,serif;color:#F3EDE2}
+  body.spy #ko .b1{background:#0A0A0B}body.spy #ko .b2{background:#8E1B22}body.spy #ko .b3{background:#C9A24B}
+  body.spy #ko .t{font-family:'Bodoni Moda',Georgia,serif;color:#F3EDE2;letter-spacing:8px;text-shadow:0 0 50px rgba(201,162,75,.5)}
+  body.spy #ko .s{color:#C9A24B;letter-spacing:6px}
+  body.spy #ets-tick{background:#0A0A0B;color:#F3EDE2;border-top:1px solid #C9A24B}
+  body.spy #ets-tick b{background:#C9A24B;color:#0A0A0B;font-family:'Bodoni Moda',Georgia,serif;letter-spacing:5px}
   .hide{display:none!important}
 </style>
 </head>
@@ -428,18 +483,18 @@
   // the words for this game (sent by the app); these are only a fallback while it loads
   const WD0 = { bug: 'BOSS SPORTS NEWS · PRE-MATCH', airWait: 'PRE-MATCH', airRun: 'ON AIR SOON', airLive: 'LIVE', kick: 'TONIGHT ON BIGBOSSROBINSON', title: 'STARTING SOON', clock: 'KICK-OFF IN', clockDone: 'KICK-OFF', arrivals: 'ARRIVALS', here: 'IN THE BUILDING', chat: 'THE TERRACE', chatSub: 'LIVE CHAT', go: 'KICK-OFF!', goSub: 'WE ARE LIVE' };
   const WD = () => Object.assign({}, WD0, (st && st.words) || {});
-  let ETS = false, HEIST = false, ELITE = false, CHAT = false, QUEST = false, TAC = false, st = null, skew = 0, lastTick = -1, picIdx = 0, picT = null, picKey = '', spotI = 0, spotT = null, hold = false, alQ = [], alBusy = false, tickerOn = null;
+  let ETS = false, HEIST = false, ELITE = false, CHAT = false, QUEST = false, TAC = false, SPY = false, st = null, skew = 0, lastTick = -1, picIdx = 0, picT = null, picKey = '', spotI = 0, spotT = null, hold = false, alQ = [], alBusy = false, tickerOn = null;
 
   // ---------- background picture(s) ----------
   function bg() {
     const S = st.S, list = S.pic === 'rotate' ? S.pics : S.pic === 'bsn' ? [] : S.pics.filter((u, i) => S.picIds[i] === S.pic);
     document.body.classList.toggle('zoom', !!S.zoom);
-    const key = JSON.stringify([S.pic, list, S.rotateSecs, ETS, HEIST, ELITE, CHAT, QUEST, TAC]);
+    const key = JSON.stringify([S.pic, list, S.rotateSecs, ETS, HEIST, ELITE, CHAT, QUEST, TAC, SPY]);
     if (key === picKey) return; picKey = key;
     clearInterval(picT); $('bg').innerHTML = '';
     if (S.pic === 'none') { document.body.classList.add('nopic'); return; }   // v46: plain background, no picture
     document.body.classList.remove('nopic');
-    if (!list.length) { const d = document.createElement('div'); if (TAC) { d.className = 'lay on tset'; const W = [[0, 0], [1, 0], [3, 1], [0, 2], [2, 2], [4, 3], [1, 4], [3, 4], [5, 5], [2, 6], [6, 1], [7, 3], [8, 5], [6, 7], [9, 2], [10, 6]]; d.innerHTML = '<div class="grid"></div><div class="bld"></div>' + W.map((w, i) => '<div class="win' + (i % 3 === 0 ? ' lit' : '') + '" style="right:' + (180 + w[0] * 72) + 'px;bottom:' + (200 + w[1] * 62) + 'px;animation-delay:-' + i + 's"></div>').join('') + '<div class="plan"><i style="left:30%;top:25%"></i><i style="left:78%;top:70%;animation-delay:-1.2s"></i></div><div class="scan"></div><div class="strobe"></div><div class="strobe b"></div><div class="tape"></div>'; } else if (CHAT) { d.className = 'lay on chset'; d.innerHTML = '<div class="blob" style="left:-120px;top:-80px;width:720px;height:720px;background:#F1C9A8"></div><div class="blob" style="right:-160px;bottom:-200px;width:820px;height:820px;background:#C9D8C5;animation-delay:-9s"></div><div class="blob" style="left:760px;top:520px;width:420px;height:420px;background:#E9D7C4;animation-delay:-4s"></div><div class="grain"></div><div class="line"></div>'; } else if (QUEST) { d.className = 'lay on qset'; d.innerHTML = '<div class="stars"></div><div class="moon"></div><div class="mtn"></div><div class="castle"></div><div class="mist"></div><div class="trees"></div>' + [[180, 700], [420, 820], [760, 760], [1040, 880], [1500, 720], [1720, 850], [300, 960], [1260, 980]].map((p, i) => '<div class="fly" style="left:' + p[0] + 'px;top:' + p[1] + 'px;animation-delay:-' + (i * 1.3) + 's"></div>').join(''); } else if (HEIST) { d.className = 'lay on hxset'; d.innerHTML = '<div class="sun"></div><div class="city"></div><div class="win"></div><div class="sea"></div><div class="glint"></div><div class="road"></div><div class="dash"></div><div class="palm" style="left:1300px;height:520px"></div><div class="palm" style="left:1420px;height:430px;animation-delay:-2s"></div><div class="palm" style="left:1840px;height:560px;animation-delay:-4s"></div>'; } else if (ELITE) { d.className = 'lay on elset'; d.innerHTML = '<div class="beam" style="left:180px;transform:rotate(14deg);--r2:8deg"></div><div class="beam" style="left:760px;transform:rotate(-6deg);--r2:-12deg;animation-delay:-3s"></div><div class="beam" style="left:1380px;transform:rotate(-16deg);--r2:-9deg;animation-delay:-6s"></div><div class="dust"></div><div class="floor"></div><div class="wm">' + (window.BBR_CREST ? window.BBR_CREST(760) : '') + '</div>'; } else if (ETS) { d.className = 'lay on etsset'; d.innerHTML = '<div class="hills"></div><div class="rail"></div><div class="road"></div><div class="dash"></div><div class="edge"></div><div class="post" style="left:60px"></div><div class="post" style="left:1222px"></div><div class="gantry"></div>'; } else { d.className = 'lay on bsnset'; d.innerHTML = '<div class="sw"></div><div class="sw2"></div><div class="wm">BSN</div>'; } $('bg').appendChild(d); return; }
+    if (!list.length) { const d = document.createElement('div'); if (SPY) { d.className = 'lay on sset'; d.innerHTML = '<div class="deco"></div><div class="dos"></div><div class="cone"></div><div class="sky"><div class="lights"></div></div><div class="gold" style="bottom:330px"></div>'; } else if (TAC) { d.className = 'lay on tset'; const W = [[0, 0], [1, 0], [3, 1], [0, 2], [2, 2], [4, 3], [1, 4], [3, 4], [5, 5], [2, 6], [6, 1], [7, 3], [8, 5], [6, 7], [9, 2], [10, 6]]; d.innerHTML = '<div class="grid"></div><div class="bld"></div>' + W.map((w, i) => '<div class="win' + (i % 3 === 0 ? ' lit' : '') + '" style="right:' + (180 + w[0] * 72) + 'px;bottom:' + (200 + w[1] * 62) + 'px;animation-delay:-' + i + 's"></div>').join('') + '<div class="plan"><i style="left:30%;top:25%"></i><i style="left:78%;top:70%;animation-delay:-1.2s"></i></div><div class="scan"></div><div class="strobe"></div><div class="strobe b"></div><div class="tape"></div>'; } else if (CHAT) { d.className = 'lay on chset'; d.innerHTML = '<div class="blob" style="left:-120px;top:-80px;width:720px;height:720px;background:#F1C9A8"></div><div class="blob" style="right:-160px;bottom:-200px;width:820px;height:820px;background:#C9D8C5;animation-delay:-9s"></div><div class="blob" style="left:760px;top:520px;width:420px;height:420px;background:#E9D7C4;animation-delay:-4s"></div><div class="grain"></div><div class="line"></div>'; } else if (QUEST) { d.className = 'lay on qset'; d.innerHTML = '<div class="stars"></div><div class="moon"></div><div class="mtn"></div><div class="castle"></div><div class="mist"></div><div class="trees"></div>' + [[180, 700], [420, 820], [760, 760], [1040, 880], [1500, 720], [1720, 850], [300, 960], [1260, 980]].map((p, i) => '<div class="fly" style="left:' + p[0] + 'px;top:' + p[1] + 'px;animation-delay:-' + (i * 1.3) + 's"></div>').join(''); } else if (HEIST) { d.className = 'lay on hxset'; d.innerHTML = '<div class="sun"></div><div class="city"></div><div class="win"></div><div class="sea"></div><div class="glint"></div><div class="road"></div><div class="dash"></div><div class="palm" style="left:1300px;height:520px"></div><div class="palm" style="left:1420px;height:430px;animation-delay:-2s"></div><div class="palm" style="left:1840px;height:560px;animation-delay:-4s"></div>'; } else if (ELITE) { d.className = 'lay on elset'; d.innerHTML = '<div class="beam" style="left:180px;transform:rotate(14deg);--r2:8deg"></div><div class="beam" style="left:760px;transform:rotate(-6deg);--r2:-12deg;animation-delay:-3s"></div><div class="beam" style="left:1380px;transform:rotate(-16deg);--r2:-9deg;animation-delay:-6s"></div><div class="dust"></div><div class="floor"></div><div class="wm">' + (window.BBR_CREST ? window.BBR_CREST(760) : '') + '</div>'; } else if (ETS) { d.className = 'lay on etsset'; d.innerHTML = '<div class="hills"></div><div class="rail"></div><div class="road"></div><div class="dash"></div><div class="edge"></div><div class="post" style="left:60px"></div><div class="post" style="left:1222px"></div><div class="gantry"></div>'; } else { d.className = 'lay on bsnset'; d.innerHTML = '<div class="sw"></div><div class="sw2"></div><div class="wm">BSN</div>'; } $('bg').appendChild(d); return; }
     const lays = list.map((u) => { const d = document.createElement('div'); d.className = 'lay'; d.style.backgroundImage = 'url("' + u + '")'; $('bg').appendChild(d); return d; });
     picIdx = 0; lays[0].classList.add('on');
     if (lays.length > 1) picT = setInterval(() => { lays[picIdx].classList.remove('on'); picIdx = (picIdx + 1) % lays.length; lays[picIdx].classList.add('on'); }, S.rotateSecs * 1000);
@@ -455,7 +510,7 @@
     $('pg').style.width = (st.dur ? Math.min(100, 100 * (1 - l / st.dur)) : 0) + '%';
     // v45 Hero's Quest: ten hearts fill up as the countdown runs
     // v47 Breach & Clear: a mag of ten rounds loads up as the countdown runs
-    if (TAC) { const n = st.ended ? 10 : st.dur ? Math.max(0, Math.min(10, Math.floor(10 * (1 - l / st.dur)))) : 0, hk = 't' + n; if ($('hearts').dataset.n !== hk) { $('hearts').dataset.n = hk; $('hearts').innerHTML = Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? '' : 'e') + '"></i>').join(''); } } else if (QUEST) { const n = st.ended ? 10 : st.dur ? Math.max(0, Math.min(10, Math.floor(10 * (1 - l / st.dur)))) : 0, hk = String(n); if ($('hearts').dataset.n !== hk) { $('hearts').dataset.n = hk; $('hearts').innerHTML = Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? '' : 'e') + '"></i>').join(''); } } else if ($('hearts').innerHTML) { $('hearts').innerHTML = ''; $('hearts').dataset.n = ''; }
+    if (SPY) { const n = st.ended ? 10 : st.dur ? Math.max(0, Math.min(10, Math.floor(10 * (1 - l / st.dur)))) : 0, hk = 's' + n; if ($('hearts').dataset.n !== hk) { $('hearts').dataset.n = hk; $('hearts').innerHTML = Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? '' : 'e') + '"></i>').join(''); } } else if (TAC) { const n = st.ended ? 10 : st.dur ? Math.max(0, Math.min(10, Math.floor(10 * (1 - l / st.dur)))) : 0, hk = 't' + n; if ($('hearts').dataset.n !== hk) { $('hearts').dataset.n = hk; $('hearts').innerHTML = Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? '' : 'e') + '"></i>').join(''); } } else if (QUEST) { const n = st.ended ? 10 : st.dur ? Math.max(0, Math.min(10, Math.floor(10 * (1 - l / st.dur)))) : 0, hk = String(n); if ($('hearts').dataset.n !== hk) { $('hearts').dataset.n = hk; $('hearts').innerHTML = Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? '' : 'e') + '"></i>').join(''); } } else if ($('hearts').innerHTML) { $('hearts').innerHTML = ''; $('hearts').dataset.n = ''; }
     // v32: the words follow the game you're playing (and can be changed in the dashboard)
     const W = WD();
     $('cdl').textContent = st.ended ? W.clockDone : st.running ? W.clock : st.left < st.dur && !st.ended ? 'PAUSED · ' + W.clock : W.clock;
@@ -521,13 +576,13 @@
   // ---------- the BSN ticker along the bottom ----------
   function ticker(on) {
     if (CHAT) on = false;   // v45: Just Chatting keeps the bottom clear
-    const want = on ? (TAC ? 'tac' : QUEST ? 'quest' : HEIST ? 'heist' : ETS ? 'ets' : 'bsn') : '';
-    if ((ETS || HEIST || QUEST || TAC) && on) etsTicker();
+    const want = on ? (SPY ? 'spy' : TAC ? 'tac' : QUEST ? 'quest' : HEIST ? 'heist' : ETS ? 'ets' : 'bsn') : '';
+    if ((ETS || HEIST || QUEST || TAC || SPY) && on) etsTicker();
     if (want === tickerOn) return; tickerOn = want;
     const old = $('tick'); if (old) old.remove();
     const o2 = $('ets-tick'); if (o2) o2.remove();
     if (!on) return;
-    if (ETS || HEIST || QUEST || TAC) { const d = document.createElement('div'); d.id = 'ets-tick'; d.innerHTML = '<b>' + (TAC ? 'DISPATCH' : QUEST ? 'QUEST LOG' : HEIST ? 'COAST NEWS 24' : document.body.dataset.look === 'ats' ? 'CB RADIO' : 'TRAFFIC NEWS') + '</b><div class="run" id="etsrun"></div>'; document.body.appendChild(d); etsTicker(); return; }
+    if (ETS || HEIST || QUEST || TAC || SPY) { const d = document.createElement('div'); d.id = 'ets-tick'; d.innerHTML = '<b>' + (SPY ? 'INTEL' : TAC ? 'DISPATCH' : QUEST ? 'QUEST LOG' : HEIST ? 'COAST NEWS 24' : document.body.dataset.look === 'ats' ? 'CB RADIO' : 'TRAFFIC NEWS') + '</b><div class="run" id="etsrun"></div>'; document.body.appendChild(d); etsTicker(); return; }
     const f = document.createElement('iframe'); f.id = 'tick'; f.src = '/bsn/'; f.title = 'Boss Sports News'; f.setAttribute('allowtransparency', 'true');
     document.body.appendChild(f);
     // the ticker page hides itself unless it's the stream's own; keep it showing here
@@ -537,9 +592,9 @@
   function etsTicker() {
     const el = $('etsrun'); if (!el || !st) return;
     const top = (st.spot || []).find((x) => x && x.card);
-    const L = TAC ? ['ALL UNITS: STACK UP AT THE FRONT DOOR', 'SAY HI IN CHAT TO JOIN THE TEAM', 'TYPE !CARD TO SEE YOUR OFFICER FILE', st.cards + ' OFFICERS ON THE ROSTER', 'REMEMBER: COMPLY, COMPLY, COMPLY'] : QUEST ? ['THE PARTY GATHERS AT THE CAMPFIRE', 'SAY HI IN CHAT TO JOIN THE PARTY', 'TYPE !CARD TO SEE YOUR ADVENTURER CARD', st.cards + ' ADVENTURERS IN THE GUILD'] : HEIST ? ['BREAKING: CREW ASSEMBLING ON THE SUNSET COAST', 'SAY HI IN CHAT TO JOIN THE CREW', 'TYPE !CARD TO SEE YOUR CREW FILE', st.cards + ' KNOWN ASSOCIATES ON FILE'] : ['SAY HI IN CHAT TO JOIN THE CONVOY', 'TYPE !CARD TO SEE YOUR CARD', st.cards + ' CARDS IN THE CLUB', 'TRUCK RACE TONIGHT: TYPE !JOIN WHEN IT OPENS'];
+    const L = SPY ? ['AGENTS: SAY HI IN CHAT TO REPORT IN', 'TYPE !CARD TO SEE YOUR AGENT FILE', st.cards + ' AGENTS ON THE BOOKS', 'THIS CHANNEL IS SECURE', 'THE BRIEFING STARTS SHORTLY'] : TAC ? ['ALL UNITS: STACK UP AT THE FRONT DOOR', 'SAY HI IN CHAT TO JOIN THE TEAM', 'TYPE !CARD TO SEE YOUR OFFICER FILE', st.cards + ' OFFICERS ON THE ROSTER', 'REMEMBER: COMPLY, COMPLY, COMPLY'] : QUEST ? ['THE PARTY GATHERS AT THE CAMPFIRE', 'SAY HI IN CHAT TO JOIN THE PARTY', 'TYPE !CARD TO SEE YOUR ADVENTURER CARD', st.cards + ' ADVENTURERS IN THE GUILD'] : HEIST ? ['BREAKING: CREW ASSEMBLING ON THE SUNSET COAST', 'SAY HI IN CHAT TO JOIN THE CREW', 'TYPE !CARD TO SEE YOUR CREW FILE', st.cards + ' KNOWN ASSOCIATES ON FILE'] : ['SAY HI IN CHAT TO JOIN THE CONVOY', 'TYPE !CARD TO SEE YOUR CARD', st.cards + ' CARDS IN THE CLUB', 'TRUCK RACE TONIGHT: TYPE !JOIN WHEN IT OPENS'];
     if (top) L.splice(1, 0, esc(top.label) + ': ' + esc(String(top.card.display).toUpperCase()) + ' ' + top.card.ovr);
-    if (st.here) L.push(st.here + (TAC ? ' OFFICERS ON THE STACK' : QUEST ? ' IN THE PARTY SO FAR' : HEIST ? ' IN THE CREW SO FAR' : ' IN THE CONVOY SO FAR'));
+    if (st.here) L.push(st.here + (SPY ? ' AGENTS IN THE FIELD' : TAC ? ' OFFICERS ON THE STACK' : QUEST ? ' IN THE PARTY SO FAR' : HEIST ? ' IN THE CREW SO FAR' : ' IN THE CONVOY SO FAR'));
     const s = L.join('  ·  ') + '  ·  ';
     if (el.dataset.s !== s) { el.dataset.s = s; el.textContent = s + s; }
   }
@@ -552,8 +607,8 @@
     const LK = a.look || '';
     ETS = LK === 'ets' || LK === 'ats' || (!/^(football|heist)$/.test(LK) && a.theme === 'ets'); HEIST = !ETS && (LK === 'heist' || (LK !== 'football' && a.theme === 'heist'));
     ELITE = !ETS && !HEIST && LK === 'elite';   // v43: football in black & gold (everything else stays football)
-    CHAT = LK === 'chat'; QUEST = LK === 'quest'; TAC = LK === 'tac'; if (CHAT || QUEST || TAC) { ETS = false; HEIST = false; ELITE = false; }   // v45
-    document.body.classList.toggle('ets', ETS); document.body.classList.toggle('heist', HEIST); document.body.classList.toggle('elite', ELITE); document.body.classList.toggle('jc', CHAT); document.body.classList.toggle('quest', QUEST); document.body.classList.toggle('tac', TAC); document.body.dataset.look = LK;
+    CHAT = LK === 'chat'; QUEST = LK === 'quest'; TAC = LK === 'tac'; SPY = LK === 'spy'; if (CHAT || QUEST || TAC || SPY) { ETS = false; HEIST = false; ELITE = false; }   // v45
+    document.body.classList.toggle('ets', ETS); document.body.classList.toggle('heist', HEIST); document.body.classList.toggle('elite', ELITE); document.body.classList.toggle('jc', CHAT); document.body.classList.toggle('quest', QUEST); document.body.classList.toggle('tac', TAC); document.body.classList.toggle('spy', SPY); document.body.dataset.look = LK;
     if (ELITE && !$('elCrest').firstChild && window.BBR_CREST) $('elCrest').innerHTML = window.BBR_CREST(130);
     const W = WD();
     $('bugt').textContent = W.bug; $('kick').textContent = W.kick;

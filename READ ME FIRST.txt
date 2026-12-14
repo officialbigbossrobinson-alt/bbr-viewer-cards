@@ -1,4 +1,23 @@
-WHAT'S NEW IN v47 (Breach & Clear theme, for Ready or Not)
+WHAT'S NEW IN v48 (Secret Agent theme, Panenka, 2 v 2, kicking foot, simpler dock, credits fix)
+   - End credits: now roll when your credits scene goes on air, even if OBS reloads the page,
+     the credits page is on another address (LAN / PC name), or the app's OBS link is down.
+     A scene NAMED like "Credits", "End", "Ending", "Outro" or "Goodnight" also counts.
+   - Picking a theme now changes EVERY scene (Starting Soon, BRB, Big Cam, giveaway meter,
+     Tangia frame, replays), even while FC 27 is on. "Switch by itself" still follows the game.
+   - New theme: Secret Agent (for 007 First Light, also Hitman). Original spy look: black,
+     ivory and gold, a DECRYPTING countdown bar. Stream Deck: /control/theme-spy
+   - Penalties: type P (or PANENKA / CHIP) for a Panenka. A goal if the keeper dives, caught if
+     he stays up, and it can go over. Tune the risk in Battles > Game tuning.
+   - Penalties: kicking foot. Viewers type !foot left / !foot right, or set it on the card
+     editor. A left-footer runs up from the other side; across the body is the safer side.
+   - Team shootout 2 v 2 (4 kicks a side, each player takes two). Dock > Games, Stream Deck.
+   - Removed: the BBR Haulage Cup truck race, the Queen Raid and Raid Night. (The truck and
+     Arc Raiders THEMES stay.)
+   - Dock: one row of 5 tabs; Live only has what you use mid-stream. Big Cam set, stinger,
+     music, shout-out, ad warning, clean screen and Tangia are on the Screen tab; the giveaway
+     meter on Giveaway; Playoff night on Games; Search and Fix it at the top.
+
+WHAT WAS NEW IN v47 (Breach & Clear theme, for Ready or Not)
    - New theme: Breach & Clear. A tactical SWAT look with night-ops charcoal, hi-vis amber
      and red/blue strobe lights. All original art, nothing taken from the game.
    - It switches on by itself when you play Ready or Not (also SWAT 4, Rainbow Six, Door

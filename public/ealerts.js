@@ -98,6 +98,19 @@
 .ea.th-tac .ea-tk .big{font-family:'Barlow Condensed',sans-serif;color:#F2B200;text-shadow:8px 8px 0 #0B0E12}
 .ea.th-tac .ea-tk .ea-kick{color:#E5343A}.ea.th-tac .ea-tk .line{color:#E8EDF2;font-family:'Share Tech Mono',ui-monospace,monospace}.ea.th-tac .ea-tk .nm{color:#F2B200}
 .ea.th-tac .ea-vid{border:3px solid #F2B200;border-radius:0}
+/* v48 Secret Agent: tuxedo black, ivory and gold (original art) */
+.ea.th-spy{--ek:#C9A24B}
+.ea.th-spy .ea-ban,.ea.th-spy .ea-crd{background:linear-gradient(180deg,rgba(18,16,13,.97),rgba(8,8,9,.97));color:#F3EDE2;border:1px solid #C9A24B;border-radius:0;box-shadow:inset 0 0 0 6px rgba(10,10,11,.97),inset 0 0 0 7px rgba(201,162,75,.45),0 24px 60px rgba(0,0,0,.6)}
+.ea.th-spy .ea-ban .ea-icon{background:#C9A24B;color:#0A0A0B;border-radius:50%}
+.ea.th-spy .ea-kick{color:#C9A24B;letter-spacing:6px}
+.ea.th-spy .big{font-family:'Bodoni Moda',Georgia,serif;font-weight:800;color:#F3EDE2;letter-spacing:3px}
+.ea.th-spy .ea-msg{color:#D8CFC0;font-style:italic}.ea.th-spy .ea-names span{background:rgba(201,162,75,.12);color:#F3EDE2;border-radius:0}
+.ea.th-spy .nm{color:#C9A24B}
+.ea.th-spy .ea-tk .dim{background:radial-gradient(circle at 50% 45%,rgba(18,16,13,.86),rgba(5,5,5,.95) 65%)}
+.ea.th-spy .ea-tk .glow{background:radial-gradient(circle,rgba(201,162,75,.35),transparent 60%)}
+.ea.th-spy .ea-tk .big{font-family:'Bodoni Moda',Georgia,serif;color:#F3EDE2;text-shadow:0 0 60px rgba(201,162,75,.45)}
+.ea.th-spy .ea-tk .ea-kick{color:#C9A24B}.ea.th-spy .ea-tk .line{color:#F3EDE2;font-style:italic}.ea.th-spy .ea-tk .nm{color:#C9A24B}
+.ea.th-spy .ea-vid{border:2px solid #C9A24B;border-radius:0}
 /* in / out */
 @keyframes eaIn{from{opacity:0;transform:translate(-50%,-40px) scale(.92)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes eaInR{from{opacity:0;transform:translateX(120px)}to{opacity:1;transform:none}}
@@ -125,6 +138,7 @@
   };
   const ICON = { follow: 'follow', sub: 'star', resub: 'star', member: 'star', milestone: 'star', gift: 'gift', giftbomb: 'gift', giftsub: 'gift', giftmember: 'gift', bits: 'gem', powerup: 'gem', kicks: 'gem', redeem: 'star', raid: 'raid', host: 'raid', hypetrain: 'train', charity: 'heart2', shoutout: 'mega', superchat: 'coin', supersticker: 'coin' };
   const KICK_Q = { follow: 'A NEW TRAVELLER', sub: 'JOINED THE GUILD', resub: 'GUILD VETERAN', gift: 'GIFTS FOR THE PARTY', giftbomb: 'TREASURE CHEST', bits: 'GEMS FOUND', raid: 'A PARTY ARRIVES', host: 'A PARTY ARRIVES', hypetrain: 'THE PARTY RALLIES', superchat: 'A GOLDEN OFFERING', kicks: 'GEMS FOUND' };
+  const KICK_S = { follow: 'NEW AGENT', sub: 'CLEARANCE GRANTED', resub: 'STILL ON THE CASE', gift: 'ASSETS DEPLOYED', giftbomb: 'THE WHOLE AGENCY', bits: 'INTEL RECEIVED', raid: 'EXTRACTION TEAM', host: 'EXTRACTION TEAM', hypetrain: 'ALL AGENTS', superchat: 'PRIORITY CABLE', kicks: 'INTEL RECEIVED' };   // v48 Secret Agent
   const KICK_T = { follow: 'NEW RECRUIT', sub: 'SWORN IN', resub: 'BACK ON DUTY', gift: 'BACKUP ARRIVING', giftbomb: 'FULL SWAT TEAM', bits: 'EVIDENCE BAGGED', raid: 'BACKUP INBOUND', host: 'BACKUP INBOUND', hypetrain: 'ALL UNITS RESPOND', superchat: 'PRIORITY CALL', kicks: 'EVIDENCE BAGGED' };   // v47 Breach & Clear
   const KICK = { follow: 'NEW FOLLOWER', sub: 'NEW SUB', resub: 'RESUB', gift: 'GIFTED SUBS', giftbomb: 'GIFT BOMB', giftsub: 'GIFTED SUB', bits: 'BITS', powerup: 'POWER-UP', redeem: 'CHANNEL POINTS', raid: 'INCOMING RAID', host: 'INCOMING HOST', hypetrain: 'HYPE TRAIN', charity: 'CHARITY', shoutout: 'SHOUT-OUT', kicks: 'KICKS', superchat: 'SUPER CHAT', supersticker: 'SUPER STICKER', member: 'NEW MEMBER', milestone: 'MEMBER MILESTONE', giftmember: 'GIFTED MEMBERSHIPS' };
   const ACC = { follow: '#3dff9a', sub: '#6c8cff', resub: '#6c8cff', member: '#6c8cff', milestone: '#6c8cff', gift: '#ff5fa2', giftbomb: '#b26bff', giftsub: '#ff5fa2', giftmember: '#ff5fa2', bits: '#b56bff', powerup: '#b56bff', kicks: '#53fc18', redeem: '#4dc3ff', raid: '#ff8a1f', host: '#53fc18', hypetrain: '#9146ff', charity: '#3dff9a', shoutout: '#4dc3ff', superchat: '#ff4d5e', supersticker: '#ff4d5e' };
@@ -150,7 +164,7 @@
   const names = (a) => (a.names && a.names.length ? '<div class="ea-names">' + a.names.map((n) => '<span>' + esc(n) + '</span>').join('') + '</div>' : '');
   const msg = (a) => (a.message ? '<div class="ea-msg">' + esc(a.message) + '</div>' : '');
   function build(a) {
-    const k = a.kind, kick = (theme === 'quest' && KICK_Q[k]) || (theme === 'tac' && KICK_T[k]) || KICK[k] || String(a.label || '').toUpperCase();
+    const k = a.kind, kick = (theme === 'quest' && KICK_Q[k]) || (theme === 'tac' && KICK_T[k]) || (theme === 'spy' && KICK_S[k]) || KICK[k] || String(a.label || '').toUpperCase();
     if (a.look === 'takeover') {
       return '<div class="ea-tk"><div class="dim"></div><div class="glow"></div><div class="ea-kick">' + esc(kick) + '</div>' +
         '<div class="big">' + esc(a.names ? a.title : a.name) + '</div>' + (a.names ? '' : '<div class="line">' + titleHtml(a) + '</div>') + names(a) +
@@ -181,7 +195,7 @@
   function play(stage, a, finish) {
     const el = document.createElement('div');
     el.className = 'ea th-' + (theme || 'football') + ' look-' + a.look + ' k-' + a.kind;
-    if (!/^(football|elite|ets|heist|chat|quest|tac)$/.test(theme)) el.style.setProperty('--ek', ACC[a.kind] || '#3dff9a');
+    if (!/^(football|elite|ets|heist|chat|quest|tac|spy)$/.test(theme)) el.style.setProperty('--ek', ACC[a.kind] || '#3dff9a');
     el.innerHTML = build(a);
     el.dataset.id = a.id || '';
     stage.appendChild(el);

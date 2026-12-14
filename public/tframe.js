@@ -32,16 +32,19 @@
 .tf.tac .c1{left:-14px;top:-14px;border-right:0;border-bottom:0}.tf.tac .c2{right:-14px;top:-14px;border-left:0;border-bottom:0}.tf.tac .c3{left:-14px;bottom:-14px;border-right:0;border-top:0}.tf.tac .c4{right:-14px;bottom:-14px;border-left:0;border-top:0}
 .tf.tac .lab{left:0;top:-52px;font:700 22px 'Share Tech Mono',ui-monospace,monospace;letter-spacing:4px;color:#0B0E12;background:#F2B200;padding:6px 18px}
 .tf.tac .lab i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#E5343A;margin-right:10px;animation:tfTac 1s steps(1) infinite}
+.tf.spy .b{border:2px solid #C9A24B;box-shadow:0 0 0 6px rgba(10,10,11,.85),0 0 0 7px rgba(201,162,75,.45),0 0 40px rgba(201,162,75,.2)}
+.tf.spy .lab{left:0;top:-48px;font:800 20px 'Bodoni Moda',Georgia,serif;letter-spacing:6px;color:#0A0A0B;background:#C9A24B;padding:6px 18px}
 @keyframes tfTac{50%{background:#2F7BFF}}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   let stage = null, el = null, S = { on: true, look: 'auto' }, theme = 'football', rect = null, onNow = false, offT = null;
-  function lookNow() { const L = S.look && S.look !== 'auto' ? S.look : theme; return /^(football|elite|ets|heist|chat|quest|tac)$/.test(L) ? L : 'football'; }
+  function lookNow() { const L = S.look && S.look !== 'auto' ? S.look : theme; return /^(football|elite|ets|heist|chat|quest|tac|spy)$/.test(L) ? L : 'football'; }
   function html(L) {
     if (L === 'elite') return '<div class="b"></div><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><div class="lab">TANGIA</div>';
     if (L === 'ets') return '<div class="b"></div><div class="lab">Tangia · next exit</div><div class="rec"><i></i>REC</div>';
     if (L === 'heist') return '<div class="b"></div><div class="lab">TANGIA</div>';
     if (L === 'chat') return '<div class="b"></div><div class="lab">Tangia</div>';
+    if (L === 'spy') return '<div class="b"></div><div class="lab">TANGIA · SURVEILLANCE</div>';
     if (L === 'tac') return '<div class="b"></div><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><div class="lab"><i></i>TANGIA · LIVE FEED</div>';
     if (L === 'quest') return '<div class="b"></div><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><div class="lab">A WILD EVENT APPEARS</div>';
     return '<div class="b"></div><div class="lab"><b>TANGIA</b><span>LIVE INTERACTION</span></div>';

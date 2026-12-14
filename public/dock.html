@@ -60,7 +60,7 @@
   .fix b{font:800 18px 'Barlow Condensed',sans-serif;letter-spacing:.3px}.fix small{font-weight:500;font-size:12px;color:#c8cdd4}
   .lcr3 button{min-height:46px;font:800 18px 'Barlow Condensed',sans-serif}
   .msg{min-height:16px;font-size:12px;color:#7dffb8}
-  .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:auto;position:sticky;bottom:0;background:var(--bg);padding-top:6px}
+  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:auto;position:sticky;bottom:0;background:var(--bg);padding-top:6px}
   .tabs button{min-height:50px;font-weight:600;font-size:12px;padding:4px 1px;overflow:hidden;line-height:1.15;hyphens:manual}
   #body select{background:#0b0d10;color:#fff;border:1px solid #3a414c;border-radius:8px;padding:8px;font-size:14px}
   .gw-list{display:flex;flex-direction:column;gap:4px;max-height:52vh;overflow:auto;border:1px solid #2b313b;border-radius:10px;padding:6px}
@@ -75,6 +75,7 @@
   .tabs button.fx{border-color:var(--red);color:#ffb3bc;background:#2a1012}.tabs button.fx.on{background:var(--red);color:#1a0508}
   .tabs button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--org);margin-left:4px;vertical-align:middle}
   .hide{display:none!important}
+  .top .sch{min-height:34px;padding:4px 12px;font-size:13px;margin-left:auto}.top .sch + .hp{margin-left:0}.top .sch.on,.top .hp.on{outline:2px solid #c58bff}
   a{color:var(--blue)}
 </style>
 </head>
@@ -85,7 +86,7 @@
   <div id="body"></div>
   <div class="msg" id="msg" role="status"></div>
   <div class="tabs" id="tabs">
-    <button data-t="live">Live</button><button data-t="replay">Replay</button><button data-t="games">Games</button><button data-t="give">Give&shy;away</button><button data-t="screen">Screen</button><button data-t="search">Search</button><button data-t="fix" class="fx">Fix it</button>
+    <button data-t="live">Live</button><button data-t="games">Games</button><button data-t="screen">Screen</button><button data-t="replay">Replay</button><button data-t="give">Give&shy;away</button>
   </div>
 </div>
 <script src="/elite.js"></script>
@@ -95,7 +96,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let tab = 'live', D = null, shown = '';
   try { tab = localStorage.getItem('bbr-dock29') || 'live'; } catch (e) { /* ignore */ }
-  if (!/^(live|replay|games|give|search|fix)$/.test(tab)) tab = 'live';
+  if (!/^(live|replay|games|give|search|fix|screen)$/.test(tab)) tab = 'live';
   const say = (t) => { $('msg').textContent = t; };
   // v39: confirm() as a promise, drawn in the page
   const askYN = (t) => new Promise((done) => { const d = $('askD'), back = document.activeElement; $('askDp').textContent = t; d.hidden = false; $('askDyes').focus();
@@ -164,8 +165,7 @@
     const R = d.replay;
     if (R && R.wanted) a += '<div class="card b"><span class="t">CHAT WANTS A REPLAY (' + R.wanted + ')</span>' + B('/control/replay', 'CLIP + PLAY IT', 'pri', ' style="background:#4dc3ff;border-color:#4dc3ff;color:#04121c"') + '</div>';
     if (d.red) a += '<div class="card r"><span class="t">' + (d.red.kind === 'yellow2' ? 'TWO YELLOWS' : 'RED CARD') + (d.red.player ? ': ' + esc(d.red.player) : '') + '</span>' + (!d.red.player && (d.red.players || []).length ? '<select id="rcWho" aria-label="Who got the card" style="min-height:40px;background:#0b0d10;color:#eef1f4;border:1px solid #2b313b;border-radius:8px">' + d.red.players.map((n) => '<option>' + esc(n) + '</option>').join('') + '</select><button id="rcGive">Give it</button>' : '') + B('/control/redcard-clear', 'Clear') + '</div>';
-    const q = d.queen || {};
-    if (q.on && q.stage === 'ready') a += '<div class="card o"><span class="t">QUEEN AWAKE</span><div class="g3">' + B('/control/queen-now', 'Now') + B('/control/queen-aftergame', 'After game') + B('/control/queen-later', 'Later') + '</div></div>';
+    if (false) a += '<div class="card o"><span class="t">QUEEN AWAKE</span><div class="g3">' + B('/control/queen-now', 'Now') + B('/control/queen-aftergame', 'After game') + B('/control/queen-later', 'Later') + '</div></div>';
     if (d.challenge) { const c = d.challenge; a += '<div class="card o"><span class="t">' + esc(String(c.name).toUpperCase()) + ' · ' + (c.unit === 'minutes' ? c.left + ' min left' : 'game ' + (c.total - c.left + 1) + ' of ' + c.total) + '</span><div class="g3">' + B('/control/challenge-done', 'Done −1') + B('/control/challenge-undo', '+1') + B('/control/challenge-pause', c.paused ? 'Go' : 'Pause') + '</div></div>'; }
     if (d.squad && d.squad.waiting) a += '<div class="card y"><span class="t">SQUAD: ' + d.squad.waiting + ' WAITING</span><span class="muted">next: ' + esc((d.squad.next || []).join(', ')) + '</span>' + B('/control/squad-next', 'Next team sheet') + '</div>';
     if (d.bp && d.bp.on) a += '<div class="card" style="border-color:' + esc(d.bp.color) + '"><div class="hd"><span class="t" style="color:' + esc(d.bp.color) + '">BP ' + d.bp.sys + '/' + d.bp.dia + ' · ' + esc(d.bp.level) + '</span></div><div class="g3">' + B('/control/bp-up', '+5') + B('/control/bp-up15', '+15') + B('/control/bp-down', 'Calm') + '</div></div>';
@@ -175,9 +175,9 @@
   // ---------- tabs ----------
   const QUICK_SKIP = /^(result-|start$|replay$|clip$|cards-|starting-)/;
   function live(d) {
-    let h = guardCard(d) + poCard(d) + brbCard(d) + lobbyCard(d) + bossKick(d) + gameCard(d) + startingCard(d) + smallBars(d);
+    let h = guardCard(d) + (d.playoffs && d.playoffs.on ? poCard(d) : '') + brbCard(d) + lobbyCard(d) + bossKick(d) + gameCard(d) + startingCard(d) + smallBars(d);
     h += giveCard(d);
-    // v33: giveaway meter
+    // v33: giveaway meter (v48: only while one is running; start one from the Giveaway tab)
     const G = d.gmeter;
     if (G && G.on) {
       const hms = (ms) => { const x = Math.max(0, Math.ceil(ms / 1000)), hh = Math.floor(x / 3600); return hh ? hh + ':' + String(Math.floor((x % 3600) / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0') : mmss(ms); };
@@ -195,21 +195,20 @@
         '<div class="g3">' + B('/control/gmeter-minus1', '−1 min') + B('/control/gmeter-plus1', '+1 min') + B('/control/gmeter-pick', 'Pick winner', '', ' data-ask="Pick a random winner from everyone who entered?"') + '</div></div>';
     }
     h += '<h3>SCREENS</h3><div class="g3">' + B('/control/brb', d.brb && d.brb.on ? 'I\'M BACK' : 'BE RIGHT BACK', 'bc', ' style="min-height:56px;border-color:#c58bff' + (d.brb && d.brb.on ? ';background:#c58bff;color:#12061f' : '') + '"') + B('/control/bigcam-go', 'BIG CAM', 'bc', ' style="min-height:56px;border-color:#4dc3ff"') + B('/control/links-now', 'LINKS', 'bc', ' style="min-height:56px;border-color:#9146ff"') + '</div>' +
-      '<div class="g3">' + B('/control/bigcam-next', 'Next Big Cam set') + B('/control/stinger', 'Stinger') + B('/control/music-mute', d.musicMuted ? 'Music: off' : 'Music: on') + '</div>' + (d.gmeter && !d.gmeter.on && d.gmeter.enabled !== false ? '<div class="g2">' + B('/control/gmeter-start', d.gmeter && d.gmeter.mode === 'timer' ? 'GIVEAWAY TIMER' : 'GIVEAWAY METER', '', ' style="border-color:#ffd23f;color:#ffd23f;min-height:52px"') + B('/control/gmeter-restart', 'New giveaway (from 0)', '', ' style="min-height:52px"') + '</div>' : '') + (d.bigcam ? '<p class="muted" style="margin:0;font-size:12px">Big Cam: ' + esc(d.bigcam) + (d.linksNext != null ? ' · links again in ' + Math.round(d.linksNext / 60000) + ' min' : '') + '</p>' : '');
+      '';
     // v44: alerts + quick buttons
     const E = d.ealerts || {};
     h += '<h3>ALERTS' + (E.on ? (E.paused ? ' · PAUSED' + (E.held ? ' (' + E.held + ' waiting)' : '') : '') + (E.muted ? ' · MUTED' : '') : ' · BBR alerts off') + '</h3>' +
-      '<div class="g4">' + B('/control/alerts-pause', E.paused ? '▶ RESUME' : '❚❚ PAUSE', '', E.paused ? ' style="border-color:#e8c468;background:#e8c468;color:#1a1300"' : ' style="border-color:#e8c468;color:#e8c468"') + B('/control/alerts-skip', 'SKIP') + B('/control/alerts-replay', 'REPLAY') + B('/control/alerts-mute', E.muted ? 'UNMUTE' : 'MUTE') + '</div>' +
-      '<div class="g4">' + B('/control/so-raider', 'SHOUT OUT' + (E.raider ? '<small style="display:block;font-size:10px;opacity:.75">' + esc(E.raider) + '</small>' : ''), '', ' style="border-color:#9146ff"') + B('/control/ad-warn?secs=60', 'AD IN 60') + B('/control/cards-hide5?mins=5', d.cardsHideUntil ? 'CARDS BACK' : 'CLEAN 5 MIN') + B('/control/tangia-hide', 'TANGIA') + '</div>';
+      '<div class="g4">' + B('/control/alerts-pause', E.paused ? '▶ RESUME' : '❚❚ PAUSE', '', E.paused ? ' style="border-color:#e8c468;background:#e8c468;color:#1a1300"' : ' style="border-color:#e8c468;color:#e8c468"') + B('/control/alerts-skip', 'SKIP') + B('/control/alerts-replay', 'REPLAY') + B('/control/alerts-mute', E.muted ? 'UNMUTE' : 'MUTE') + '</div>';
+
     h += '<h3>QUICK BUTTONS</h3><div class="g2">' +
       '<button class="big" data-u="/control/replay" style="border-color:#4dc3ff;background:#0f2230"><b style="color:#4dc3ff">CLIP IT</b><small>last ' + ((d.replay && d.replay.secs) || 30) + ' s · plays when ready</small></button>' +
       (d.battlesOff ? '<button class="big" data-u="/control/battles-on" style="border-color:#5a6270;background:#16191e"><b style="color:#a7b0ba">BATTLES ARE OFF</b><small>tap to turn them on</small></button></div>' :
       '<button class="big" data-u="/control/start" style="border-color:#f5c400;background:#241f08"' + (d.lobby || d.game ? ' disabled' : '') + '><b style="color:#f5c400">START A GAME</b><small>' + (d.nextBattleMs != null ? 'next auto game in ' + Math.round(d.nextBattleMs / 60000) + ' min' : 'auto games paused') + '</small></button></div>') +
       '<div class="g3 wdl">' + B('/control/result-win', 'WIN', '', ' style="border-color:#3dff9a;color:#3dff9a;background:#0d2219"') + B('/control/result-draw', 'DRAW', '', ' style="border-color:#c9ced6"') + B('/control/result-loss', 'LOSS', '', ' style="border-color:#ff8a8a;color:#ff9d9d;background:#2a1012"') + '</div>';
-    const mine = (d.buttons || []).filter((b) => !QUICK_SKIP.test(b.action || '')).slice(0, 8);
+    const mine = (d.buttons || []).filter((b) => !QUICK_SKIP.test(b.action || '')).slice(0, 6);   // v48: 6 at most, to keep Live calm
     if (mine.length) h += '<div class="g2">' + mine.map((b) => '<button data-u="' + esc(b.u) + '" style="border-color:' + esc(b.color) + '">' + esc(b.label) + '</button>').join('') + '</div>';
     if (!d.starting && !d.live) h += '<div class="g2">' + B('/control/starting-start', 'Starting Soon: START') + B('/control/starting-set?secs=300', 'Set it to 5:00') + '</div>';
-    h += '<p class="muted" style="margin:0;font-size:12px">Change the quick buttons in the dashboard (Live › Buttons &amp; Stream Deck).</p>';
     return h;
   }
   const TW = { open: false, list: null, err: null, check: null, at: 0 };
@@ -274,6 +273,10 @@
     return '<span class="spinst ' + (P.phase === 'claimed' ? 'g' : 'r') + '">' + w + (P.phase === 'claimed' ? ' claimed it ✓' : ' didn\'t claim: out') + '</span><div class="g2">' + B('/control/spin-start', 'SPIN AGAIN') + B('/control/spin-hide', 'Hide') + '</div>';
   }
   function giveTab(d) {
+    const M = d.gmeter && !d.gmeter.on && d.gmeter.enabled !== false ? '<div class="g2">' + B('/control/gmeter-start', d.gmeter.mode === 'timer' ? 'GIVEAWAY TIMER' : 'GIVEAWAY METER', '', ' style="border-color:#ffd23f;color:#ffd23f;min-height:52px"') + B('/control/gmeter-restart', 'New giveaway (from 0)', '', ' style="min-height:52px"') + '</div>' : '';
+    return M + giveTab0(d);   // v48: the meter buttons moved here from Live
+  }
+  function giveTab0(d) {
     const G = d.sgw || { entries: [], count: 0 };
     if (G.on === false) return '<div class="card o"><span class="t">!GIVEAWAY IS SWITCHED OFF</span><span>Turn it on in the dashboard: Live › Giveaway list.</span></div>';
     const f = GW.filter.toLowerCase(), L = (G.entries || []).filter((e) => !f || e.d.toLowerCase().includes(f));
@@ -361,12 +364,13 @@
     const busy = !!(d.lobby || d.game);
     h += '<h3>START A GAME</h3><div class="g2">' +
       B('/control/start?mode=shootout', 'PENALTIES 1 v 1', 'bc', ' style="min-height:60px"' + (busy ? ' disabled' : '')) + B('/control/teampens-open', 'TEAM SHOOTOUT', 'bc', ' style="min-height:60px"' + (busy ? ' disabled' : '')) +
-      B('/control/boss-start', 'BEAT THE BOSS', 'bc', ' style="min-height:60px;border-color:#ff6b7d;color:#ffb3bc;background:#2a1012"' + (busy ? ' disabled' : '')) + B('/control/start?mode=race', 'TRUCK RACE', 'bc', ' style="min-height:60px"' + (busy ? ' disabled' : '')) +
-      B('/control/start?mode=arc', 'QUEEN RAID', 'bc', ' style="min-height:60px"' + (busy ? ' disabled' : '')) + B('/control/toggle', d.gamesOpts && d.gamesOpts.battlesPaused ? 'AUTO GAMES: OFF' : 'AUTO GAMES: ON', 'bc', ' style="min-height:60px"') + B('/control/battles-off', 'BATTLES OFF COMPLETELY', 'bc', ' style="min-height:60px;border-color:#ff6b7d;color:#ffb3bc" data-ask="Switch battles off completely? Nothing can start and !join is ignored until you turn them back on."') + '</div>';
+      B('/control/teampens-2', 'TEAM 2 v 2', 'bc', ' style="min-height:60px"' + (busy ? ' disabled' : '')) + B('/control/boss-start', 'BEAT THE BOSS', 'bc', ' style="min-height:60px;border-color:#ff6b7d;color:#ffb3bc;background:#2a1012"' + (busy ? ' disabled' : '')) +
+      B('/control/toggle', d.gamesOpts && d.gamesOpts.battlesPaused ? 'AUTO GAMES: OFF' : 'AUTO GAMES: ON', 'bc', ' style="min-height:60px"') + B('/control/battles-off', 'BATTLES OFF COMPLETELY', 'bc', ' style="min-height:60px;border-color:#ff6b7d;color:#ffb3bc" data-ask="Switch battles off completely? Nothing can start and !join is ignored until you turn them back on."') + '</div>';
     const o = d.gamesOpts || {};
     h += '<label class="tog"><input type="checkbox" id="goMe"' + (o.letMePlay ? ' checked' : '') + '><span><b>Let me play.</b> When you type !join you\'re always in (and first in the draw).</span></label>' +
       '<label class="tog"><input type="checkbox" id="goRep"' + (o.joinReplies ? ' checked' : '') + '><span>Reply in chat when people join ("@KTB you\'re in! 6 joined"), grouped so it never spams.</span></label>' +
-      '<p class="muted" style="margin:0;font-size:12px">Shooters type L / C / R, add T or B for top / bottom: LT, RB, T, B (or 1-9 like a number pad).</p>';
+      '<p class="muted" style="margin:0;font-size:12px">Shooters type L / C / R, add T or B for top / bottom: LT, RB, T, B (or 1-9 like a number pad), or P for a Panenka.</p>';
+    if (d.playoffs && !d.playoffs.on) h += poCard(d);   // v48: the Playoff night switch lives here now
     return h;
   }
   function fixTab(d) {
@@ -388,7 +392,12 @@
   // v45: Screen switches (one tap on / off for everything on screen)
   function screenTab(d) {
     const W = d.switches; if (!W) return '<p class="muted">Update the app to v45.</p>';
-    let h = '<h3>ONE TAP</h3><div class="g2">' + W.presets.map((p) => B('/control/screen-preset?p=' + encodeURIComponent(p.id), esc(p.name.toUpperCase()))).join('') + B('/control/screen-preset?p=panic', W.panic ? 'BRING IT BACK' : 'HIDE ALL', '', ' style="border-color:#ff6b7d;' + (W.panic ? 'background:#ff6b7d;color:#fff' : 'color:#ff8f99') + '"') + '</div>';
+    const E = d.ealerts || {};
+    // v48: moved here from Live
+    let h = '<h3>SCREENS</h3><div class="g3">' + B('/control/bigcam-next', 'Next Big Cam set') + B('/control/stinger', 'Stinger') + B('/control/music-mute', d.musicMuted ? 'Music: off' : 'Music: on') + '</div>' +
+      (d.bigcam ? '<p class="muted" style="margin:0;font-size:12px">Big Cam: ' + esc(d.bigcam) + (d.linksNext != null ? ' · links again in ' + Math.round(d.linksNext / 60000) + ' min' : '') + '</p>' : '') +
+      '<h3>ALERTS</h3><div class="g4">' + B('/control/so-raider', 'SHOUT OUT' + (E.raider ? '<small style="display:block;font-size:10px;opacity:.75">' + esc(E.raider) + '</small>' : ''), '', ' style="border-color:#9146ff"') + B('/control/ad-warn?secs=60', 'AD IN 60') + B('/control/cards-hide5?mins=5', d.cardsHideUntil ? 'CARDS BACK' : 'CLEAN 5 MIN') + B('/control/tangia-hide', 'TANGIA') + '</div>';
+    h += '<h3>ONE TAP</h3><div class="g2">' + W.presets.map((p) => B('/control/screen-preset?p=' + encodeURIComponent(p.id), esc(p.name.toUpperCase()))).join('') + B('/control/screen-preset?p=panic', W.panic ? 'BRING IT BACK' : 'HIDE ALL', '', ' style="border-color:#ff6b7d;' + (W.panic ? 'background:#ff6b7d;color:#fff' : 'color:#ff8f99') + '"') + '</div>';
     for (const [z, name] of Object.entries(W.zones)) { const L = W.list.filter((x) => x.zone === z); if (!L.length) continue; h += '<h3>' + esc(name.toUpperCase()) + '</h3><div class="g2">' + L.map((x) => B('/control/screen-toggle?id=' + x.id, (x.on ? '● ' : '○ ') + esc(x.label), '', x.on ? ' style="border-color:#3dd68c;color:#e9edf2;background:rgba(61,214,140,.14)"' : ' style="opacity:.75"')).join('') + '</div>'; }
     return h;
   }
@@ -396,8 +405,8 @@
     const d = D, mins = d.liveSince && d.live ? Math.floor((Date.now() - d.liveSince) / 60000) : 0, bad = healthBad(d.health);
     $('top').innerHTML = '<span class="live' + (d.live ? ' on' : '') + '">' + (d.live ? 'LIVE ' + Math.floor(mins / 60) + ':' + String(mins % 60).padStart(2, '0') : 'OFFLINE') + '</span>' +
       (d.viewers != null ? '<span class="muted">' + d.viewers + ' viewers</span>' : '') + (d.theme === 'ets' ? '<span class="muted">ETS theme</span>' : d.theme === 'elite' ? '<span class="muted" style="color:#D9B45A">Elite Playoffs</span>' : d.theme === 'heist' ? '<span class="muted" style="color:#ff3d8b">Heist theme</span>' : '') + (d.panic ? '<span style="color:#ff6b7d;font-weight:700">HIDDEN</span>' : '') +
-      '<button class="hp' + (bad.length ? ' bad' : '') + '" data-tab="fix"><i></i>' + (bad.length ? bad.map((k) => NAMES[k]).join(', ') + (bad.length === 1 && bad[0] === 'cards' ? ' frozen' : ' down') : 'All good') + '</button>';
-    const fx = document.querySelector('.tabs .fx'); fx.innerHTML = 'Fix it' + (bad.length ? '<span class="dot"></span>' : '');
+      '<button class="sch' + (tab === 'search' ? ' on' : '') + '" data-tab="search" aria-label="Search viewers and dashboard pages">Search</button>' +   // v48: search + fix-it live up here now
+      '<button class="hp' + (bad.length ? ' bad' : '') + (tab === 'fix' ? ' on' : '') + '" data-tab="fix" aria-label="Fix it: what is connected"><i></i>' + (bad.length ? bad.map((k) => NAMES[k]).join(', ') + (bad.length === 1 && bad[0] === 'cards' ? ' frozen' : ' down') : 'All good') + '</button>';
     document.querySelectorAll('.tabs [data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
     const html = tab === 'replay' ? replayTab(d) : tab === 'games' ? gamesTab(d) : tab === 'fix' ? fixTab(d) : tab === 'give' ? giveTab(d) : tab === 'search' ? searchTab(d) : tab === 'screen' ? screenTab(d) : live(d);
     // don't redraw under your fingers while you type in a box (it catches up when you leave it)

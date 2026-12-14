@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>BBR Cards Overlay</title>
 <link rel="stylesheet" href="/card.css">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=Share+Tech+Mono&family=Bodoni+Moda:wght@600;800&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;background:transparent;overflow:hidden}
 #stage{position:relative;width:1920px;height:1080px;font-family:'Barlow Condensed',sans-serif;color:#f2f5f7;overflow:hidden}
@@ -160,8 +160,8 @@ html,body{margin:0;background:transparent;overflow:hidden}
   @keyframes etsRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
   /* ===== v45: Just Chatting (clean, minimal: warm white cards, one accent, lots of space) ===== */
-  #stage.theme-chat > iframe[title="Boss Sports News"],#stage.theme-quest > iframe[title="Boss Sports News"],#stage.theme-tac > iframe[title="Boss Sports News"]{visibility:hidden!important}
-  #stage.theme-chat > .xr,#stage.theme-quest > .xr,#stage.theme-tac > .xr{display:none!important}
+  #stage.theme-chat > iframe[title="Boss Sports News"],#stage.theme-quest > iframe[title="Boss Sports News"],#stage.theme-tac > iframe[title="Boss Sports News"],#stage.theme-spy > iframe[title="Boss Sports News"]{visibility:hidden!important}
+  #stage.theme-chat > .xr,#stage.theme-quest > .xr,#stage.theme-tac > .xr,#stage.theme-spy > .xr{display:none!important}
   #stage.theme-chat .al-wrap{--k:#C8643B}
   #stage.theme-chat .al-panel{background:rgba(250,248,244,.96);border:0;border-radius:22px;box-shadow:0 24px 60px rgba(20,18,15,.28);backdrop-filter:blur(6px)}
   #stage.theme-chat .al-sheen,#stage.theme-chat .al-edge,#stage.theme-chat .al-streak{display:none}
@@ -175,6 +175,23 @@ html,body{margin:0;background:transparent;overflow:hidden}
   #stage.theme-chat .xchat .m{background:rgba(250,248,244,.94);color:#1F1D1A;border:0;border-radius:14px;box-shadow:0 8px 24px rgba(20,18,15,.18)}
   #stage.theme-chat .xchat .m b{color:#C8643B}
   #stage.theme-chat .xchat .m span{color:#2B2824}
+  /* ===== v48: Secret Agent (for 007 First Light: tuxedo black, ivory, gold Art Deco; original art) ===== */
+  #stage.theme-spy .al-wrap{--k:#C9A24B}
+  #stage.theme-spy .al-panel{background:linear-gradient(180deg,rgba(18,16,13,.97),rgba(8,8,9,.97));border:1px solid #C9A24B;border-radius:0;box-shadow:inset 0 0 0 6px rgba(10,10,11,.97),inset 0 0 0 7px rgba(201,162,75,.45),0 24px 60px rgba(0,0,0,.6)}
+  #stage.theme-spy .al-panel::before{content:"CLASSIFIED";position:absolute;right:30px;top:16px;font:800 16px 'Bodoni Moda',Georgia,serif;letter-spacing:5px;color:#8E1B22;border:2px solid #8E1B22;padding:0 8px;transform:rotate(-4deg)}
+  #stage.theme-spy .al-sheen,#stage.theme-spy .al-edge,#stage.theme-spy .al-streak{display:none}
+  #stage.theme-spy .al-badge{border-radius:0;background:#C9A24B;color:#0A0A0B;font-family:'Bodoni Moda',Georgia,serif;letter-spacing:4px}
+  #stage.theme-spy .al-badge .ic{background:#0A0A0B;color:#C9A24B}
+  #stage.theme-spy .al-kick{color:#C9A24B;letter-spacing:6px}
+  #stage.theme-spy .al-name{color:#F3EDE2;font-family:'Bodoni Moda',Georgia,serif;font-weight:800;letter-spacing:3px}
+  #stage.theme-spy .al-why{color:#D8CFC0}
+  #stage.theme-spy .al-why b,#stage.theme-spy .al-amt{color:#C9A24B;text-shadow:none}
+  #stage.theme-spy .xchat::before{content:"COMMS · SECURE";align-self:flex-start;background:#C9A24B;color:#0A0A0B;font:800 15px 'Bodoni Moda',Georgia,serif;letter-spacing:4px;padding:5px 14px}
+  #stage.theme-spy .xchat .m{background:rgba(10,10,11,.92);color:#F3EDE2;border:0;border-left:2px solid #C9A24B;border-radius:0}
+  #stage.theme-spy .xchat .m b{color:#C9A24B}
+  #stage.theme-spy .xchat .m span{color:#F3EDE2}
+  #stage.theme-spy #ets-tick{background:#0A0A0B;color:#F3EDE2;border-top:1px solid #C9A24B}
+  #stage.theme-spy #ets-tick b{background:#C9A24B;color:#0A0A0B;font-family:'Bodoni Moda',Georgia,serif;letter-spacing:5px}
   /* ===== v47: Breach & Clear (tactical SWAT for Ready or Not: night-ops charcoal, hi-vis amber, red/blue strobe; original art) ===== */
   #stage.theme-tac .al-wrap{--k:#F2B200}
   #stage.theme-tac .al-panel{background:linear-gradient(180deg,rgba(14,19,25,.97),rgba(8,11,15,.97));border:2px solid #F2B200;border-radius:0;clip-path:polygon(0 0,96% 0,100% 14%,100% 100%,4% 100%,0 86%);box-shadow:0 24px 60px rgba(0,0,0,.6)}
@@ -569,10 +586,10 @@ html,body{margin:0;background:transparent;overflow:hidden}
   function etsTick() {
     let el = document.getElementById('ets-tick');
     if (THEME === 'football' || THEME === 'chat') { if (el) el.remove(); return; }   // v45: Just Chatting keeps the bottom clear
-    const hd = THEME === 'heist' ? 'COAST NEWS 24' : THEME === 'quest' ? 'QUEST LOG' : THEME === 'tac' ? 'DISPATCH' : 'TRAFFIC NEWS';
+    const hd = THEME === 'heist' ? 'COAST NEWS 24' : THEME === 'quest' ? 'QUEST LOG' : THEME === 'tac' ? 'DISPATCH' : THEME === 'spy' ? 'INTEL' : 'TRAFFIC NEWS';
     if (el && el.dataset.th !== THEME) { el.remove(); el = null; }
     if (!el) { el = document.createElement('div'); el.id = 'ets-tick'; el.dataset.th = THEME; el.innerHTML = '<b>' + hd + '</b><div class="run"></div>'; stage.appendChild(el); }
-    const L = etsNews.slice(-5).reverse().concat(THEME === 'heist' ? ['BREAKING: TYPE !CARD TO SEE YOUR CREW FILE', 'POLICE BAFFLED AS CHAT KEEPS GROWING', 'SAY HI IN CHAT TO JOIN THE CREW'] : THEME === 'quest' ? ['TYPE !CARD TO SEE YOUR ADVENTURER CARD', 'SAY HI IN CHAT TO JOIN THE PARTY', 'A TRAVELLER NEVER QUESTS ALONE'] : THEME === 'tac' ? ['TYPE !CARD TO SEE YOUR OFFICER FILE', 'SAY HI IN CHAT TO JOIN THE TEAM', 'ALL UNITS: CHECK YOUR CORNERS'] : ['TYPE !CARD TO SEE YOUR CARD', 'SAY HI IN CHAT TO JOIN THE CONVOY', 'TRUCK RACE: TYPE !JOIN WHEN IT OPENS']);
+    const L = etsNews.slice(-5).reverse().concat(THEME === 'heist' ? ['BREAKING: TYPE !CARD TO SEE YOUR CREW FILE', 'POLICE BAFFLED AS CHAT KEEPS GROWING', 'SAY HI IN CHAT TO JOIN THE CREW'] : THEME === 'quest' ? ['TYPE !CARD TO SEE YOUR ADVENTURER CARD', 'SAY HI IN CHAT TO JOIN THE PARTY', 'A TRAVELLER NEVER QUESTS ALONE'] : THEME === 'tac' ? ['TYPE !CARD TO SEE YOUR OFFICER FILE', 'SAY HI IN CHAT TO JOIN THE TEAM', 'ALL UNITS: CHECK YOUR CORNERS'] : THEME === 'spy' ? ['TYPE !CARD TO SEE YOUR AGENT FILE', 'SAY HI IN CHAT TO REPORT IN', 'THIS CHANNEL IS SECURE'] : ['TYPE !CARD TO SEE YOUR CARD', 'SAY HI IN CHAT TO JOIN THE CONVOY', 'TRUCK RACE: TYPE !JOIN WHEN IT OPENS']);
     const s = L.join('  ·  ') + '  ·  ', run = el.querySelector('.run');
     if (run.dataset.s !== s) { run.dataset.s = s; run.textContent = s + s; }
   }
@@ -580,12 +597,12 @@ html,body{margin:0;background:transparent;overflow:hidden}
     if (THEME === 'football') return;
     const c = a.card || (a.cards && a.cards[0]) || {}, who = String(c.display || '').toUpperCase(); if (!who) return;
     const k = a.kind || a.type, n = a.amount;
-    const line = k === 'giftbomb' || k === 'gift' ? who + ' JUST GIFTED ' + (n || '') : k === 'sub' || k === 'resub' ? who + ' SUBSCRIBED' : k === 'bits' ? who + ' SENT ' + (n || '') + ' BITS' : k === 'kicks' ? who + ' SENT ' + (n || '') + ' KICKS' : k === 'raid' ? who + ' RAIDED WITH ' + (n || '') : k === 'follow' ? who + (THEME === 'heist' ? ' JOINED THE CREW' : THEME === 'quest' ? ' JOINED THE PARTY' : THEME === 'tac' ? ' JOINED THE TEAM' : ' JOINED THE CONVOY') : null;
+    const line = k === 'giftbomb' || k === 'gift' ? who + ' JUST GIFTED ' + (n || '') : k === 'sub' || k === 'resub' ? who + ' SUBSCRIBED' : k === 'bits' ? who + ' SENT ' + (n || '') + ' BITS' : k === 'kicks' ? who + ' SENT ' + (n || '') + ' KICKS' : k === 'raid' ? who + ' RAIDED WITH ' + (n || '') : k === 'follow' ? who + (THEME === 'heist' ? ' JOINED THE CREW' : THEME === 'quest' ? ' JOINED THE PARTY' : THEME === 'tac' ? ' JOINED THE TEAM' : THEME === 'spy' ? ' REPORTED IN' : ' JOINED THE CONVOY') : null;
     if (line) { etsNews.push(line); while (etsNews.length > 10) etsNews.shift(); etsTick(); }
   }
   // v43: 'elite' = football in black & gold (THEME stays 'football' for everything football does)
   let ELITE = false;
-  function setTheme(th) { const was = THEME, wasE = ELITE; ELITE = th === 'elite'; THEME = /^(ets|heist|chat|quest|tac)$/.test(th) ? th : 'football'; stage.classList.toggle('theme-ets', THEME === 'ets'); stage.classList.toggle('theme-heist', THEME === 'heist'); stage.classList.toggle('theme-chat', THEME === 'chat'); stage.classList.toggle('theme-quest', THEME === 'quest'); stage.classList.toggle('theme-tac', THEME === 'tac'); stage.classList.toggle('theme-elite', ELITE); window.BBR_ELITE = ELITE; if (was !== THEME) { etsNews.length = 0; if (THEME === 'heist' && themeSeen) hxBanner('SUNSET HEIST', 'THEME ON'); } if (ELITE && !wasE && themeSeen) elBanner(); themeSeen = true; etsTick(); }
+  function setTheme(th) { const was = THEME, wasE = ELITE; ELITE = th === 'elite'; THEME = /^(ets|heist|chat|quest|tac|spy)$/.test(th) ? th : 'football'; stage.classList.toggle('theme-ets', THEME === 'ets'); stage.classList.toggle('theme-heist', THEME === 'heist'); stage.classList.toggle('theme-chat', THEME === 'chat'); stage.classList.toggle('theme-quest', THEME === 'quest'); stage.classList.toggle('theme-tac', THEME === 'tac'); stage.classList.toggle('theme-spy', THEME === 'spy'); stage.classList.toggle('theme-elite', ELITE); window.BBR_ELITE = ELITE; if (was !== THEME) { etsNews.length = 0; if (THEME === 'heist' && themeSeen) hxBanner('SUNSET HEIST', 'THEME ON'); } if (ELITE && !wasE && themeSeen) elBanner(); themeSeen = true; etsTick(); }
   // v43: the playoff tracker plate (top right, where the team results bar is: it takes its place while it's on)
   let poEl = null;
   function drawPlayoffs(a) {
