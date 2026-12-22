@@ -1,10 +1,8 @@
-Version 48: Secret Agent theme, Panenka, 2 v 2, kicking foot, a simpler dock, and the end credits fixed.
+Version 49: Diamond tier, the Penalty Cup, and formation / position spins.
 
-- FIXED: end credits didn't roll when the credits scene was played. The app now looks inside OBS the moment you switch, finds the credits page on any address (LAN IP, PC name) and inside nested scenes, and the credits page itself tells the app which scene is on air (works even if OBS reloads it, or the OBS link is down). A scene named like "Credits", "End", "Outro" or "Goodnight" counts too.
-- FIXED: switching theme now changes every scene: Starting Soon, Be Right Back, Big Cam, giveaway meter, Tangia frame and replays.
-- NEW theme: Secret Agent, for 007 First Light (and Hitman). Original spy look (no film logos): black, ivory and gold, DECRYPTING countdown, agency office Big Cam, "CLEARANCE GRANTED" alerts.
-- NEW: Panenka. Type P on your kick: a soft chip down the middle. A goal if the keeper dives, caught if he stays up, and it can sail over. Risk adjustable in Game tuning.
-- NEW: kicking foot. !foot left / !foot right in chat, or the card editor. Left-footers run up from the other side and strike with the left foot.
-- NEW: 2 v 2 team shootout (4 kicks a side).
-- REMOVED: the BBR Haulage Cup truck race, the Queen Raid and Raid Night (the truck and Arc Raiders themes stay).
-- Dock simplified: 5 tabs in one row, a calmer Live tab; the other buttons moved to Screen / Giveaway / Games.
+- NEW tier: DIAMOND, between Gold and Legend. Bronze, Silver 65+, Gold 75+, Diamond 83+, Legend 90+. Its own card look in every theme. Anyone already on 83+ goes straight to Diamond.
+- Cards now grow slower the higher they are: full speed in Bronze, 80% in Silver, 60% in Gold, 45% in Diamond, 25% in Legend. Nobody loses anything they already have. Change the numbers in Battles > Game tuning.
+- NEW: Penalty Cup (Battles > Penalty cup). A 1 v 1 shootout knockout: chat types !cup, the draw is made on stream, every tie is played in your 3D stadium, the bracket fills in and the champion gets a trophy screen, a ribbon and card points. 3 to 32 players, your own name, prize, look, colour and trophy. Ties every few minutes, after each of your games, or when you press the button, so it fits one stream. Ready check, no-shows, third place match, pause and delay.
+- NEW: Formation spin and Position spin (Game night > Formation & position spin). Link them to your Power-up or channel point reward. All 29 FC 27 formations and 12 positions. If one is already in use it's left off the wheel, or it lands and spins again: you choose. Spin again button, how many games it lasts, and it goes on the challenge tracker.
+- Stream Deck: new Cup and FC spins buttons. Dock > Games has both too.
+- FIXED: the truck theme's news ticker still told people to join the truck race.

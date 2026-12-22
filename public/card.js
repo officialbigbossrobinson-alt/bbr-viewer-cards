@@ -37,6 +37,13 @@
         edge: '#3a2904', groove: '#100b02', ink: '#f6d77a', statC: '#fff1b8', plateInk: '#2a1c00', ring: '#f6d77a', avBg: '#241a05',
         face: 'radial-gradient(circle,rgba(246,215,122,.16) 1px,transparent 1.6px) 0 0/9px 9px,radial-gradient(circle,rgba(246,215,122,.08) 1px,transparent 1.6px) 4.5px 4.5px/9px 9px,linear-gradient(170deg,#3a2c0a,#140e03)'
       },
+      // v49: between Gold and Legend. Cut-ice facets with a prism edge
+      diamond: {
+        label: 'DIAMOND', fx: 'prism', color: '#8be9ff',
+        rim: 'linear-gradient(160deg,#2f8fb8,#0b2c4a)', bevel: 'linear-gradient(135deg,#ffffff,#8be9ff 18%,#c9b6ff 34%,#3aa7e0 52%,#e9fbff 66%,#b4a0ff 82%,#5fd0f5)',
+        edge: '#0d3350', groove: '#03121f', ink: '#d9f6ff', statC: '#ffffff', plateInk: '#04243a', ring: '#8be9ff', avBg: '#07263c',
+        face: 'linear-gradient(118deg,transparent 0 22%,rgba(255,255,255,.13) 22% 31%,transparent 31% 54%,rgba(180,160,255,.16) 54% 61%,transparent 61%),linear-gradient(62deg,transparent 0 30%,rgba(139,233,255,.13) 30% 42%,transparent 42% 70%,rgba(255,255,255,.08) 70% 77%,transparent 77%),repeating-linear-gradient(118deg,rgba(255,255,255,.045) 0 1px,transparent 1px 15px),linear-gradient(170deg,#0e4a6e,#0a2547 55%,#1a1440)'
+      },
       legend: {
         label: 'LEGEND', fx: 'lightning', color: acc,
         rim: 'linear-gradient(160deg,#3a434c,#07080a)', bevel: 'linear-gradient(160deg,#8a96a3,#2b3238 30%,#0b0d10 60%,#59636e 85%,#14181c)',
@@ -128,6 +135,7 @@
     if (lvl >= 2 && opts.effects !== false) h += '<div class="bbr-fxb bbr-skfx">' + particles('flames') + '</div>';
     if (fx === 'lightning') h += '<div class="bbr-fxb"><div class="bbr-aura"></div></div>';
     if (fx === 'fire') h += '<div class="bbr-fxb">' + particles('flames') + '</div>';
+    if (fx === 'prism') h += '<div class="bbr-fxb"><div class="bbr-prism"></div></div>';
     if (fx === 'smoke') h += '<div class="bbr-fxb">' + particles('smoke') + '</div>';
     const edges = opts.edges == null ? 14 : opts.edges;
     for (let i = edges; i >= 1; i--) h += '<div class="bbr-layer" style="' + S.outer + ';background:' + T.edge + ';transform:translateZ(-' + i + 'px)"></div>';
@@ -156,7 +164,7 @@
     if (c.crown) h += '<div class="bbr-crown" title="First in chat tonight"><svg viewBox="0 0 48 32" width="56" height="38" aria-hidden="true"><path d="M3 28h42l-4-20-9 8-8-14-8 14-9-8z" fill="#f6d77a" stroke="#7a5600" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="5" r="3" fill="#ff5aa0"/><circle cx="7" cy="8" r="2.5" fill="#4dc3ff"/><circle cx="41" cy="8" r="2.5" fill="#4dc3ff"/></svg></div>';
     if (sk.now >= 3) h += '<div class="bbr-skchip" style="background:' + SC + '">' + sk.now + ' IN A ROW</div>';
     if (fx === 'fire') h += '<div class="bbr-fxf">' + particles('embers') + '</div>';
-    if (fx === 'frost') h += '<div class="bbr-fxf">' + particles('sparks') + '</div>';
+    if (fx === 'frost' || fx === 'prism') h += '<div class="bbr-fxf">' + particles('sparks') + '</div>';
     if (fx === 'lightning') {
       h += '<div class="bbr-fxf"><svg class="bbr-bolts" width="340" height="460" viewBox="0 0 340 460" aria-hidden="true">' +
         BOLTS.map(([z, d]) => '<path class="bbr-bolt ' + z + '" d="' + d + '"></path><path class="bbr-core ' + z + '" d="' + d + '"></path>').join('') + '</svg></div>';
@@ -204,11 +212,11 @@
   const KEYS = ['WAT', 'SUB', 'SUP', 'CHT', 'LOY', 'RAI', 'STK'];
   const STREAK_C = [null, '#ff8a3d', '#ff5a1f', '#3db8ff', '#b26bff', '#ffd34d'];
   const STYLES = {
-    ats: { labels: ['HRS', 'SUB', 'SUP', 'CB', 'LOY', 'CNV', 'STK'], cls: { bronze: 'CLASS C', silver: 'CLASS B', gold: 'CLASS A', legend: 'CLASS A + HAZMAT' } },
-    ets: { labels: ['KM', 'SUB', 'SUP', 'CB', 'LOY', 'CNV', 'STK'], cls: { bronze: 'CAT B', silver: 'CAT B · C1', gold: 'CAT B · C1 · C', legend: 'CAT B · C1 · C · CE' } },
-    arc: { labels: ['FIELD', 'SUB', 'SUP', 'COMMS', 'LOY', 'SQUAD', 'STK'], cls: { bronze: 'CLEARANCE I', silver: 'CLEARANCE II', gold: 'CLEARANCE III', legend: 'CLEARANCE IV' } },
+    ats: { labels: ['HRS', 'SUB', 'SUP', 'CB', 'LOY', 'CNV', 'STK'], cls: { bronze: 'CLASS C', silver: 'CLASS B', gold: 'CLASS A', diamond: 'CLASS A + DOUBLES', legend: 'CLASS A + HAZMAT' } },
+    ets: { labels: ['KM', 'SUB', 'SUP', 'CB', 'LOY', 'CNV', 'STK'], cls: { bronze: 'CAT B', silver: 'CAT B · C1', gold: 'CAT B · C1 · C', diamond: 'CAT B · C · C1E', legend: 'CAT B · C1 · C · CE' } },
+    arc: { labels: ['FIELD', 'SUB', 'SUP', 'COMMS', 'LOY', 'SQUAD', 'STK'], cls: { bronze: 'CLEARANCE I', silver: 'CLEARANCE II', gold: 'CLEARANCE III', diamond: 'CLEARANCE IV', legend: 'CLEARANCE V' } },
     // v31 Sunset Heist (GTA-style): an original sunset / neon crew file, no game logos
-    heist: { labels: ['HUSTLE', 'SUB', 'SUP', 'CHAT', 'LOY', 'CREW', 'STK'], cls: { bronze: 'STREET', silver: 'CREW', gold: 'BOSS', legend: 'KINGPIN' } }
+    heist: { labels: ['HUSTLE', 'SUB', 'SUP', 'CHAT', 'LOY', 'CREW', 'STK'], cls: { bronze: 'STREET', silver: 'CREW', gold: 'LIEUTENANT', diamond: 'UNDERBOSS', legend: 'KINGPIN' } }
   };
   function licNo(c) { let h = 0; for (const ch of String(c.key || c.display)) h = (h * 31 + ch.charCodeAt(0)) % 1e6; return 'BBR-' + String(h).padStart(6, '0'); }
   function styled(c, opts, acc, T, initials, avatarOk) {
@@ -221,7 +229,7 @@
     const fl = (lvl ? '<div class="bbr-skglow"></div>' : '') + (lvl >= 2 && opts.effects !== false ? '<div class="bbr-fxb bbr-skfx">' + particles('flames') + '</div>' : '');
     let body = '';
     if (c.style === 'heist') {
-      const heat = Math.min(5, ({ bronze: 1, silver: 2, gold: 3, legend: 4 }[c.tier] || 1) + (sk.now >= 3 ? 1 : 0));
+      const heat = Math.min(5, ({ bronze: 1, silver: 2, gold: 3, diamond: 4, legend: 5 }[c.tier] || 1) + (sk.now >= 3 ? 1 : 0));
       const bars = [1, 2, 3, 4, 5].map((i) => '<i class="' + (i <= heat ? 'on' : '') + '"></i>').join('');
       body = '<div class="sx sx-heist"><div class="hx-sky"></div><div class="hx-sun"></div><div class="hx-palms"></div>' +
         '<div class="hx-top"><span>CREW FILE</span><span>#' + licNo(c).slice(4) + '</span></div>' +
@@ -253,7 +261,7 @@
     if (s.prime) return { bg: '#1f6fd6', ink: '#fff', text: 'PRIME SUB' + mo, crown: true };
     return { bg: '#7b3cf0', ink: '#fff', text: 'TIER ' + (s.tier || 1) + ' SUB' + mo };
   }
-  function wrapClass(t) { return 'bbr-shadow' + (t === 'gold' ? ' bbr-glow-gold' : t === 'legend' ? ' bbr-glow-legend' : ''); }
+  function wrapClass(t) { return 'bbr-shadow' + (t === 'gold' ? ' bbr-glow-gold' : t === 'diamond' ? ' bbr-glow-diamond' : t === 'legend' ? ' bbr-glow-legend' : ''); }
 
   window.BBR = { render, back, tier, esc, wrapClass, subBand };
 })();

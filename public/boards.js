@@ -28,7 +28,7 @@ window.LB = (function () {
   .lbb .empty{position:absolute;inset:200px 0 0;text-align:center;font-size:30px;color:#c9d0d7}
   `;
   function init(o) { stage = o.stage; const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); }
-  const TC = (t) => ({ legend: '#3dff9a', gold: '#f6d77a', silver: '#d9dee4', bronze: '#e0a26a' }[t] || '#e0a26a');
+  const TC = (t) => ({ legend: '#3dff9a', diamond: '#8be9ff', gold: '#f6d77a', silver: '#d9dee4', bronze: '#e0a26a' }[t] || '#e0a26a');
   const fmt = (a, r) => (a.cat === 'cards' ? '' + r.ovr : (Math.round(r.value * 10) / 10).toLocaleString() + ' ' + a.unit);
   function show(a) {
     if (!stage) return;

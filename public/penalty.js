@@ -424,7 +424,7 @@ window.PEN = (function () {
     [0, 1].forEach((s) => {
       const mine = kicks.filter((k) => k.s === s);
       let h = '';
-      for (let j = 0; j < Math.max(5, mine.length); j++) { const k = mine[j]; h += '<div class="dot' + (k ? (k.result === 'goal' ? ' hit' : ' fail') : '') + '"></div>'; }
+      for (let j = 0; j < Math.max((data && data.need) || 5, mine.length); j++) { const k = mine[j]; h += '<div class="dot' + (k ? (k.result === 'goal' ? ' hit' : ' fail') : '') + '"></div>'; }
       const d = $('#d' + s); if (d) d.innerHTML = h;
     });
   }
@@ -447,7 +447,7 @@ window.PEN = (function () {
     $('#tm1').classList.toggle('on', s === 1);
   }
   function hexOf(c) { return /^#[0-9a-f]{6}$/i.test(c) ? c : '#3dff9a'; }
-  function keeperKit(c, acc) { return { bronze: '#e0a26a', silver: '#c9d0d8', gold: '#f6d77a', legend: acc }[c.tier] || '#ffd23f'; }
+  function keeperKit(c, acc) { return { bronze: '#e0a26a', silver: '#c9d0d8', gold: '#f6d77a', diamond: '#8be9ff', legend: acc }[c.tier] || '#ffd23f'; }
 
   function resetPositions() {
     poseTok++;
@@ -523,8 +523,8 @@ window.PEN = (function () {
       bar('<b>' + esc(a.fighters[0].display) + '</b> vs <b style="color:#ff6b6b">THE BOSS</b> · penalty shootout',
         '<b>' + esc(a.fighters[0].display) + '</b>: type <b>L</b>, <b>C</b> or <b>R</b> to shoot on your kick. AI keepers in both goals. Most goals from 5 wins. Beat him and take the bounty.');
     } else {
-    big('SHOOTOUT', a.accent, 2200);
-    bar('<b>Penalty shootout</b> · beat the AI keeper',
+    big(a.cup ? a.cup.round : 'SHOOTOUT', a.accent, 2200);
+    bar(a.cup ? '<b>' + esc(a.cup.cup) + '</b> · ' + esc(a.cup.round) + ' · best of ' + a.need + ', then sudden death' : '<b>Penalty shootout</b> · beat the AI keeper',
       'On your kick type <b>L</b>, <b>C</b> or <b>R</b>. <b>COMPOSURE</b> drops every kick and crashes in sudden death: low nerves = more misses and the keeper reads you. Chat can steady a player with bits, Kicks or Super Chats.');
     }
     SFX.play('whistle', 0.2, true); SFX.play('cheer', 0.3, 2.5);
@@ -559,7 +559,7 @@ window.PEN = (function () {
       const tok = (a.shields || [])[a.s] || 0;
       const picked = data.locks.dir ? (({ T: 'TOP ', B: 'BOTTOM ' }[data.locks.h] || '') + ({ L: 'LEFT', C: 'CENTRE', R: 'RIGHT' }[data.locks.dir])) : null;
       const kp = 'the AI keeper';
-      bar((a.teams ? '<b style="color:' + a.teams.sides[a.s].color + '">' + esc(a.teams.sides[a.s].name) + '</b> · ' : '') + (a.sd || (!a.teams && a.round > 5) ? '<b style="color:#ff4d5e">SUDDEN DEATH</b> · ' : 'Kick ' + a.round + ' · ') + '<b>' + esc(a.s === 1 && data.boss ? 'THE BOSS' : sh.display) + '</b> vs ' + esc(kp),
+      bar((a.teams ? '<b style="color:' + a.teams.sides[a.s].color + '">' + esc(a.teams.sides[a.s].name) + '</b> · ' : '') + (a.sd || (!a.teams && a.round > (data.need || 5)) ? '<b style="color:#ff4d5e">SUDDEN DEATH</b> · ' : 'Kick ' + a.round + ' · ') + '<b>' + esc(a.s === 1 && data.boss ? 'THE BOSS' : sh.display) + '</b> vs ' + esc(kp),
         '<div class="locks"><span class="lk' + (picked ? ' on' : '') + '">' + (picked ? 'AIMING ' + picked : data.boss && a.s === 1 ? 'THE BOSS IS PICKING' : 'Type L / C / R · add T or B (LT, RB)') + '</span>' +
         '<span class="lk' + (tok ? ' on' : '') + '">' + (tok ? tok + ' ON TARGET' : 'No on-target shots') + '</span>' +
         (a.must ? '<span class="lk must">MUST SCORE</span>' : '') + (myComp != null && myComp < 35 ? '<span class="lk must">NERVES!</span>' : '') + '</div>' +
@@ -842,10 +842,10 @@ window.PEN = (function () {
     const T = BBR.tier(w.tier, a.accent);
     const res = document.createElement('div');
     res.className = 'res';
-    res.innerHTML = '<div class="' + BBR.wrapClass(w.tier) + '"><div class="wcard">' + BBR.render(Object.assign({}, w, { ribbon: 'WINNER' }), { accent: a.accent }) + '</div></div>' +
-      '<div style="display:flex;flex-direction:column;gap:8px"><div class="rk">SHOOTOUT WINNER</div><div class="rn" style="font-size:' + (w.display.length <= 10 ? 96 : w.display.length <= 14 ? 72 : 56) + 'px">' + esc(w.display) + '</div>' +
+    res.innerHTML = '<div class="' + BBR.wrapClass(w.tier) + '"><div class="wcard">' + BBR.render(Object.assign({}, w, { ribbon: a.cup && a.cup.round === 'FINAL' ? 'CHAMPION' : 'WINNER' }), { accent: a.accent }) + '</div></div>' +
+      '<div style="display:flex;flex-direction:column;gap:8px"><div class="rk">' + (a.cup ? (a.cup.round === 'FINAL' ? 'WINS ' + esc(a.cup.cup).toUpperCase() : a.cup.round === 'THIRD PLACE' ? 'TAKES THIRD PLACE' : 'THROUGH TO THE NEXT ROUND') : 'SHOOTOUT WINNER') + '</div><div class="rn" style="font-size:' + (w.display.length <= 10 ? 96 : w.display.length <= 14 ? 72 : 56) + 'px">' + esc(w.display) + '</div>' +
       '<div class="rs">' + a.score[a.winner] + ' – ' + a.score[1 - a.winner] + ' vs ' + esc(l.display) + '</div>' +
-      '<div class="rr">Card boost: +' + a.rewards.win + ' to their two lowest stats. ' + esc(l.display) + ' gets +' + a.rewards.lose + ' for taking part.</div></div>';
+      '<div class="rr">' + (a.cup && a.cup.test ? 'Test cup: nothing is saved to cards.</div></div>' : 'Card boost: +' + a.rewards.win + ' to their two lowest stats. ' + esc(l.display) + ' gets +' + a.rewards.lose + ' for taking part.</div></div>');
     const colors = [a.accent, T.color, '#ffffff', '#ffb020'];
     for (let i = 0; i < 90; i++) {
       const c = document.createElement('div');

@@ -300,6 +300,8 @@ html,body{margin:0;background:transparent;overflow:hidden}
 <script src="/links.js"></script>
 <script src="/gmeter.js"></script>
 <script src="/spin.js"></script>
+<script src="/gamespin.js"></script>
+<script src="/cup.js"></script>
 <script src="/elite.js"></script>
 <script src="/stinger.js"></script>
 <script src="/kits.js"></script>
@@ -589,7 +591,7 @@ html,body{margin:0;background:transparent;overflow:hidden}
     const hd = THEME === 'heist' ? 'COAST NEWS 24' : THEME === 'quest' ? 'QUEST LOG' : THEME === 'tac' ? 'DISPATCH' : THEME === 'spy' ? 'INTEL' : 'TRAFFIC NEWS';
     if (el && el.dataset.th !== THEME) { el.remove(); el = null; }
     if (!el) { el = document.createElement('div'); el.id = 'ets-tick'; el.dataset.th = THEME; el.innerHTML = '<b>' + hd + '</b><div class="run"></div>'; stage.appendChild(el); }
-    const L = etsNews.slice(-5).reverse().concat(THEME === 'heist' ? ['BREAKING: TYPE !CARD TO SEE YOUR CREW FILE', 'POLICE BAFFLED AS CHAT KEEPS GROWING', 'SAY HI IN CHAT TO JOIN THE CREW'] : THEME === 'quest' ? ['TYPE !CARD TO SEE YOUR ADVENTURER CARD', 'SAY HI IN CHAT TO JOIN THE PARTY', 'A TRAVELLER NEVER QUESTS ALONE'] : THEME === 'tac' ? ['TYPE !CARD TO SEE YOUR OFFICER FILE', 'SAY HI IN CHAT TO JOIN THE TEAM', 'ALL UNITS: CHECK YOUR CORNERS'] : THEME === 'spy' ? ['TYPE !CARD TO SEE YOUR AGENT FILE', 'SAY HI IN CHAT TO REPORT IN', 'THIS CHANNEL IS SECURE'] : ['TYPE !CARD TO SEE YOUR CARD', 'SAY HI IN CHAT TO JOIN THE CONVOY', 'TRUCK RACE: TYPE !JOIN WHEN IT OPENS']);
+    const L = etsNews.slice(-5).reverse().concat(THEME === 'heist' ? ['BREAKING: TYPE !CARD TO SEE YOUR CREW FILE', 'POLICE BAFFLED AS CHAT KEEPS GROWING', 'SAY HI IN CHAT TO JOIN THE CREW'] : THEME === 'quest' ? ['TYPE !CARD TO SEE YOUR ADVENTURER CARD', 'SAY HI IN CHAT TO JOIN THE PARTY', 'A TRAVELLER NEVER QUESTS ALONE'] : THEME === 'tac' ? ['TYPE !CARD TO SEE YOUR OFFICER FILE', 'SAY HI IN CHAT TO JOIN THE TEAM', 'ALL UNITS: CHECK YOUR CORNERS'] : THEME === 'spy' ? ['TYPE !CARD TO SEE YOUR AGENT FILE', 'SAY HI IN CHAT TO REPORT IN', 'THIS CHANNEL IS SECURE'] : ['TYPE !CARD TO SEE YOUR CARD', 'SAY HI IN CHAT TO JOIN THE CONVOY', 'SHOOTOUT: TYPE !JOIN WHEN IT OPENS']);
     const s = L.join('  ·  ') + '  ·  ', run = el.querySelector('.run');
     if (run.dataset.s !== s) { run.dataset.s = s; run.textContent = s + s; }
   }
@@ -673,12 +675,14 @@ html,body{margin:0;background:transparent;overflow:hidden}
       if (a.type === 'playoffs') { try { drawPlayoffs(a); } catch (e) { /* ignore */ } return; }
       if (a.type === 'report') { try { reportState(); } catch (e) { /* ignore */ } return; }
       if (a.type === 'gmeter') { try { GMETER.init(stage); GMETER.event(a.where === 'own' ? Object.assign({}, a, { on: false }) : a); } catch (e) { /* ignore */ } return; }
+      if (a.type === 'cup') { try { CUP.init(stage); CUP.event(a.where === 'own' ? Object.assign({}, a, { phase: 'idle', fx: 'hide' }) : a); } catch (e) { /* ignore */ } return; }
+      if (a.type === 'gamespin') { try { GSPIN.init(stage); GSPIN.event(a); } catch (e) { /* ignore */ } return; }
       if (a.type === 'spin') { try { SPIN.init(stage); SPIN.event(a.where === 'own' ? Object.assign({}, a, { phase: 'idle' }) : a); } catch (e) { /* ignore */ } return; }
       if (a.type === 'links') { try { if (!(window.EXTRAS && EXTRAS.panic && EXTRAS.panic())) { LINKS.init(stage); LINKS.show(a); } } catch (e) { /* ignore */ } return; }
       if (a.type === 'linkscfg' || a.type === 'brb' || a.type === 'bigcam' || a.type === 'music' || a.type === 'ballon') return;
       if (a.type === 'levelup' || a.type === 'pack') { try { etsNote(a); } catch (e) { /* ignore */ } }
       if (a.type === 'bp') return BPM.event(a);
-      if (a.type === 'battle') { try { BC.ev(a); } catch (e) { /* ignore */ } return onBattle(a); }
+      if (a.type === 'battle') { try { CUP.battle(!(a.phase === 'cancel' || a.phase === 'result')); } catch (e) { /* ignore */ } try { BC.ev(a); } catch (e) { /* ignore */ } return onBattle(a); }
       if (a.type === 'screen') return SCREEN.on(a);
       if (a.type === 'challenges') return CH.state(a);
       if (a.type === 'camfx') return CAMFX.event(a);

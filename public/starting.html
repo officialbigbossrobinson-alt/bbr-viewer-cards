@@ -476,7 +476,7 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const TIER = { bronze: '#c8894f', silver: '#c9ced6', gold: '#f6d77a', legend: '#3dff9a' };
+  const TIER = { bronze: '#c8894f', silver: '#c9ced6', gold: '#f6d77a', diamond: '#8be9ff', legend: '#3dff9a' };
   const PL = { twitch: ['TW', '#b98cff'], kick: ['KICK', '#53fc18'], youtube: ['YT', '#ff6b6b'] };
   const pt = (p) => PL[p] ? '<em style="background:' + PL[p][1] + '">' + PL[p][0] + '</em>' : '';
   const sfx = (n, a, b) => { try { window.SFX && SFX.play(n, a, b); } catch (e) { /* no audio */ } };

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BBR Cup</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* v49: the cup screens as their own OBS Browser Source (1920 x 1080). Pick "Its own Browser Source" on the Penalty cup page. ?force=1 always shows it, ?sound=0 = silent. */
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}#stage{position:absolute;inset:0}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="/sfx.js"></script>
+<script src="/cup.js"></script>
+<script>
+(function () {
+  const force = /force=1/.test(location.search); let boot = null;
+  CUP.init(document.getElementById('stage')); if (/sound=0/.test(location.search)) CUP.mute(true);
+  const es = new EventSource('/events?page=cup');
+  es.onmessage = (m) => {
+    let a; try { a = JSON.parse(m.data); } catch (e) { return; }
+    if (a.type === 'reload') return location.reload();
+    if (a.type === 'hello') { if (boot && boot !== a.boot) return location.reload(); boot = a.boot; return; }
+    if (typeof a.volume === 'number') try { SFX.setVolume(a.volume); } catch (e) { /* ignore */ }
+    if (a.type === 'cup') CUP.event(force || a.where === 'own' ? a : Object.assign({}, a, { phase: 'idle', fx: 'hide' }));
+    if (a.type === 'battle') CUP.battle(!(a.phase === 'cancel' || a.phase === 'result'));
+  };
+})();
+</script>
+</body>
+</html>

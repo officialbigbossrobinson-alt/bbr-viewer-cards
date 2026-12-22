@@ -601,6 +601,11 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
 .tb-upd.ready{background:#3DD68C;border-color:#3DD68C;color:#0B1020}.tb-upd.ok{color:#3DD68C;border-color:rgba(61,214,140,.45);background:rgba(61,214,140,.08)}
 .tb-upd.busy{color:#C9D1DB;border-color:#2C333C;background:#1A1F25}.tb-upd.bad{color:#FF8F99;border-color:rgba(255,77,94,.5);background:transparent}
 .ea-warn{border:1px solid #ffb020;background:rgba(255,176,32,.08);border-radius:8px;padding:10px 12px;margin-top:10px}
+/* v49 cup + spins */
+.gs-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;margin:8px 0}.gs-tag{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 12px;border:1px solid var(--line);border-radius:8px}.gs-tag button{margin-left:auto;padding:2px 9px}
+.cp-br{display:flex;gap:16px;overflow-x:auto;padding:6px 0 10px}.cp-br>div{flex:1 0 190px;display:flex;flex-direction:column;justify-content:space-around;gap:10px}.cp-br h4{margin:0;font-size:13px;opacity:.7}
+.cp-t{border:1px solid var(--line);border-radius:8px;overflow:hidden}.cp-t.on{border-color:#f5c400}.cp-t small{display:block;padding:4px 10px 0;opacity:.7}.cp-t>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;min-height:34px}.cp-t>div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cp-t .w{font-weight:700;color:#3dff9a}.cp-t .l{opacity:.45}.cp-t button{padding:2px 8px;min-height:0;font-size:12px}
+[data-cpw][hidden],#gsPickL[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -658,10 +663,12 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
     <button data-go="squad" data-grp="game" type="button">Matchday squad</button>
     <button data-go="redcard" data-grp="game" type="button">Red card rule</button>
     <button data-go="challenges" data-grp="game" type="button">Challenges</button>
+    <button data-go="gspin" data-grp="game" type="button">Formation &amp; position spin</button>
     <button data-go="ballon" data-grp="game" type="button">Ballon d'Or</button>
     <button data-go="battles" data-grp="battles" type="button">Battles</button>
     <button data-go="boss" data-grp="battles" type="button">Beat the Boss</button>
     <button data-go="teampens" data-grp="battles" type="button">Team shootout</button>
+    <button data-go="cup" data-grp="battles" type="button">Penalty cup</button>
     <button data-go="tuning" data-grp="battles" type="button">Game tuning</button>
     <button data-go="screen" data-grp="battles" type="button">Battle screen</button>
     <button data-go="bsn" data-grp="news" type="button">News desk <i class="dot" id="bsnDot"></i></button>
@@ -851,6 +858,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
         <div class="bt-c"><b>Team shootout 2 v 2</b><span>two-a-side · about 3 minutes</span><div><button class="primary" data-hubtp="2">Start</button><button data-hubtpt="2">Test</button><a href="#" data-goto="teampens">Settings</a></div></div>
         <div class="bt-c"><b>Team shootout 3 v 3</b><span>sides take turns · about 4 minutes</span><div><button class="primary" data-hubtp="3">Start</button><button data-hubtpt="3">Test</button><a href="#" data-goto="teampens">Settings</a></div></div>
         <div class="bt-c"><b>Team shootout 5 v 5</b><span>the big one · about 7 minutes</span><div><button class="primary" data-hubtp="5">Start</button><button data-hubtpt="5">Test</button><a href="#" data-goto="teampens">Settings</a></div></div>
+        <div class="bt-c"><b>Penalty cup</b><span>1 v 1 knockout with a bracket, 3 to 32 players</span><div><button class="primary" id="hubCup">Open entries</button><a href="#" data-goto="cup">Settings</a></div></div>
         <div class="bt-c"><b>Beat the Boss</b><span>one viewer vs you</span><div><button class="primary" id="hubBoss">Open</button><a href="#" data-goto="boss">Settings</a></div></div>
       </div>
       <div class="actions"><button id="hubCancel" style="color:#ff8080">Cancel the battle that's on</button></div>
@@ -1436,7 +1444,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
     <section data-tab="viewers" class="card">
       <h2>Account links</h2>
       <p class="help">Every <code>!link</code> is logged here. To link, a viewer types <code>!link</code> on one platform, <code>!link CODE</code> on the other, then <code>!confirm OTHER-NAME</code> back on the first. If someone else grabs a code, the owner is warned and the request is cancelled. Something wrong? Open the card above and press <b>Unlink</b>.</p>
-      <div class="row"><div><label for="lkGap">Mod approval</label><select id="lkGap"><option value="0">Off: viewers link on their own</option><option value="3">Only Bronze with Legend</option><option value="2">Tiers 2 or more apart (e.g. Bronze with Gold)</option><option value="1">Any different tiers</option></select></div></div>
+      <div class="row"><div><label for="lkGap">Mod approval</label><select id="lkGap"><option value="0">Off: viewers link on their own</option><option value="4">Only Bronze with Legend</option><option value="3">Tiers 3 or more apart (e.g. Bronze with Diamond)</option><option value="2">Tiers 2 or more apart (e.g. Bronze with Gold)</option><option value="1">Any different tiers</option></select></div></div>
       <div id="lkQueue"></div>
       <div class="tablewrap" style="margin-top:12px"><table class="mini"><thead><tr><th>When</th><th>What</th><th>Card owner</th><th>Other account</th></tr></thead><tbody id="lkRows"></tbody></table></div>
     </section>
@@ -2195,6 +2203,114 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <label class="tog"><input type="checkbox" id="bbSubs"> Subs get picked first</label>
       <div class="actions"><button class="primary" id="bbSave">Save</button><button id="bbReset">New Boss season (form, record, bounty)</button></div>
     </section>
+    <section data-tab="cup" class="card">
+      <h2>Penalty cup</h2>
+      <p class="help">A 1 v 1 shootout knockout. Viewers type <b>!cup</b> to enter, the draw is made on stream, then every tie is a real shootout in your stadium until one name is left.</p>
+      <div class="actions" id="cpBtns"></div>
+      <p class="state" id="cpMsg" role="status" aria-live="polite"></p>
+      <div id="cpNow"></div>
+    </section>
+    <section data-tab="cup" class="card">
+      <h2>How it fits in your stream</h2>
+      <p class="help">Pick one to fill in the settings, then change anything you like below.</p>
+      <div class="bt-grid" id="cpPlans"></div>
+      <p class="help" id="cpEst"></p>
+    </section>
+    <section data-tab="cup" class="card" id="cpForm">
+      <h2>Settings</h2>
+      <h3>Name and look</h3>
+      <div class="cc-grid">
+        <label>Name <input data-cp="name" maxlength="28"></label>
+        <label>Line under the name <input data-cp="sub" maxlength="48" placeholder="1 v 1 penalty shootout"></label>
+        <label>Prize (shown on screen) <input data-cp="prize" maxlength="60" placeholder="Leave empty for none"></label>
+        <label>Look <select data-cp="look"></select></label>
+        <label>Trophy <select data-cp="trophy"><option value="cup">Cup</option><option value="shield">Shield</option><option value="boot">Boot</option><option value="star">Star</option></select></label>
+        <label>Main colour <span style="display:flex;gap:8px"><input type="color" id="cpCol" style="width:60px"><button type="button" id="cpColOff">Use the look's own</button></span></label>
+      </div>
+      <h3>Players</h3>
+      <div class="cc-grid">
+        <label>Players in the bracket (3 to 32) <input data-cp="size" type="number" min="3" max="32"></label>
+        <label>Who gets in <select data-cp="pick"><option value="first">First to type !cup</option><option value="draw">Anyone can enter, names are drawn</option></select></label>
+        <label>Who plays who <select data-cp="seed"><option value="random">Random draw</option><option value="rating">By card rating: the best meet late</option></select></label>
+        <label>Entries stay open (minutes) <input data-cp="joinMins" type="number" min="1" max="120"></label>
+      </div>
+      <label class="tog"><input type="checkbox" data-cp="subsFirst"> <span>When names are drawn, subs are picked first</span></label>
+      <h3>Matches</h3>
+      <div class="cc-grid">
+        <label>Kicks each <select data-cp="kicks"><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+        <label>Kicks each in the final <select data-cp="finalKicks"><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+        <label>When ties are played <select data-cp="pace"><option value="timer">Every few minutes</option><option value="game">After each of my games (when I log W / D / L)</option><option value="manual">Only when I press Next tie</option></select></label>
+        <label data-cpw="timer">Minutes between ties (0 = back to back) <input data-cp="gapMins" type="number" min="0" max="60"></label>
+        <label data-cpw="game">Ties after each game <input data-cp="perGame" type="number" min="1" max="8"></label>
+      </div>
+      <label class="tog"><input type="checkbox" data-cp="ready"> <span>Ready check: both players type <b>!ready</b> first</span></label>
+      <div class="cc-grid">
+        <label>Time to type !ready (seconds) <input data-cp="readySecs" type="number" min="15" max="180"></label>
+        <label>If someone isn't there <select data-cp="noShow"><option value="walkover">The other one goes through</option><option value="play">Play it anyway (no pick = a miss)</option></select></label>
+      </div>
+      <label class="tog"><input type="checkbox" data-cp="third"> <span>Third place match, just before the final</span></label>
+      <label class="tog"><input type="checkbox" data-cp="boosts"> <span>Bits, Kicks and Super Chats can buy on-target shots. Off = card and nerve only, the fairest cup.</span></label>
+      <h3>Rewards and screens</h3>
+      <div class="cc-grid">
+        <label>Card points for the champion <input data-cp="winPts" type="number" min="0" max="20"></label>
+        <label>Extra card points per tie won <input data-cp="roundPts" type="number" min="0" max="5"></label>
+        <label>Bracket stays up (seconds) <input data-cp="bracketSecs" type="number" min="5" max="40"></label>
+        <label>Where the cup screens show <select data-cp="where"><option value="overlay">In the BBR overlay</option><option value="own">Its own Browser Source (/cup)</option></select></label>
+      </div>
+      <label class="tog"><input type="checkbox" data-cp="strip"> <span>Small strip at the top: next tie and countdown</span></label>
+      <label class="tog"><input type="checkbox" data-cp="holdBattles"> <span>Hold the automatic battles while a cup is on</span></label>
+      <label class="tog"><input type="checkbox" data-cp="chat"> <span>Chat messages</span></label>
+      <label class="tog"><input type="checkbox" data-cp="ticker"> <span>Put the winner on the news ticker</span></label>
+      <p class="state" id="cpSaved" role="status" aria-live="polite"></p>
+    </section>
+    <section data-tab="cup" class="card">
+      <h2>Past winners</h2>
+      <div id="cpHist"></div>
+    </section>
+
+    <section data-tab="gspin" class="card">
+      <h2>Formation and position spin</h2>
+      <p class="help">A viewer buys the Power-up, the wheel lands on one of FC 27's formations or positions, and you have to play it.</p>
+      <div class="cc-grid">
+        <label>Reward that spins a formation <select id="gsLinkF"></select></label>
+        <label>Reward that spins a position <select id="gsLinkP"></select></label>
+      </div>
+      <p class="help">Not in the list? Type its exact name:</p>
+      <div class="actions"><input id="gsNew" maxlength="60" placeholder="e.g. Change my formation" aria-label="Reward name" style="flex:1 1 240px"><button type="button" id="gsAddF">Use for formation</button><button type="button" id="gsAddP">Use for position</button></div>
+      <p class="help">Power-ups only show in the list after someone has bought them once, so type the name for a new one. A reward with "formation" or "change position" in its name links by itself.</p>
+      <div class="actions"><button class="primary" data-gsa="start:formation">Spin a formation</button><button data-gsa="respin:formation">Spin formation again</button><button data-gsa="test:formation">Test</button></div>
+      <div class="actions"><button class="primary" data-gsa="start:position">Spin a position</button><button data-gsa="respin:position">Spin position again</button><button data-gsa="test:position">Test</button><button data-gsa="stop:formation">Stop</button></div>
+      <p class="state" id="gsMsg" role="status" aria-live="polite"></p>
+    </section>
+    <section data-tab="gspin" class="card" id="gsForm">
+      <h2>Already in use</h2>
+      <div class="cc-grid">
+        <label>If the wheel would land on one you're already using <select data-gs="same"><option value="skip">Leave it off the wheel</option><option value="respin">Let it land, then spin again on screen</option></select></label>
+        <label>Formation you're using now <select id="gsUse"></select></label>
+        <label>Position spins are for <select data-gs="who"><option value="me">Me</option><option value="squad">A random player from tonight's team sheet</option><option value="typed">The team sheet player they type (me if it's not a name on it)</option><option value="pick">One player I choose</option></select></label>
+        <label id="gsPickL">Player <input data-gs="player" maxlength="30"></label>
+      </div>
+      <label class="tog"><input type="checkbox" data-gs="taken"> <span>Positions other players already have are off the wheel too</span></label>
+      <h3>Positions in use now</h3>
+      <div id="gsPos"></div>
+      <div class="actions"><input id="gsPn" placeholder="Player" maxlength="30" aria-label="Player"><select id="gsPp" aria-label="Position"></select><button type="button" id="gsPa">Set</button></div>
+      <h3>Timing</h3>
+      <div class="cc-grid">
+        <label>Formation spin (seconds) <input data-gs="formation.secs" type="number" min="3" max="30"></label>
+        <label>Formation lasts (games, 0 = until changed) <input data-gs="formation.games" type="number" min="0" max="20"></label>
+        <label>Position spin (seconds) <input data-gs="position.secs" type="number" min="3" max="30"></label>
+        <label>Position lasts (games, 0 = until changed) <input data-gs="position.games" type="number" min="0" max="20"></label>
+        <label>Result stays up (seconds) <input data-gs="hold" type="number" min="3" max="60"></label>
+      </div>
+      <label class="tog"><input type="checkbox" data-gs="tracker"> <span>Add it to the challenge tracker</span></label>
+      <label class="tog"><input type="checkbox" data-gs="chat"> <span>Say the result in chat</span></label>
+      <label class="tog"><input type="checkbox" data-gs="sounds"> <span>Sounds</span></label>
+      <h3>On the formation wheel <button type="button" id="gsAll">All on</button></h3>
+      <div class="gs-list" id="gsLF"></div>
+      <h3>On the position wheel</h3>
+      <div class="gs-list" id="gsLP"></div>
+      <p class="state" id="gsSaved" role="status" aria-live="polite"></p>
+    </section>
     <section data-tab="teampens" class="card">
       <h2>Team shootout (3 v 3 / 5 v 5)</h2>
       <p class="help">Viewers join a side, sides take turns like a real shootout, AI keeper in goal. Shooters type L / C / R on their kick. Empty slots get bench players, then the AI, so it always starts. Same battle slot as the other battles: no battle timer or replay can start in the middle of it.</p>
@@ -2903,6 +3019,7 @@ document.querySelectorAll('[data-hub]').forEach((b) => { b.onclick = async () =>
 document.querySelectorAll('[data-hubt]').forEach((b) => { b.onclick = async () => { const r = await post('/api/battle', { action: 'test', mode: b.dataset.hubt }); hubSay(r, 'Test started'); }; });
 document.querySelectorAll('[data-hubtp]').forEach((b) => { b.onclick = async () => hubSay(await post('/api/teampens', { open: { size: +b.dataset.hubtp } }), 'Open: chat types !join'); });
 document.querySelectorAll('[data-hubtpt]').forEach((b) => { b.onclick = async () => hubSay(await post('/api/teampens', { test: { size: +b.dataset.hubtpt } }), 'Test started'); });
+$('hubCup').onclick = async () => hubSay(await post('/api/cup', { action: 'open' }), 'Cup entries are open: chat types !cup');
 $('hubBoss').onclick = async () => hubSay(await post('/api/boss', { start: true }), 'Beat the Boss is open');
 $('hubCancel').onclick = async () => hubSay(await post('/api/battle', { action: 'cancel' }), 'Cancelled');
 document.querySelectorAll('[data-goto]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); showTab(a.dataset.goto); }; });
@@ -3653,7 +3770,7 @@ async function loadRewards(d) {
         '<small style="color:' + (r.edited ? '#ffb020' : '#7dffb8') + '">' + esc(r.why) + '</small></div>' +
         (x.live ? '<span class="rw-live">ON SCREEN NOW · ' + esc(x.liveLeft) + '</span>' : '') + '</div>' +
       '<div class="rw-g">' +
-        fld('What it does', sel('action', [['challenge', 'Challenge'], ['camera', 'Camera effect'], ['alert', 'Alert only'], ['none', 'Nothing (Tangia plays it)']], r.action)) +
+        fld('What it does', sel('action', [['challenge', 'Challenge'], ['camera', 'Camera effect'], ['alert', 'Alert only'], ['formation', 'Formation spin'], ['position', 'Position spin'], ['none', 'Nothing (Tangia plays it)']], r.action)) +
         (cam ? fld('Effect', '<select data-f="fx">' + camOpts(r.fx) + '</select>') : '') +
         (r.action !== 'none' ? fld('Name on screen', '<input data-f="name" value="' + esc(r.name || '') + '">', 'wide') : '') +
         (ch ? fld('How many', '<input data-f="amount" type="number" min="1" max="99" value="' + (r.amount || 1) + '">', 'sm') + fld('Of what', '<select data-f="unit">' + unitOpts(r.unit) + '</select>') + fld('Bought again', sel('again', [['add', 'Adds more'], ['new', 'New challenge']], r.again === 'new' ? 'new' : 'add')) : '') +
@@ -4166,6 +4283,85 @@ $('tpEnd').onclick = async () => { if (await ask('End the team shootout now? Nob
 $('tpSave').onclick = async () => { TP.set = 0; const r = await post('/api/teampens', { settings: { size: +$('tpSize').value, make: $('tpMake').value, order: $('tpOrder').value, joinSecs: +$('tpJoin').value, clubs: [$('tpClub0').value, $('tpClub1').value], subsFirst: $('tpSubs').checked, boosts: $('tpBoosts').checked, ticker: $('tpTicker').checked, rotate: $('tpRotate').checked, winPts: $('tpWin').value, goalPts: $('tpGoal').value, losePts: $('tpLose').value, mvpDouble: $('tpMvp').checked } }); $('tpSaved').textContent = 'Saved'; loadTp(r); };
 setInterval(() => { if (document.querySelector('[data-tab="teampens"]:not(.hide)')) { loadTp(); loadP3(); } }, 1500);
 
+// ---------- v49 penalty cup ----------
+const CP = { d: null, sig: '' };
+const cpTime = (m) => m == null ? '' : m < 90 ? m + ' minutes' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
+const CP_PLANS = [
+  ['Quick cup', 'Eight players, back to back. One sitting, a good way to end a stream.', { size: 8, kicks: 3, finalKicks: 5, pace: 'timer', gapMins: 0, joinMins: 5, ready: true, readySecs: 45 }],
+  ['All-stream cup', 'Sixteen players, a tie every 6 minutes while you play. People stay to see how far they get.', { size: 16, kicks: 3, finalKicks: 5, pace: 'timer', gapMins: 6, joinMins: 15, ready: true, readySecs: 60 }],
+  ['Between my games', 'Eight players, two ties after each FC 27 result, so nothing pops up while you play.', { size: 8, kicks: 3, finalKicks: 5, pace: 'game', perGame: 2, joinMins: 10, ready: true, readySecs: 60 }],
+  ['Big night', 'Thirty-two players, ties 1 minute apart, third place match. The cup is the stream.', { size: 32, kicks: 3, finalKicks: 5, pace: 'timer', gapMins: 1, joinMins: 15, ready: true, readySecs: 40, third: true }]
+];
+async function cpDo(b) { const r = await post('/api/cup', b).catch(() => ({ error: 'The app is restarting. Try again.' })); if (r.phase) loadCup(r); return r; }
+const cpAct = async (action, x) => { const r = await cpDo(Object.assign({ action }, x || {})); $('cpMsg').innerHTML = r.error ? err(r.error) : esc(r.msg || ''); };
+const cpEl = () => Array.from(document.querySelectorAll('[data-cp]'));
+async function cpSave(o) { const r = await cpDo({ settings: o }); $('cpSaved').innerHTML = r.error ? err(r.error) : 'Saved'; cpFill(r.settings, true); }
+function cpFill(S, force) {
+  if (!S) return; const lk = document.querySelector('[data-cp="look"]'); if (!lk.options.length) lk.innerHTML = Object.entries(CP.d.looks).map(([k, n]) => '<option value="' + k + '">' + esc(n) + '</option>').join('');
+  cpEl().forEach((e) => { if (e === document.activeElement && !force) return; const v = S[e.dataset.cp]; if (e.type === 'checkbox') e.checked = !!v; else if (String(e.value) !== String(v)) e.value = v; });
+  $('cpCol').value = S.colour || '#f2c14e'; $('cpColOff').disabled = !S.colour;
+  document.querySelectorAll('[data-cpw]').forEach((e) => { e.hidden = e.dataset.cpw !== S.pace; });
+}
+async function loadCup(d) {
+  d = d || await fetch('/api/cup').then((x) => x.json()).catch(() => null); if (!d || !d.settings) return; const first = !CP.d; CP.d = d; const S = d.settings, E = d.E, P = d.phase, n = (k) => esc((E[k] || {}).n || '?');
+  if (first) cpFill(S, true);
+  const B = (a, t, c) => '<button data-cpa="' + a + '"' + (c ? ' class="' + c + '"' : '') + '>' + t + '</button>';
+  const btns = P === 'idle' ? B('open', 'Open entries', 'primary') + B('test', 'Test with made-up players') : P === 'done' ? B('open', 'Open a new cup', 'primary') + B('show', 'Show the bracket') + B('cancel', 'Clear') : P === 'join' ? B('draw', 'Make the draw now', 'primary') + B('cancel', 'Cancel the cup') :
+    B('next', d.cur && d.cur.phase === 'ready' ? 'Kick off now' : 'Play the next tie now', 'primary') + B('show', 'Show the bracket') + B('pause', P === 'paused' ? 'Carry on' : 'Pause') + B('delay', 'Next tie 5 min later') + B('cancel', 'Cancel the cup');
+  const left = (t) => { const s = Math.max(0, Math.round((t - (d.now || Date.now())) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  let h = '';
+  if (P === 'join') h = '<p><b>Entries are open.</b> ' + d.count + (S.pick === 'first' ? ' of ' + S.size : '') + ' in, closes in ' + left(d.joinEndsAt) + '.</p><div class="gs-list">' + d.entrants.map((e) => '<span class="gs-tag">' + esc(e.display) + ' <small>' + e.ovr + '</small> <button data-cpr="' + esc(e.key) + '" aria-label="Take ' + esc(e.display) + ' out">✕</button></span>').join('') + '</div><div class="actions"><input id="cpAdd" placeholder="Add by name (kick:name, youtube:name)" aria-label="Add a player"><button id="cpAddB">Add</button></div>';
+  else if (d.rounds.length) {
+    const line = d.cur ? (d.cur.phase === 'play' ? 'Playing now: ' : 'Waiting for !ready: ') : P === 'paused' ? 'Paused. Next: ' : P === 'draw' ? 'The draw is on screen. First: ' : 'Next: ', t0 = d.cur ? d.rounds.flat().concat(d.third || []).find((t) => t && t.id === d.cur.id) : d.next;
+    h = P === 'done' ? '<p><b>' + n(d.champion) + ' won the cup.</b></p>' : '<p><b>' + line + '</b>' + (t0 ? n(t0.a) + ' v ' + n(t0.b) : '') + (!d.cur && P === 'running' && d.pace === 'timer' && d.nextAt ? ' in ' + left(d.nextAt) : !d.cur && d.pace === 'game' && !d.owed ? ', after your next result' : '') + '. ' + d.left + ' ties left.</p>';
+    h += '<div class="cp-br">' + d.rounds.map((r, i) => '<div><h4>' + esc(d.names[i][0] + d.names[i].slice(1).toLowerCase()) + '</h4>' + r.concat(i === d.rounds.length - 1 && d.third ? [d.third] : []).map((t) => '<div class="cp-t' + (t.live ? ' on' : '') + '">' + (t.id === 'T3' ? '<small>Third place</small>' : '') + ['a', 'b'].map((k) => { const key = t[k], can = key && t.a && t.b && !t.w && !t.live; return '<div class="' + (t.w ? (t.w === key ? 'w' : 'l') : '') + '"><span>' + (key ? n(key) : t.bye ? 'bye' : '–') + '</span>' + (t.s ? '<b>' + t.s[k === 'a' ? 0 : 1] + '</b>' : can ? '<button data-cpg="' + t.id + '" data-k="' + esc(key) + '" title="Put them through without playing">through</button>' : '') + '</div>'; }).join('') + '</div>').join('') + '</div>').join('') + '</div>';
+    if (d.missed && d.missed.length) h += '<p class="help">Not drawn this time: ' + d.missed.map(esc).join(', ') + '</p>';
+  }
+  const sig = btns + h; if (sig !== CP.sig && !(document.activeElement && document.activeElement.id === 'cpAdd' && document.activeElement.value)) { CP.sig = sig; $('cpBtns').innerHTML = btns; $('cpNow').innerHTML = h; }
+  const e = d.estimate; $('cpEst').innerHTML = 'With your settings: <b>' + e.players + ' players, ' + e.ties + ' ties of about ' + Math.max(1, Math.round(e.tieSecs / 60 * 2) / 2) + ' minutes</b>. ' + (e.totalMins != null ? 'From opening entries to the trophy: <b>about ' + cpTime(e.totalMins) + '</b>, with ' + cpTime(e.playMins) + ' of shootouts on screen.' : e.games != null ? 'That\'s <b>' + e.games + ' of your games</b>, with ' + cpTime(e.playMins) + ' of shootouts on screen.' : cpTime(e.playMins) + ' of shootouts, whenever you press the button.');
+  if (!$('cpPlans').innerHTML) { $('cpPlans').innerHTML = CP_PLANS.map((p, i) => '<div class="bt-c"><b>' + p[0] + '</b><span>' + p[1] + '</span><div><button data-cpp="' + i + '">Use this</button></div></div>').join(''); }
+  $('cpHist').innerHTML = d.history.length ? d.history.map((x) => '<p><b>' + esc(x.champion) + '</b> won ' + esc(x.name) + (x.score ? ' ' + Math.max(...x.score) + '-' + Math.min(...x.score) : '') + (x.runnerUp ? ' against ' + esc(x.runnerUp) : '') + ' · ' + x.players + ' players · ' + new Date(x.at).toLocaleDateString('en-GB') + '</p>').join('') : '<p class="help">Nobody yet. The first champion shows here.</p>';
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-cpa],[data-cpr],[data-cpg],[data-cpp],#cpAddB'); if (!b) return;
+  if (b.id === 'cpAddB') { const v = $('cpAdd').value; $('cpAdd').value = ''; return cpAct('add', { name: v }); }
+  if (b.dataset.cpp) { await cpSave(CP_PLANS[+b.dataset.cpp][2]); $('cpMsg').textContent = CP_PLANS[+b.dataset.cpp][0] + ': settings filled in'; return; }
+  if (b.dataset.cpr) return cpAct('remove', { key: b.dataset.cpr });
+  if (b.dataset.cpg) { if (await ask('Put this player through without playing the tie?')) cpAct('give', { id: b.dataset.cpg, key: b.dataset.k }); return; }
+  if (b.dataset.cpa === 'cancel' && CP.d && CP.d.phase !== 'done' && !await ask('Cancel the cup? Nobody wins it.')) return;
+  cpAct(b.dataset.cpa);
+});
+$('cpForm').addEventListener('change', (e) => { const k = e.target.dataset.cp; if (k) cpSave({ [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }); else if (e.target.id === 'cpCol') cpSave({ colour: e.target.value }); });
+$('cpColOff').onclick = () => cpSave({ colour: '' });
+setInterval(() => { if (document.querySelector('[data-tab="cup"]:not(.hide)')) loadCup(); }, 1500);
+
+// ---------- v49 formation + position spin ----------
+const GS = { d: null };
+async function gsDo(b, where) { const r = await post('/api/gamespin', b).catch(() => ({ error: 'The app is restarting. Try again.' })); $(where || 'gsSaved').innerHTML = r.error ? err(r.error) : esc(r.msg || ''); if (r.settings) loadGs(r); return r; }
+async function loadGs(d) {
+  d = d || await fetch('/api/gamespin').then((x) => x.json()).catch(() => null); if (!d || !d.settings) return; GS.d = d; const S = d.settings, act = document.activeElement;
+  for (const [id, k] of [['gsLinkF', 'formation'], ['gsLinkP', 'position']]) if (act !== $(id)) $(id).innerHTML = '<option value="">Nothing: I press the button</option>' + d.rewards.map((x) => '<option value="' + esc(x.key) + '"' + (x.action === k ? ' selected' : '') + '>' + esc(x.title) + (x.kind === 'powerup' ? ' (Power-up)' : '') + '</option>').join('');
+  document.querySelectorAll('[data-gs]').forEach((e) => { if (e === act) return; const v = e.dataset.gs.split('.').reduce((o, k) => o[k], S); if (e.type === 'checkbox') e.checked = !!v; else e.value = v; });
+  $('gsPickL').hidden = S.who !== 'pick';
+  if (act !== $('gsUse')) $('gsUse').innerHTML = '<option value="">Not set</option>' + d.formations.map((f) => '<option' + (d.using.formation.pick === f.name ? ' selected' : '') + '>' + f.name + '</option>').join('');
+  $('gsPos').innerHTML = d.using.positions.length ? '<div class="gs-list">' + d.using.positions.map((x) => '<span class="gs-tag">' + esc(x.player) + ' <b>' + x.pick + '</b>' + (x.left ? ' <small>' + x.left + ' game' + (x.left > 1 ? 's' : '') + '</small>' : '') + ' <button data-gsx="' + esc(x.player) + '" aria-label="Clear">✕</button></span>').join('') + '</div>' : '<p class="help">None set.</p>';
+  if (!$('gsPp').options.length) $('gsPp').innerHTML = d.positions.map((p) => '<option value="' + p.id + '">' + p.id + '</option>').join('');
+  const L = (k, A) => A.map((n) => '<label class="tog"><input type="checkbox" data-gsl="' + k + '" value="' + n[0] + '"' + (S[k].off.includes(n[0]) ? '' : ' checked') + '> <span>' + n[1] + '</span></label>').join('');
+  if (!(act && act.dataset && act.dataset.gsl)) { $('gsLF').innerHTML = L('formation', d.formations.map((f) => [f.name, f.name])); $('gsLP').innerHTML = L('position', d.positions.map((p) => [p.id, p.id + ' · ' + p.name])); }
+}
+document.querySelectorAll('[data-gsa]').forEach((b) => { b.onclick = () => { const [action, kind] = b.dataset.gsa.split(':'); gsDo({ action, kind }, 'gsMsg'); }; });
+$('gsLinkF').onchange = (e) => { e.target.blur(); gsDo({ link: { kind: 'formation', key: e.target.value } }, 'gsMsg'); }; $('gsLinkP').onchange = (e) => { e.target.blur(); gsDo({ link: { kind: 'position', key: e.target.value } }, 'gsMsg'); };
+const gsAdd = (kind) => { const t = $('gsNew').value.trim(); if (!t) { $('gsMsg').textContent = 'Type the reward\'s name first'; return; } $('gsNew').value = ''; gsDo({ link: { kind, title: t } }, 'gsMsg'); };
+$('gsAddF').onclick = () => gsAdd('formation'); $('gsAddP').onclick = () => gsAdd('position');
+$('gsUse').onchange = (e) => { e.target.blur(); gsDo({ using: { kind: 'formation', pick: e.target.value } }); };
+$('gsPa').onclick = () => gsDo({ using: { kind: 'position', player: $('gsPn').value, pick: $('gsPp').value } });
+$('gsAll').onclick = () => gsDo({ settings: { formation: { off: [] } } });
+$('gsPos').onclick = (e) => { const b = e.target.closest('[data-gsx]'); if (b) gsDo({ using: { kind: 'position', player: b.dataset.gsx, pick: '' } }); };
+$('gsForm').addEventListener('change', (e) => {
+  const t = e.target; if (t.dataset.gsl) { const k = t.dataset.gsl, off = Array.from(document.querySelectorAll('[data-gsl="' + k + '"]')).filter((x) => !x.checked).map((x) => x.value); t.blur(); return gsDo({ settings: { [k]: { off } } }); }
+  if (!t.dataset.gs) return; const v = t.type === 'checkbox' ? t.checked : t.type === 'number' ? +t.value : t.value, [a, b] = t.dataset.gs.split('.'); t.blur(); gsDo({ settings: b ? { [a]: { [b]: v } } : { [a]: v } }).then((r) => { if (!r.error) $('gsSaved').textContent = 'Saved'; });
+});
+
 // ---- teeth: learn the colour of your teeth ----
 let thLearning = false;
 $('thLearn').onclick = async () => { await thPic(); thLearning = true; $('thState').textContent = 'Now click on your teeth in the picture'; };
@@ -4324,7 +4520,7 @@ const GLOSSARY = {
   'linked': 'One person\'s Twitch, Kick and YouTube accounts joined into one card, so everything adds up together.',
   'MVP': 'Most valuable player: the viewer who did the most for the stream tonight.',
   'sudden death': 'After 5 kicks each with the scores level, it goes kick-for-kick until one scores and the other misses.',
-  'tier': 'Card level from the rating: Bronze, Silver 65+, Gold 75+, Legend 90+.',
+  'tier': 'Card level from the rating: Bronze, Silver 65+, Gold 75+, Diamond 83+, Legend 90+.',
   'auto-fix': 'Safe automatic repairs: reconnecting chat and OBS, resetting a stuck battle, putting your OBS scene back.',
 };
 const glossRe = new RegExp('\\b(' + Object.keys(GLOSSARY).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b', 'i');
@@ -4822,6 +5018,8 @@ function showTab(t) {
   if (t === 'squad') { loadSquad(); viewerList(); }
   if (t === 'boss') loadBoss();
   if (t === 'teampens') { loadTp(); loadP3(); }
+  if (t === 'cup') loadCup();
+  if (t === 'gspin') loadGs();
   if (t === 'onscreen') { loadChatCfg(); loadGfx(); }
   if (t === 'settings') loadBots(); if (t === 'settings') loadGate();
   if (t === 'extras') loadExtras();

@@ -6,7 +6,7 @@
 (function () {
   let stage = null, fighters = [], lt = null, ltT = null;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const TIER = { bronze: '#e0a26a', silver: '#c9d0d8', gold: '#f6d77a' };
+  const TIER = { bronze: '#e0a26a', silver: '#c9d0d8', gold: '#f6d77a', diamond: '#8be9ff' };
   const CSS = `
   .bcs{position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden;font-family:'Barlow Condensed',sans-serif;color:#fff}
   .bcs .w1,.bcs .w2,.bcs .w3{position:absolute;top:-10%;bottom:-10%;width:140%;left:-20%;transform:skewX(-14deg) translateX(-120%)}
@@ -34,9 +34,9 @@
   function sting(a) {
     const names = (a.fighters || []).map((f) => f.display);
     const el = document.createElement('div'); el.className = 'bcs'; el.style.setProperty('--acc', a.accent || acc());
-    const title = a.label || (a.mode === 'race' ? 'BBR HAULAGE CUP' : a.mode === 'arc' ? 'QUEEN RAID' : 'PENALTY SHOOTOUT');
+    const title = a.cup ? a.cup.round : a.label || (a.mode === 'race' ? 'BBR HAULAGE CUP' : a.mode === 'arc' ? 'QUEEN RAID' : 'PENALTY SHOOTOUT');
     const vs = names.length === 2 ? esc(names[0]) + '<i>VS</i>' + esc(names[1]) : names.length ? esc(names.slice(0, 8).join(' · ')) + (names.length > 8 ? ' +' + (names.length - 8) : '') : '';
-    el.innerHTML = '<div class="w1"></div><div class="w3"></div><div class="ct"><div class="sh">BBR</div><div class="k">LIVE ON BBR</div><div class="t">' + esc(title) + '</div>' + (vs ? '<div class="vs">' + vs + '</div>' : '') + '</div>';
+    el.innerHTML = '<div class="w1"></div><div class="w3"></div><div class="ct"><div class="sh">BBR</div><div class="k">' + (a.cup ? esc(a.cup.cup) : 'LIVE ON BBR') + '</div><div class="t">' + esc(title) + '</div>' + (vs ? '<div class="vs">' + vs + '</div>' : '') + '</div>';
     stage.appendChild(el);
     const ease = 'cubic-bezier(.7,0,.25,1)';
     el.querySelector('.w1').animate([{ transform: 'skewX(-14deg) translateX(-120%)' }, { transform: 'skewX(-14deg) translateX(0)', offset: 0.18 }, { transform: 'skewX(-14deg) translateX(0)', offset: 0.82 }, { transform: 'skewX(-14deg) translateX(120%)' }], { duration: 2600, easing: ease, fill: 'forwards' });
@@ -67,7 +67,7 @@
     if (a.phase === 'cancel') { if (lt) { lt.remove(); lt = null; } return; }
     if (a.mode === 'shootout' && a.phase === 'aim' && fighters[a.s]) {
       const f = fighters[a.s], comp = Array.isArray(a.comp) ? a.comp[a.s] : null, n = Math.floor(((a.kicks || []).length) / 2) + 1;
-      lower(card(f) + '<div class="m"><small>' + (a.sd ? 'SUDDEN DEATH' : 'KICK ' + Math.min(n, 5) + ' OF 5') + ' · ' + (a.score ? a.score[0] + '–' + a.score[1] : '') + '</small><b>' + esc(String(f.display).toUpperCase()) + '</b></div>' +
+      lower(card(f) + '<div class="m"><small>' + (a.sd ? 'SUDDEN DEATH' : 'KICK ' + Math.min(n, a.need || 5) + ' OF ' + (a.need || 5)) + ' · ' + (a.score ? a.score[0] + '–' + a.score[1] : '') + '</small><b>' + esc(String(f.display).toUpperCase()) + '</b></div>' +
         (comp != null ? '<div class="x">COMPOSURE<b>' + Math.round(comp) + '</b><div class="cm"><i style="width:' + Math.max(0, Math.min(100, comp)) + '%"></i></div></div>' : ''), '', 6500, TIER[f.tier] || acc());
       return;
     }

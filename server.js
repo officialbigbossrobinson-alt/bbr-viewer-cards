@@ -18,7 +18,7 @@ const TU = require('./lib/tuning');
 const { OBS } = require('./lib/obs');
 const { Diag } = require('./lib/diag');
 const { BSN, BSN_IMAGES, normTokens, fillStory, LEFTOVER_RE } = require('./lib/bsn');
-const APP_VERSION = '48';
+const APP_VERSION = '49';
 const ARCX = require('./lib/arc');
 const RLX = require('./lib/race');
 const BTX = require('./lib/battle');
@@ -46,6 +46,12 @@ function clubs46(c) {
   try { if (c.starting && gone(c.starting.tonight)) c.starting.tonight = ''; } catch (e) { /* ignore */ }
   return true;
 }
+// v49: the Diamond tier. Cards that were already 83+ keep their rating (they skip Diamond's days / streams rule), nobody drops.
+function tiers49() {
+  const m = store.data.meta || (store.data.meta = {}); if (m.tiers49) return 0; m.tiers49 = 1; let n = 0;
+  for (const v of Object.values(store.data.viewers || {})) { try { S.migrate(v); if (!v.isBroadcaster && S.rawStats(v, R, Date.now()).ovr >= 83) { v.dKeep = true; n++; } } catch (e) { /* skip */ } }
+  store.save(); return n;
+}
 if (clubs46(cfg)) { try { saveCfg(); } catch (e) { /* first run: saved later */ } }
 let TV = TU.apply(cfg);   // game tuning from the settings page
 // card rules: config.json "rules" plus Game tuning > Viewer cards
@@ -53,6 +59,7 @@ const rulesNow = () => S.mergeRules(Object.assign({}, cfg.rules, { cards: TV.car
 let R = rulesNow();
 
 const store = new Store(path.join(DATA, 'viewers.json'));
+{ const n = tiers49(); if (n) console.log('[tiers] ' + n + ' cards start in the new Diamond tier'); }   // v49
 const twitch = new Twitch(cfg, saveCfg, PORT);
 const kick = new Kick(cfg, saveCfg, PORT, DATA);
 const youtube = new YouTube(cfg, saveCfg, PORT);
@@ -508,7 +515,7 @@ function nextInfo() {
   const mode = chooseMode(null, true);
   const teamNext = mode === 'shootout' && tpS().rotate && lastShootKind !== 'team';
   return { type: 'nextBattle', inMs: nextInMs(), mode, label: teamNext ? tpS().size + ' v ' + tpS().size + ' SHOOTOUT' : (BTX.MODES[mode] || {}).label || '', paused: !!cfg.battlesPaused, enabled: cfg.battlesEnabled !== false && !battlesOff(), off: battlesOff(),
-    live: isLive(), running: battle.phase !== 'idle', show: cfg.showNextTimer !== false };
+    live: isLive(), running: battle.phase !== 'idle', show: cfg.showNextTimer !== false && !(typeof cupReady !== 'undefined' && cup.blocksBattles()) };
 }
 function pushNext() { push(nextInfo()); }
 // ---------- undo panel: the last things you pressed, each with an Undo (only the newest of each kind can be undone) ----------
@@ -554,6 +561,7 @@ setInterval(() => {
       liveMs = 0; lastBattleLive = 0;   // new stream: first battle after one full interval
       try { autoBackup('start of stream ' + ((M0.streamNo || 0) + 1)); } catch (e) { /* ignore */ }
       M0.streamNo = (M0.streamNo || 0) + 1;
+      try { gameSpin.newStream(); } catch (e) { /* ignore */ }
       if (cfg.lbStart) setTimeout(() => { try { showLb('cards', 'all', 20, 30); } catch (e) { /* ignore */ } }, 90000);
     }
     store.save();
@@ -567,8 +575,8 @@ setInterval(() => {
   wasLive = live;
   if (live) {
     liveMs += 5000;
-    if (cfg.battlesPaused || battle.phase !== 'idle' || sceneHeld || replay.playing || replay.busy) lastBattleLive += 5000;   // paused, or a battle is on: the clock waits
-    if (!battlesOff() && !cfg.battlesPaused && !sceneHeld && !(raidNight && raidNight.blocksBattles()) && cfg.battlesEnabled !== false && battle.phase === 'idle' && !replay.playing && !replay.busy && liveMs - lastBattleLive >= battleInterval()) startBattle();
+    if (cfg.battlesPaused || battle.phase !== 'idle' || sceneHeld || replay.playing || replay.busy || cup.blocksBattles()) lastBattleLive += 5000;   // paused, or a battle is on: the clock waits
+    if (!battlesOff() && !cfg.battlesPaused && !sceneHeld && !(raidNight && raidNight.blocksBattles()) && !cup.blocksBattles() && cfg.battlesEnabled !== false && battle.phase === 'idle' && !replay.playing && !replay.busy && liveMs - lastBattleLive >= battleInterval()) startBattle();
   }
   pushNext();
 }, 5000);
@@ -1392,6 +1400,8 @@ function actionList() {
   add('Giveaway', 'gmeter-minus', 'Giveaway meter: -1', '/control/gmeter-minus', '#ff6b7d'); add('Giveaway', 'gmeter-plus1', 'Giveaway clock: +1 min', '/control/gmeter-plus1', '#ffd23f');
   add('Giveaway', 'gmeter-minus1', 'Giveaway clock: -1 min', '/control/gmeter-minus1', '#ffd23f'); add('Giveaway', 'gmeter-addtime-10', 'Giveaway clock: +10 min', '/control/gmeter-addtime?mins=10', '#ffd23f'); add('Giveaway', 'gmeter-addtime-60', 'Giveaway clock: +1 hour', '/control/gmeter-addtime?hours=1', '#ffd23f');
   add('Giveaway', 'gmeter-mode-timer', 'Giveaway: countdown only', '/control/gmeter-mode?m=timer', '#ffd23f'); add('Giveaway', 'gmeter-mode-meter', 'Giveaway: meter + countdown', '/control/gmeter-mode?m=meter', '#ffd23f'); add('Giveaway', 'gmeter-pick', 'Giveaway: pick a winner', '/control/gmeter-pick', '#ffd23f');
+  for (const [i, n, u, c] of [['cup-open', 'Cup: open entries', 'cup-open', '#f6d77a'], ['cup-draw', 'Cup: make the draw now', 'cup-draw', '#f6d77a'], ['cup-next', 'Cup: play the next tie now', 'cup-next', '#3dff9a'], ['cup-show', 'Cup: show the bracket', 'cup-show', '#f6d77a'], ['cup-hide', 'Cup: hide the cup screens', 'cup-hide', '#a7b0ba'], ['cup-pause', 'Cup: pause / carry on', 'cup-pause', '#f5c400'], ['cup-delay', 'Cup: next tie 5 minutes later', 'cup-delay?min=5', '#4dc3ff'], ['cup-cancel', 'Cup: cancel', 'cup-cancel', '#ff6b7d']]) add('Cup', i, n, '/control/' + u, c);
+  for (const [i, n, c] of [['gspin-formation', 'Formation spin', '#7ee0ff'], ['gspin-position', 'Position spin', '#7ee0ff'], ['gspin-respin-formation', 'Formation: spin again', '#ffd23f'], ['gspin-respin-position', 'Position: spin again', '#ffd23f'], ['gspin-stop', 'Stop the spin', '#ff6b7d']]) add('FC spins', i, n, '/control/' + i, c);
   add('Battles', 'battles-switch', 'Battles: ON / OFF completely', '/control/battles-switch', '#ff6b7d'); add('Battles', 'battles-off', 'Battles: OFF completely', '/control/battles-off', '#ff6b7d'); add('Battles', 'battles-on', 'Battles: back ON', '/control/battles-on', '#3dff9a');
   add('Replay', 'replay-pause', 'Pause / play the replay', '/control/replay-pause', '#f5c400'); add('Replay', 'replay-back', 'Replay: back 2 seconds', '/control/replay-back', '#f5c400'); add('Replay', 'replay-fwd', 'Replay: forward 2 seconds', '/control/replay-fwd', '#f5c400');
   add('Replay', 'replay-frame-back', 'Replay: one frame back', '/control/replay-frame-back', '#f5c400'); add('Replay', 'replay-frame-fwd', 'Replay: one frame forward', '/control/replay-frame-fwd', '#f5c400'); add('Replay', 'clip-pull', 'Get tonight\'s Twitch clips', '/control/clip-pull', '#4dc3ff');
@@ -1484,6 +1494,9 @@ function deckPack() {
   k('Games', 'PENS 1v1', '1v1', '#3dff9a', '/control/start?mode=shootout'); k('Games', 'TEAM PENS', '5v5', '#f5c400', '/control/teampens-open'); k('Games', 'BEAT BOSS', 'BB', '#ff3b3b', '/control/boss-start');
   k('Games', 'TEAM 2v2', '2v2', '#f5c400', '/control/teampens-2'); k('Games', 'START NOW', 'GO', '#f5c400', '/control/start-now');
   k('Games', 'BATTLES ON/OFF', 'OFF', '#ff6b7d', '/control/battles-switch'); k('Games', 'CANCEL', '✕', '#ff6b7d', '/control/cancel'); k('Games', 'AUTO GAMES', 'A', '#3dff9a', '/control/toggle'); k('Games', 'SKIP AFK', '>>', '#f5c400', '/control/teampens-skip');
+  k('Cup', 'OPEN CUP', 'CUP', '#f6d77a', '/control/cup-open'); k('Cup', 'MAKE THE DRAW', 'DRAW', '#f6d77a', '/control/cup-draw'); k('Cup', 'NEXT TIE NOW', 'NEXT', '#3dff9a', '/control/cup-next'); k('Cup', 'SHOW BRACKET', '╟', '#f6d77a', '/control/cup-show');
+  k('Cup', 'PAUSE CUP', '❚❚', '#f5c400', '/control/cup-pause'); k('Cup', 'CUP +5 MIN', '+5', '#4dc3ff', '/control/cup-delay?min=5'); k('Cup', 'HIDE CUP', '—', '#a7b0ba', '/control/cup-hide'); k('Cup', 'CANCEL CUP', '✕', '#ff6b7d', '/control/cup-cancel');
+  k('FC spins', 'FORMATION SPIN', '4-3-3', '#7ee0ff', '/control/gspin-formation'); k('FC spins', 'POSITION SPIN', 'CAM', '#7ee0ff', '/control/gspin-position'); k('FC spins', 'RESPIN FORMATION', '↻ F', '#ffd23f', '/control/gspin-respin-formation'); k('FC spins', 'RESPIN POSITION', '↻ P', '#ffd23f', '/control/gspin-respin-position'); k('FC spins', 'STOP SPIN', '■', '#ff6b7d', '/control/gspin-stop');
   k('Games', 'GAME +5 MIN', '+5', '#3dff9a', '/control/delay?min=5'); k('Games', 'TEAM 3v3', '3v3', '#f5c400', '/control/teampens-3');
   // Boss kick (number-pad layout)
   for (const [lab, id] of [['TOP L', 'lt'], ['TOP', 'ct'], ['TOP R', 'rt'], ['LEFT', 'l'], ['CENTRE', 'c'], ['RIGHT', 'r'], ['LOW L', 'lb'], ['LOW', 'cb'], ['LOW R', 'rb']]) k('Boss kick', lab, id.toUpperCase(), '#ff3b3b', '/control/boss-' + id);
@@ -1530,12 +1543,14 @@ function reconnectAll() {
 }
 function stopAllGames() {
   const was = battle.phase !== 'idle';
+  try { if (cup.st.phase === 'running') { cup.pause(true); feedAdd('The cup is paused: carry on from its page or the dock', '#f5c400'); } } catch (e) { /* ignore */ }
   try { battle.cancel(); } catch (e) { /* ignore */ }
   try { if (replay.playing) replay.stop(); } catch (e) { /* ignore */ }
   return was ? 'Game stopped' : 'No game was running';
 }
 function dockState() {
   const st = { bp: (() => { try { const b = bp.state(); return { on: b.on, sys: b.sys, dia: b.dia, level: b.level, color: b.color }; } catch (e) { return null; } })(), starting: ST.on ? { running: ST.running, left: stLeft(), ended: ST.ended, here: ST.arrivals.size, held: sceneHeld ? heldList.length : 0 } : null, live: isLive(), liveSince: liveSince || null, viewers: viewerCache.n, results: results.line(), queen: raidNight.state(), boss: battle.status(), red: redActive ? { player: redActive.player || '', kind: redActive.kind, ban: redActive.ban, players: redActive.player ? [] : redPlayers().slice(0, 40) } : false, chat: showOn('chat'), panic: !!cfg.panic, battle: battle.phase, next: nextInfo() };
+  try { const v = cup.view(), t = v.cur ? cup.tie(v.cur.id) : v.next, vs = t ? v.E[t.a].n + ' v ' + v.E[t.b].n : ''; st.cup = { phase: v.phase, name: v.name, line: v.phase === 'join' ? v.count + ' in so far' : v.phase === 'done' ? (v.E[v.champion] || {}).n + ' won it' : cup.active() ? (v.phase === 'paused' ? 'Paused. ' : v.cur ? 'On now: ' : 'Next: ') + vs : '' }; st.gspin = { formation: gameSpin.D().formation.pick || null }; } catch (e) { /* ignore */ }
   try { st.counters = counters.all().list.map((c) => ({ name: c.name, tonight: c.tonight })); } catch (e) { /* ignore */ }
   try { st.squad = squadDock(); } catch (e) { /* ignore */ }
   try { const R = replay.state(); st.replay = { err: R.lastCapture && !R.lastCapture.ok && Date.now() - R.lastCapture.at < 120000 ? R.lastCapture.error : null, wanted: replayWanted && Date.now() - replayWanted.at < 45000 && !R.playing ? replayWanted.n : 0, look: R.settings.look, on: R.settings.on, playing: R.playing, jobs: (R.jobs || []).filter((j) => /^(waiting|clipping|processing|downloading|saved)$/.test(j.status) || Date.now() - j.at < 120000).slice(0, 5), clipsReady: R.clipsReady, recent: R.clips.slice(0, 12).map((c) => ({ id: c.id, n: c.n, label: c.label, thumb: c.thumb, secs: c.secs, star: c.star, tonight: c.tonight, by: c.by, auto: c.auto, ok: c.ok })), pos: R.playing ? { cursor: R.playing.cursor || 0, duration: R.playing.duration || 0, frozen: !!R.playing.frozen } : null, style: replay.style(), secs: R.settings.secs, speed: R.settings.speed, labels: R.settings.labels, error: R.error, last: R.clips[0] || null }; } catch (e) { /* ignore */ }
@@ -1676,11 +1691,57 @@ connectHooks.push(() => playoffs.state());
 { const ra = results.add.bind(results), ru = results.undo.bind(results);
   results.add = (...x) => { const r = ra(...x); try { if (r && r.ok && playoffs.S().on && results.team().type === 'wdl') { const d = results.data(results.team()); const p2 = playoffs.add(r.idx, d && d.last && d.last.us != null ? d.last : null); if (p2.ok) { const L = playoffs.D().list; L[L.length - 1].src = 'results'; } } } catch (e) { console.error('[playoffs]', e.message); } return r; };
   results.undo = (...x) => { const r = ru(...x); try { if (r && r.ok && playoffs.S().on) { const L = playoffs.D().list; if (L.length && L[L.length - 1].src === 'results') playoffs.undo(); } } catch (e) { console.error('[playoffs]', e.message); } return r; }; }
+// ---------- v49 formation spin + position spin (lib/gamespin.js) ----------
+const GSX = require('./lib/gamespin');
+const squadNames = () => { try { const st = squad.state(), sh = st.sheet; const L = sh ? (sh.players || []) : []; return L.map((x) => (typeof x === 'string' ? (store.data.viewers[x] || {}).display : x.name || x.display)).filter(Boolean); } catch (e) { return []; } };
+const gameSpin = new GSX.GameSpin({ cfg: () => cfg, saveCfg: () => saveCfg(), data: store.data, save: () => store.save(), push: (a) => push(a), say: (m) => sayAll(m), feed: (a, b) => feedAdd(a, b),
+  boss: () => { const v = store.all().find((x) => x.isBroadcaster && !x.test); return v ? v.display : 'The Boss'; }, squad: squadNames,
+  challenge: (o) => { const c = challenges.add({ name: o.name, count: o.count, unit: 'games', by: o.by, platform: o.platform, source: o.source, color: '#7ee0ff', again: 'new', quiet: true }); return c && c.id; },
+  unchallenge: (id) => challenges.remove(id) });
+connectHooks.push(() => gameSpin.payload());
+rewards.gameSpin = (kind, o) => { const r = gameSpin.start(kind, o); if (r.error) feedAdd(kind + ' spin: ' + r.error, '#ff6b7d'); return { action: kind, msg: r.error || r.msg }; };
+
+// ---------- v49 the cup: a 1 v 1 penalty shootout knockout (lib/cup.js) ----------
+const cupQ = {};
+const cup = new (require('./lib/cup').Cup)({ cfg: () => cfg, saveCfg: () => saveCfg(), file: path.join(DATA, 'cup.json'), push: (a) => push(a), say: (m) => sayAll(m), sayTo: (pf, m) => { if (pf !== 'youtube' || !onCooldown('yt-cup', 20000)) say(pf, m); }, feed: (a, b) => feedAdd(a, b), battle,
+  card: (key) => { const v = store.data.viewers[key]; return v ? card(v) : null; },
+  ensure: (pf, login, display) => { update(pf, login, display, () => {}, {}).catch(() => {}); if (!store.get(pf, login)) store.upsert(pf, login, display || login); },
+  resolveKey: (pf, login) => store.resolveKey(pf, login), isSub: (key) => { const v = store.data.viewers[key]; return !!(v && v.lastSubAt && Date.now() - v.lastSubAt < 35 * 86400000); },
+  makeTest: (pf, n) => { const { v } = store.upsert(pf, n, n); S.migrate(v); if (!v.messages) { v.test = true; const r = Math.random; for (const k of S.XP_KEYS) v.bonus[k] = Math.max(v.bonus[k] || 0, Math.floor(r() * 18)); } },
+  canPlay: () => !battlesOff() && !sceneHeld && !replay.playing && !replay.busy,
+  award: (w, l, o) => { const v = store.data.viewers[w.key]; if (v && o.points > 0) { giveCardPoints(store.primary(v) || v, o.points); store.save(); } },
+  onChampion: (w, l, S0, rec) => {
+    const v0 = store.data.viewers[w.key], v = v0 && (store.primary(v0) || v0);
+    if (v) { update(v.platform, v.login, v.display, (x) => { x.cups = (x.cups || []).concat({ name: rec.name, at: rec.at }).slice(-20); if (S0.winPts) giveCardPoints(x, S0.winPts); }, { alert: false, kind: 'battle', reason: 'Won the ' + rec.name }).catch(() => {}); }
+    if (S0.ticker) { try { addStory({ cat: 'Shootout', text: String(w.display).toUpperCase() + ' WINS THE ' + rec.name.toUpperCase() + (rec.score ? ' ' + Math.max(...rec.score) + '-' + Math.min(...rec.score) + (l ? ' AGAINST ' + String(l.display).toUpperCase() : '') : ''), keep: 'stream', freq: 'loop', tag: 'cup' }); } catch (e) { /* ignore */ } }
+  } });
+var cupReady = true;   // eslint-disable-line no-var
+connectHooks.push(() => cup.payload());
+// chat: !cup joins while entries are open, says what's next otherwise. !ready = I'm here for my tie.
+function cupChat(platform, e, parts) {
+  const a = (parts[1] || '').toLowerCase(), nm = '@' + (e.display || e.login);
+  if (cup.st.phase === 'join') {
+    if (/^(leave|out|quit)$/.test(a)) { if (cup.leave(platform, e.login)) say(platform, nm + ' you\'re out of the cup.'); return; }
+    const r = cup.join(platform, e.login, e.display); withAvatar(store.get(platform, e.login)).then(() => { const x = cup.who(store.resolveKey(platform, e.login)), c = x && cup.card(x.key); if (x && c && c.avatar) { x.avatar = c.avatar; cup.save(); } }).catch(() => {});
+    if (r === 'full') { if (!onCooldown('cup-full-' + platform, 20000)) say(platform, nm + ' the cup is full this time.'); return; }
+    if (r !== 'in') return;
+    const q = cupQ[platform] || (cupQ[platform] = { n: [], t: null }); q.n.push(e.display || e.login);
+    if (!q.t) q.t = setTimeout(() => { const n = q.n.splice(0, 8); q.t = null; if (n.length) say(platform, n.map((x) => '@' + x).join(' ') + ' you\'re in the cup! (' + cup.st.entrants.length + ' in)'); }, 4000);
+    return;
+  }
+  if (onCooldown('!cup-' + platform, 20000)) return;
+  const v = cup.view(), S0 = cup.S();
+  if (v.phase === 'done') return say(platform, S0.name + ' winner: ' + (v.E[v.champion] || {}).n + '!');
+  if (!cup.active()) return say(platform, 'No cup is open right now. When it opens, type !cup to enter.');
+  const t = v.next, mine = store.resolveKey(platform, e.login), my = cup.left().find((x) => x.a === mine || x.b === mine), M = my && my.a && my.b ? (v.E[my.a === mine ? my.b : my.a] || {}).n : null;
+  say(platform, S0.name + ': ' + (t ? 'next up is ' + v.E[t.a].n + ' v ' + v.E[t.b].n + ' (' + t.round.toLowerCase() + ')' : 'on now') + '.' + (my ? ' ' + nm + ' you\'re still in' + (M ? ', against ' + M : ', waiting for your opponent') + '.' : ''));
+}
 const { ClubStats } = require('./lib/clubstats');
 const clubStats = new ClubStats({ store, cfg: () => cfg, saveCfg, push: (a) => push(a), say: (m) => sayAll(m), sheet: () => squad.state().sheet,
   givePoint: (k, n) => { const v = store.data.viewers[k]; if (v && n > 0) { giveCardPoints(store.primary(v) || v, n); store.save(); } },
   story: (t) => addStory({ cat: 'Matchday', text: t, keep: 'stream', freq: 'loop', tag: 'motm' }),
   redCount: (n) => { const r = offenders('season').find((x) => banKey(x.name) === banKey(n)); return r ? r.total : 0; } });
+{ const ra = results.add.bind(results); results.add = (...x) => { const r = ra(...x); try { if (r && r.ok && results.team().type === 'wdl') { gameSpin.gameOver(); cup.gameOver(); } } catch (e) { console.error('[v49]', e.message); } return r; }; }
 { const ra = results.add.bind(results); results.add = (...x) => { const r = ra(...x); try { if (r && r.ok) { bansAfterMatch(); const t = results.team(), d = results.data(t); if (d && d.last) clubStats.result(d.last.idx, t.type); if (d && d.last) bp.auto(['win', 'draw', 'loss'][d.last.idx] || 'draw', ['Win', 'Draw', 'Loss'][d.last.idx] || 'Result'); const L = results.labels ? results.labels(t) : null; undoAdd('result', 'Result: ' + (L && L[d.last.idx] ? L[d.last.idx] : ['win', 'draw', 'loss'][d.last.idx] || 'logged') + (d.last.us != null ? ' ' + d.last.us + '-' + d.last.them : ''), () => results.undo()); } } catch (e) { console.log('[club] ' + e.message); } return r; }; }
 
 // ---------- Move plugin ----------
@@ -2075,7 +2136,7 @@ async function systemCheck(o) {
 
     // ===== 2. CHAT COMMANDS =====
     const K = sec('Chat commands');
-    const must = [['!card', 'card reply'], ['!top', 'top cards'], ['!top gifts', 'top gifters'], ['!top10', 'top 10'], ['!rules', 'commands'], ['!rules card', 'how cards work'], ['!rules battles', 'how battles work'], ['!here', 'check-in'], ['!shame', 'hall of shame'], ['!bans', 'red card bans'], ['!challenges', 'challenges'], ['!results', 'results'], ['!bp', 'blood pressure']];
+    const must = [['!card', 'card reply'], ['!top', 'top cards'], ['!top gifts', 'top gifters'], ['!top10', 'top 10'], ['!rules', 'commands'], ['!rules card', 'how cards work'], ['!rules cup', 'how the cup works'], ['!cup', 'cup status'], ['!rules battles', 'how battles work'], ['!here', 'check-in'], ['!shame', 'hall of shame'], ['!bans', 'red card bans'], ['!challenges', 'challenges'], ['!results', 'results'], ['!bp', 'blood pressure']];
     const ctr = counters.list()[0]; if (ctr && ctr.cmd) must.push([ctr.cmd, ctr.name + ' meter']);
     if (GA_ON()) must.push(['!tickets', 'tickets']);
     const maybe = ['!meltdown', '!stats', '!squad', '!scores', '!lastgoal', '!predict 2-1', '!queen', '!warchest', '!lb', '!motm', '!join', '!link', '!calm'].filter((c) => !(battlesOff() && /^!(join|queen)$/.test(c)));
@@ -2124,6 +2185,8 @@ async function systemCheck(o) {
       }
       BT.MODES.shootout.timing = saveT;
       try { const r = BT.simulateRace([{ display: 'a', ovr: 60, stats: {} }, { display: 'b', ovr: 50, stats: {} }, { display: 'c', ovr: 70, stats: {} }], [0, 2, 0], BT.raceSetup({ game: 'ATS' })); B(r && r.order ? 'ok' : 'bad', 'Truck race', r && r.order ? 'finished, winner #' + (r.order[0] + 1) : 'no result'); } catch (e) { B('bad', 'Truck race', 'crashed: ' + e.message); }
+      try { const G = require('./lib/gamespin'); B(G.FORMATIONS.length === 29 && G.FORMATIONS.every((f) => G.dots(f).length === 11) && ['formation', 'position'].every((k) => gameSpin.pool(k, 'x').on.length > 0) ? 'ok' : 'bad', 'Formation and position spin', G.FORMATIONS.length + ' formations, ' + G.POSITIONS.length + ' positions'); } catch (e) { B('bad', 'Formation and position spin', e.message); }
+      try { const v = cup.view(); B(v && v.phase ? 'ok' : 'bad', 'Penalty cup', v.phase === 'idle' ? 'ready to open' : v.phase); } catch (e) { B('bad', 'Penalty cup', e.message); }
       try { const ARC = require('./lib/arc'); const q = new ARC.QueenRaid([{ display: 'a', ovr: 60, stats: {} }, { display: 'b', ovr: 55, stats: {} }], [0, 0]); B(q ? 'ok' : 'bad', 'Queen raid', 'starts fine'); } catch (e) { B('bad', 'Queen raid', 'crashed: ' + e.message); }
       B('ok', 'Battle timer', cfg.battlesEnabled === false ? 'battles switched off' : cfg.battlesPaused ? 'paused' : 'next in ' + Math.round(nextInMs() / 60000) + ' min of stream time');
     }
@@ -2366,7 +2429,7 @@ function bpStreamEnd(no) {
 // ---------- featured chat message ----------
 const chatLog = [];
 // ---------- the BBR chat overlay: Twitch + Kick + YouTube in one, with card ratings ----------
-const TIER_C = { bronze: '#c8894f', silver: '#c9ced6', gold: '#f6d77a' };
+const TIER_C = { bronze: '#c8894f', silver: '#c9ced6', gold: '#f6d77a', diamond: '#8be9ff' };
 function chatS() { const c = cfg.chatOverlay || {}; return { max: Math.max(2, Math.min(15, +c.max || 6)), fadeSecs: Math.max(0, Math.min(600, c.fadeSecs != null ? +c.fadeSecs : 40)), ovr: c.ovr !== false, platforms: c.platforms !== false, oldSource: String(c.oldSource || ''), dodge: c.dodge !== false, size: Math.max(14, Math.min(30, +c.size || 19)) }; }
 let chatLast = { key: '', text: '', at: 0 };
 function chatShow(platform, e, v) {
@@ -2732,13 +2795,14 @@ async function onChat(platform, e, test) {
     if (onCooldown('!rules-' + platform + (parts[1] || ''), 30000)) return;
     const topic = (parts[1] || '').toLowerCase();
     const BITS = {
-      card: 'Your card: 7 stats (watch, sub, support, chat, loyalty, raids, streak), average = your rating. Bronze, Silver 65+, Gold 75+, Legend 90+. Streams in a row boost every stat (3 = +1 up to 40 = +5). Type !card. Lurking? !here checks you in. Link platforms with !link.',
+      card: 'Your card: 7 stats (watch, sub, support, chat, loyalty, raids, streak), average = your rating. Bronze, Silver 65+, Gold 75+, Diamond 83+, Legend 90+. Streams in a row boost every stat (3 = +1 up to 40 = +5). Type !card. Lurking? !here checks you in. Link platforms with !link.',
       battles: 'Type !join when a battle opens. SHOOTOUT: type L, C or R each kick, add T / B for top / bottom e.g. LT RB, or P for a risky Panenka (no pick = miss); fans !boo !horn !flare !chant. !foot left / right sets your kicking foot. Cheer bits with a name to help them.',
+      cup: 'The cup: a 1 v 1 penalty knockout. Type !cup when it opens, then !ready when your tie is called. Same kicks as a shootout: L, C or R, add T / B for height, P for a Panenka. Win and you\'re in the next round.',
       tickets: 'Tickets are free: 2 per hour watching (more on 2-3 linked platforms at once), 2 per stream, bonus for streaks and battles. Max 15 a day. Type !tickets.',
       giveaway: 'Giveaways every Thursday, The Big One on the last Thursday. Follow + type !enter for a free entry, !enter 5 adds extra entries with tickets. Winner has 10 minutes to type !claim. No purchase needed.'
     };
     if (!GA_ON()) { delete BITS.tickets; delete BITS.giveaway; }
-    const key = /card|stat|tier|link/.test(topic) ? 'card' : /battle|game|shoot|race|raid|queen/.test(topic) ? 'battles' : /ticket/.test(topic) ? 'tickets' : /give|draw|prize|comp|enter|win/.test(topic) ? 'giveaway' : null;
+    const key = /\bcup\b|knockout|tourn/.test(topic) ? 'cup' : /card|stat|tier|link/.test(topic) ? 'card' : /battle|game|shoot|race|raid|queen/.test(topic) ? 'battles' : /ticket/.test(topic) ? 'tickets' : /give|draw|prize|comp|enter|win/.test(topic) ? 'giveaway' : null;
     const link = cfg.rulesUrl ? ' Full rules: ' + cfg.rulesUrl : '';
     say(platform, '@' + (e.display || e.login) + ' ' + (key && BITS[key] ? BITS[key] : GA_ON() ? 'Commands: !card !top !link !join !tickets !pot !giveaway !enter !claim. Type !rules card / battles / tickets / giveaway for a quick explainer.' : 'Commands: !card !top !link !here !join. Type !rules card or !rules battles for a quick explainer.') + link);
   } else if (cmd === '!tickets' || cmd === '!ticket') {
@@ -2763,6 +2827,10 @@ async function onChat(platform, e, test) {
     const sched = S.on ? ' Schedule: ' + (w.slot === 'double' ? 'this week is DOUBLE TICKETS' : 'this week ' + (SC.LABEL[w.slot] || 'no draw') + ' on ' + fmtDay(w.drawDate)) + (big ? ' · The Big One (' + TK.potSettings(cfg).currency + S.prizes.gold.value + ') in ' + daysToBig + ' day' + (daysToBig === 1 ? '' : 's') : '') + '.' : '';
     say(platform, (g ? g.label + ': ' + g.prize + ' (' + TK.potSettings(cfg).currency + g.value + '). ' + (g.status === 'open' ? 'Type !enter to join, !enter 5 for extra entries.' : 'Entries closed.') : 'No giveaway open right now. Earn tickets by watching (!tickets), check the pot with !pot.') + sched);
     showSchedule();
+  } else if (cmd === '!cup' || (cmd === '!join' && cup.st.phase === 'join' && battle.phase !== 'join')) {
+    if (!battlesOff()) cupChat(platform, e, cmd === '!cup' ? parts : ['!cup']);
+  } else if (cmd === '!ready' && cup.active()) {
+    cup.ready(store.resolveKey(platform, e.login));
   } else if (cmd === '!join') {
     battle.join(platform, e.login, e.display, parts.slice(1).join(' '));
     withAvatar(store.get(platform, e.login)).catch(() => {});
@@ -2802,7 +2870,7 @@ const usedCodes = new Map();     // code → { by, byPlatform, ownerKey, at }  (
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newCode() { let c = ''; for (let i = 0; i < 5; i++) c += CODE_CHARS[crypto.randomInt(0, CODE_CHARS.length)]; return c; }
 function toast(text, sub, ms) { push({ type: 'toast', text, sub: sub || '', ms: ms || 9000 }); }
-const LINK_TIER = { bronze: 0, silver: 1, gold: 2, legend: 3 };
+const LINK_TIER = S.TIER_RANK;   // v49: five tiers
 const linkSettings = () => Object.assign({ modApproveGap: 0 }, cfg.linking || {});   // 0 = off, 2 = mod approves Bronze<->Gold or wider
 const normName = (x) => String(x || '').toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_]/g, '');
 function logLink(entry) {
@@ -3099,7 +3167,7 @@ function wire(src, platform) {
       v.subMonths = (v.subMonths || 0) + 1; v.lastSubAt = now; setSub(v, platform, e);
       // v29: a gifted sub is already counted (and paid for) in the gifter's 'gift' event: counting it again here doubled the money
       if (!e.isGift) { streamLog.event('sub', 1, v.key, { tier: v.subTier, prime: v.subPrime, who: e.display || e.login }); earnAdd(v, platform, 'sub', 1, v.subPrime ? 'prime' : (v.subTier || 1)); logSup(v, 'sub', 1); }
-      S.addXp(v, 'SUB', tierMonths(v.subTier), R, true, now);
+      S.addXp(v, 'SUB', tierMonths(v.subTier), R, 'paced', now);   // v49: slows down the higher the card is
     }, { alert: true, kind: e.isGift ? 'giftsub' : 'sub', reason: e.label || (e.isGift ? 'Received a gifted sub' : 'Subscribed'), ealert: { type: EAL.typeFor('sub', platform, e), tier: e.tier || undefined } });
   });
   src.on('resub', (e) => {
@@ -3111,7 +3179,7 @@ function wire(src, platform) {
       v.subMonths = Math.max(prev, e.months);
       v.lastSubAt = now; setSub(v, platform, e);
       streamLog.event('sub', 1, v.key, { tier: v.subTier, prime: v.subPrime, who: e.display || e.login }); earnAdd(v, platform, 'sub', 1, v.subPrime ? 'prime' : (v.subTier || 1));
-      S.addXp(v, 'SUB', Math.max(0, v.subMonths - prev) * tierMonths(v.subTier), R, true, now);
+      S.addXp(v, 'SUB', Math.max(0, v.subMonths - prev) * tierMonths(v.subTier), R, prev ? 'paced' : true, now);   // first time we see them = history, added in full
       logSup(v, 'sub', 1);
     }, { alert: true, kind: 'resub', amount: e.months, reason: (e.label || 'Resubbed') + ' · month ' + e.months, ealert: { type: EAL.typeFor('resub', platform, e), amount: e.months, message: e.text || '', tier: e.tier || undefined } });
   });
@@ -3176,9 +3244,9 @@ setInterval(() => { if (youtube.live && youtube.connected) youtube.newSubscriber
 // When one of them is playing (OBS hears its sound, or a channel point was just redeemed), our cards wait.
 let redeemUntil = 0, alertBusy = false, busySince = 0;
 function bpRage(title, by) { const S = bp.S(); if (!S.on || !S.rageRedeem || !/\b(rage|blood ?pressure|wind (him|the boss) up|tilt the boss|annoy the boss)\b/i.test(title || '')) return false; bp.add(S.rageAmount, by + ': ' + String(title).slice(0, 24), by); return true; }
-twitch.on('redeem', (e) => { try { bpRage(e.reward, e.display || e.login); } catch (err) { /* ignore */ } try { rewards.handle(e.reward, e.display || e.login, 'twitch', 'points'); } catch (err) { console.error('[rewards]', err.message); } });
+twitch.on('redeem', (e) => { try { bpRage(e.reward, e.display || e.login); } catch (err) { /* ignore */ } try { rewards.handle(e.reward, e.display || e.login, 'twitch', 'points', { input: e.input }); } catch (err) { console.error('[rewards]', err.message); } });
 twitch.on('cheer', (e) => { if (!/^Power-up/.test(e.reason || '') && !e.tangia) camBuy('bits', e.bits, e.display || e.login); try { bp.bits(e.bits || 0, e.text, e.display || e.login); } catch (err) { /* ignore */ } });
-twitch.on('powerup', (e) => { try { bpRage(e.title, e.display || e.login); } catch (err) { /* ignore */ } try { rewards.handle(e.title, e.display || e.login, 'twitch', 'powerup', { cost: e.bits ? e.bits + ' bits' : null }); } catch (err) { console.error('[rewards]', err.message); } });
+twitch.on('powerup', (e) => { try { bpRage(e.title, e.display || e.login); } catch (err) { /* ignore */ } try { rewards.handle(e.title, e.display || e.login, 'twitch', 'powerup', { cost: e.bits ? e.bits + ' bits' : null, input: e.input }); } catch (err) { console.error('[rewards]', err.message); } });
 twitch.on('redeem', () => { const A = screenSettings().alerts; if (A.on && A.wait) redeemUntil = Date.now() + A.redeemSecs * 1000; });
 setInterval(() => {
   const A = screenSettings().alerts, now = Date.now();
@@ -3339,7 +3407,7 @@ function importList(platform, text, kind) {
 // ---------- web server ----------
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
 const PAGES = { '/gmeter': 'gmeter.html', '/gmeter.js': 'gmeter.js', '/brb': 'brb.html', '/bigcam': 'bigcam.html', '/music.js': 'music.js', '/links.js': 'links.js', '/stinger.js': 'stinger.js', '/': 'dashboard.html', '/overlay': 'overlay.html', '/credits': 'credits.html', '/card.js': 'card.js', '/card.css': 'card.css', '/sfx.js': 'sfx.js',
-  '/race.js': 'race.js', '/scene3d.js': 'scene3d.js', '/penalty.js': 'penalty.js', '/teampens.js': 'teampens.js', '/bp.js': 'bp.js', '/starting': 'starting.html', '/ballon': 'ballon.html', '/spin': 'spin.html', '/spin.js': 'spin.js', '/elite.js': 'elite.js', '/arc.js': 'arc.js', '/alerts.js': 'alerts.js', '/ealerts.js': 'ealerts.js', '/tframe.js': 'tframe.js', '/textures.js': 'textures.js', '/giveaway.js': 'giveaway.js', '/hud.js': 'hud.js', '/challenges.js': 'challenges.js', '/camfx.js': 'camfx.js', '/boards.js': 'boards.js', '/raidnight.js': 'raidnight.js', '/landmarks.js': 'landmarks.js', '/screen.js': 'screen.js', '/extras.js': 'extras.js', '/broadcast.js': 'broadcast.js', '/scenes': 'scenes.html', '/teeth-tracker': 'teeth.html', '/dock': 'dock.html', '/analysis': 'analysis.html', '/draw.js': 'draw.js', '/stadium3d.js': 'stadium3d.js', '/kits.js': 'kits.js', '/pen3d.js': 'pen3d.js' };
+  '/race.js': 'race.js', '/scene3d.js': 'scene3d.js', '/penalty.js': 'penalty.js', '/teampens.js': 'teampens.js', '/bp.js': 'bp.js', '/starting': 'starting.html', '/ballon': 'ballon.html', '/spin': 'spin.html', '/spin.js': 'spin.js', '/elite.js': 'elite.js', '/arc.js': 'arc.js', '/alerts.js': 'alerts.js', '/ealerts.js': 'ealerts.js', '/tframe.js': 'tframe.js', '/textures.js': 'textures.js', '/giveaway.js': 'giveaway.js', '/hud.js': 'hud.js', '/challenges.js': 'challenges.js', '/camfx.js': 'camfx.js', '/boards.js': 'boards.js', '/raidnight.js': 'raidnight.js', '/landmarks.js': 'landmarks.js', '/screen.js': 'screen.js', '/extras.js': 'extras.js', '/broadcast.js': 'broadcast.js', '/scenes': 'scenes.html', '/teeth-tracker': 'teeth.html', '/dock': 'dock.html', '/analysis': 'analysis.html', '/draw.js': 'draw.js', '/stadium3d.js': 'stadium3d.js', '/kits.js': 'kits.js', '/pen3d.js': 'pen3d.js', '/cup.js': 'cup.js', '/cup': 'cup.html', '/gamespin.js': 'gamespin.js' };
 // your own textures / sounds: the user folder first, then the ones that come with the app
 const TEX_DIRS = [...new Set([path.join(HOME, 'textures'), path.join(ROOT, 'textures')])];
 const IMG = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
@@ -3405,6 +3473,10 @@ function testEvent(platform, type, n) {
   return T[type];
 }
 
+// v49 cup buttons, and the Formation & position page
+function cupOpen() { return battlesOff() ? { error: 'Battles are switched off: turn them back on first' } : cup.open(); }
+function cupTest(n) { return battlesOff() ? { error: 'Battles are switched off: turn them back on first' } : cup.test(n); }
+function gsState() { const L = rewards.list(); return Object.assign(gameSpin.state(), { rewards: L.map((x) => ({ key: x.key, title: x.title, kind: x.kind, cost: x.cost || '', count: x.count || 0, action: x.rule.action })) }); }
 function testBattle(mode) {
   if (battle.phase !== 'idle') return false;
   const names = mode === 'race' ? [['twitch', 'TestTrucker'], ['kick', 'KickHauler'], ['youtube', 'YTRoadKing'], ['twitch', 'DieselDan'], ['kick', 'GearJammer'], ['youtube', 'MooseMagnet'], ['twitch', 'NightOwlHaul'], ['kick', 'RedLineRita']]
@@ -3653,6 +3725,14 @@ const server = http.createServer(async (req, res) => {
         msg = G[k] ? G[k]() : 'Unknown giveaway meter button';
       }
       else if (a === 'showcard') { const v0 = store.data.viewers[url.searchParams.get('key') || '']; const v = v0 && (store.primary(v0) || v0); if (!v) msg = 'No such viewer'; else { await withAvatar(v).catch(() => {}); push({ type: 'show', card: card(v), profile: showOn('cardProfile') || showOn('cardFlip') ? profileOf(v) : null, flip: showOn('cardFlip'), wide: showOn('cardProfile') }); msg = 'Showing ' + v.display + '\'s card'; } }
+      else if (/^gspin-/.test(a)) {
+        const k = a.slice(6), G = { formation: () => gameSpin.start('formation'), position: () => gameSpin.start('position'), 'respin-formation': () => gameSpin.respin('formation'), 'respin-position': () => gameSpin.respin('position'), stop: () => gameSpin.stop(), 'test-formation': () => gameSpin.start('formation', { test: true, by: 'TestViewer' }), 'test-position': () => gameSpin.start('position', { test: true, by: 'TestViewer' }) };
+        const r = G[k] ? G[k]() : { error: 'Unknown spin button' }; msg = r.error || r.msg;
+      }
+      else if (/^cup-/.test(a)) {
+        const k = a.slice(4), G = { open: () => cupOpen(), draw: () => cup.draw(), next: () => cup.playNow(), pause: () => cup.pause(), delay: () => cup.delay(+url.searchParams.get('min') || 5), show: () => cup.show(), hide: () => { cup.pushState('hide'); return { msg: 'Cup screens hidden' }; }, cancel: () => cup.cancel(), test: () => cupTest() };
+        const r = G[k] ? G[k]() : { error: 'Unknown cup button' }; msg = r.error || r.msg;
+      }
       else if (/^spin-/.test(a)) {
         const k = a.slice(5), r = k === 'start' ? spin.start() : k === 'test' ? spin.start({ test: true }) : k === 'claim' ? spin.claim('you') : k === 'skip' ? spin.skip() : k === 'hide' ? spin.hide() : { error: 'Unknown spin button' };
         msg = r.error || r.msg;
@@ -3983,6 +4063,36 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, Object.assign(await ealState(), r));
       }
       return send(res, 200, await ealState());
+    }
+    if (p === '/api/gamespin') {
+      if (req.method === 'POST') {
+        const b = await readBody(req); let r = {};
+        if (b.settings && typeof b.settings === 'object') { gameSpin.set(b.settings); r.msg = 'Saved'; }
+        // link a Power-up / channel point reward: '' = unlink
+        if (b.link && GSX.KINDS.includes(b.link.kind)) {
+          for (const x of rewards.list()) if (x.rule.action === b.link.kind && x.key !== b.link.key) rewards.set(x.key, { action: 'alert', name: x.title.toUpperCase() });
+          if (b.link.title && !rewards.list().some((x) => x.title.toLowerCase() === String(b.link.title).toLowerCase())) { rewards.add(String(b.link.title).slice(0, 60)); b.link.key = require('./lib/rewards').keyOf(String(b.link.title).slice(0, 60)); }
+          if (b.link.key) rewards.set(String(b.link.key), { action: b.link.kind });
+          r.msg = b.link.key ? 'Linked' : 'Unlinked';
+        }
+        if (b.using) { const x = gameSpin.using(b.using.kind, b.using.pick || null, b.using.player); r = x.error ? { error: x.error } : { msg: x.msg }; }
+        const K = GSX.KINDS.includes(b.kind) ? b.kind : 'formation';
+        const A = { start: () => gameSpin.start(K, { player: b.player }), test: () => gameSpin.start(K, { test: true, by: 'TestViewer', player: b.player }), respin: () => gameSpin.respin(K), stop: () => gameSpin.stop() };
+        if (b.action) { const x = A[b.action] ? A[b.action]() : { error: 'Unknown action' }; r = x.error ? { error: x.error } : { msg: x.msg }; }
+        return send(res, 200, Object.assign(gsState(), r));
+      }
+      return send(res, 200, gsState());
+    }
+    if (p === '/api/cup') {
+      if (req.method === 'POST') {
+        const b = await readBody(req); let r = {};
+        if (b.settings && typeof b.settings === 'object') { cup.set(b.settings); r.msg = 'Saved'; }
+        const A = { open: () => cupOpen(), draw: () => cup.draw(), next: () => cup.playNow(), pause: () => cup.pause(), delay: () => cup.delay(+b.min || 5), show: () => cup.show(), hide: () => { cup.pushState('hide'); return { msg: 'Hidden' }; }, cancel: () => cup.cancel(), test: () => cupTest(+b.n || 0),
+          add: () => cup.add(String(b.name || '')), remove: () => cup.remove(String(b.key || '')), give: () => cup.give(String(b.id || ''), String(b.key || '')) };
+        if (b.action) { const x = A[b.action] ? A[b.action]() : { error: 'Unknown action' }; r = x.error ? { error: x.error } : { msg: x.msg }; }
+        return send(res, 200, Object.assign(cup.state(), r));
+      }
+      return send(res, 200, cup.state());
     }
     if (p === '/api/spin') {
       if (req.method === 'POST') {
@@ -4743,7 +4853,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/linklog' && req.method === 'POST') {
       const b = await readBody(req);
-      if (b.settings) { cfg.linking = { modApproveGap: [0, 1, 2, 3].includes(+b.settings.modApproveGap) ? +b.settings.modApproveGap : 0 }; saveCfg(); }
+      if (b.settings) { cfg.linking = { modApproveGap: [0, 1, 2, 3, 4].includes(+b.settings.modApproveGap) ? +b.settings.modApproveGap : 0 }; saveCfg(); }
       if (b.approve || b.deny) {
         const Q = store.data.linkQueue || [], i = Q.findIndex((x) => x.id === (b.approve || b.deny));
         if (i >= 0) {

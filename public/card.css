@@ -55,6 +55,9 @@
 .bbr-shadow{filter:drop-shadow(0 22px 24px rgba(0,0,0,.65))}
 .bbr-shadow.bbr-glow-gold{animation:bbr-glowf 1.6s ease-in-out infinite}
 @keyframes bbr-glowf{0%,100%{filter:drop-shadow(0 22px 24px rgba(0,0,0,.65)) drop-shadow(0 0 8px #ff7a1a)}50%{filter:drop-shadow(0 22px 24px rgba(0,0,0,.65)) drop-shadow(0 0 24px #ff5a00)}}
+.bbr-shadow.bbr-glow-diamond{animation:bbr-glowd 2.8s ease-in-out infinite}
+@keyframes bbr-glowd{0%,100%{filter:drop-shadow(0 22px 24px rgba(0,0,0,.65)) drop-shadow(0 0 7px #5fd0f5)}50%{filter:drop-shadow(0 22px 24px rgba(0,0,0,.65)) drop-shadow(0 0 24px #a996ff)}}
+.bbr-prism{position:absolute;left:-46px;top:-46px;width:352px;height:472px;border-radius:44%;background:conic-gradient(from 0deg,#8be9ff,transparent 14%,#b4a0ff 25%,transparent 39%,#fff 50%,transparent 64%,#5fd0f5 75%,transparent 89%,#8be9ff);filter:blur(22px);opacity:.6;animation:bbr-spin 9s linear infinite}
 .bbr-shadow.bbr-glow-legend{animation:bbr-glowl 2.4s ease-in-out infinite}
 @keyframes bbr-glowl{0%,100%{filter:drop-shadow(0 22px 24px rgba(0,0,0,.65)) drop-shadow(0 0 6px var(--acc))}50%{filter:drop-shadow(0 22px 24px rgba(0,0,0,.65)) drop-shadow(0 0 26px var(--acc))}}
 

@@ -223,6 +223,9 @@ window.SFX = (function () {
     if (tier === 'legend') { // electric surge
       for (let i = 0; i < 5; i++) { noise({ at: at + i * 0.13 + rnd(0, 0.05), dur: 0.09, type: 'highpass', f0: rnd(2500, 6000), gain: 0.2, pan: rnd(-0.8, 0.8), verb: 0.7 }); osc({ at: at + i * 0.13, f0: rnd(600, 1400), f1: rnd(80, 200), dur: 0.12, gain: 0.05, fm: [0.25, 3], verb: 0.7 }); }
       sub(at, 60, 30, 1.2, 0.5); S.riser(at - 0.6, 0.6);
+    } else if (tier === 'diamond') { // v49: glass chime climbing, then a shimmer
+      [1047, 1319, 1568, 2093, 2637].forEach((f, i) => osc({ at: at + i * 0.09, f0: f, f1: f, dur: 0.9, gain: 0.07, fm: [2.01, 1.2], verb: 0.9 }));
+      noise({ at: at + 0.35, dur: 1.4, type: 'highpass', f0: 8000, f1: 4500, q: 0.5, gain: 0.06, verb: 1 }); S.sparkle(at + 0.5);
     } else if (tier === 'gold') { // fire whoomp + crackle
       noise({ at, dur: 0.9, type: 'lowpass', f0: 200, f1: 1600, q: 1.2, gain: 0.4, attack: 0.15, verb: 0.5 });
       for (let i = 0; i < 24; i++) noise({ at: at + rnd(0.1, 1.6), dur: 0.025, f0: rnd(1500, 4500), q: 4, gain: rnd(0.08, 0.2), pan: rnd(-0.7, 0.7), verb: 0.3 });
