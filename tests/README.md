@@ -1,4 +1,4 @@
 # Tests
 
-Start a test copy (never the real app): `bash tests/run.sh fresh`, then `node tests/v49-api.js`. Browser crawl: `bash tests/run.sh fresh`, then `node tests/v49-ui.js` (needs playwright).
+Start a test copy (never the real app): `bash tests/run.sh fresh`, then `node tests/v49-api.js` and (after another fresh start) `node tests/v50-api.js`. Browser crawl: `bash tests/run.sh fresh`, then `node tests/v49-ui.js` (needs playwright).
 Run both before every release. `tests/lib.js` has the helpers.

@@ -302,6 +302,7 @@ html,body{margin:0;background:transparent;overflow:hidden}
 <script src="/spin.js"></script>
 <script src="/gamespin.js"></script>
 <script src="/cup.js"></script>
+<script src="/tierdraw.js"></script>
 <script src="/elite.js"></script>
 <script src="/stinger.js"></script>
 <script src="/kits.js"></script>
@@ -675,9 +676,10 @@ html,body{margin:0;background:transparent;overflow:hidden}
       if (a.type === 'playoffs') { try { drawPlayoffs(a); } catch (e) { /* ignore */ } return; }
       if (a.type === 'report') { try { reportState(); } catch (e) { /* ignore */ } return; }
       if (a.type === 'gmeter') { try { GMETER.init(stage); GMETER.event(a.where === 'own' ? Object.assign({}, a, { on: false }) : a); } catch (e) { /* ignore */ } return; }
+      if (a.type === 'tierdraw') { try { TIERDRAW.init(stage); TIERDRAW.event(a); } catch (e) { /* ignore */ } return; }
       if (a.type === 'cup') { try { CUP.init(stage); CUP.event(a.where === 'own' ? Object.assign({}, a, { phase: 'idle', fx: 'hide' }) : a); } catch (e) { /* ignore */ } return; }
       if (a.type === 'gamespin') { try { GSPIN.init(stage); GSPIN.event(a); } catch (e) { /* ignore */ } return; }
-      if (a.type === 'spin') { try { SPIN.init(stage); SPIN.event(a.where === 'own' ? Object.assign({}, a, { phase: 'idle' }) : a); } catch (e) { /* ignore */ } return; }
+      if (a.type === 'spin') { try { TIERDRAW.spin(!!a.phase && a.phase !== 'idle'); } catch (e) { /* ignore */ } try { SPIN.init(stage); SPIN.event(a.where === 'own' ? Object.assign({}, a, { phase: 'idle' }) : a); } catch (e) { /* ignore */ } return; }
       if (a.type === 'links') { try { if (!(window.EXTRAS && EXTRAS.panic && EXTRAS.panic())) { LINKS.init(stage); LINKS.show(a); } } catch (e) { /* ignore */ } return; }
       if (a.type === 'linkscfg' || a.type === 'brb' || a.type === 'bigcam' || a.type === 'music' || a.type === 'ballon') return;
       if (a.type === 'levelup' || a.type === 'pack') { try { etsNote(a); } catch (e) { /* ignore */ } }

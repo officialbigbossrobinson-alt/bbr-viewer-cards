@@ -274,7 +274,10 @@
   }
   function giveTab(d) {
     const M = d.gmeter && !d.gmeter.on && d.gmeter.enabled !== false ? '<div class="g2">' + B('/control/gmeter-start', d.gmeter.mode === 'timer' ? 'GIVEAWAY TIMER' : 'GIVEAWAY METER', '', ' style="border-color:#ffd23f;color:#ffd23f;min-height:52px"') + B('/control/gmeter-restart', 'New giveaway (from 0)', '', ' style="min-height:52px"') + '</div>' : '';
-    return M + giveTab0(d);   // v48: the meter buttons moved here from Live
+    // v50 tier giveaways
+    const T = d.tdraw || {}, N = ['bronze', 'silver', 'gold', 'diamond', 'legend']; let t = '';
+    if (T.on) t = '<h3>TIER GIVEAWAY</h3>' + (T.phase === 'open' || T.phase === 'closed' ? '<div class="card g"><span class="t">' + esc(T.name) + ': ' + esc(T.prize) + '</span><span>' + T.count + ' in' + (T.phase === 'open' ? ', entries open' : T.wheel === 'claim' ? '. Waiting for ' + esc(T.picked) + ' to claim' : '') + '</span></div><div class="g2">' + (T.phase === 'closed' && T.wheel === 'claim' ? B('/control/spin-claim', 'CLAIMED', '') + B('/control/spin-skip', 'NOT CLAIMED', '') : B('/control/tdraw-draw', T.phase === 'open' ? 'CLOSE + DRAW' : 'SPIN', '')) + B('/control/tdraw-cancel', 'CANCEL', '', ' data-ask="Cancel it? Everyone gets their ticket back."') + '</div>' : '<div class="g2">' + N.filter((x) => (T.prizes || {})[x]).map((x) => B('/control/tdraw-open-' + x, 'OPEN ' + x.toUpperCase(), '')).join('') + B('/control/tdraw-how', 'HOW IT WORKS', '') + '</div>' + (N.some((x) => (T.prizes || {})[x]) ? '' : '<p class="muted" style="margin:6px 0;font-size:12px">Type your prizes in the dashboard (Giveaways, Tier giveaways) and the buttons show here.</p>'));
+    return M + t + giveTab0(d);   // v48: the meter buttons moved here from Live
   }
   function giveTab0(d) {
     const G = d.sgw || { entries: [], count: 0 };
