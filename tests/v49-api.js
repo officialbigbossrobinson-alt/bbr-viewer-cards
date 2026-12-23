@@ -6,8 +6,8 @@ const { post, get, ctl, sleep, ev, emit, chat, ok, until, sse, done } = require(
   const v = await ev('S.TIERS'); ok(JSON.stringify(v).includes('diamond'), 'Diamond tier exists', v);
   // ---- tiers + pace
   const mk = (x) => ev(`(() => { const { v } = store.upsert('twitch', 't${x}', 'T${x}'); S.migrate(v); const now = Date.now(); v.firstSeen = now - 400 * 864e5; v.lastSeen = now; v.streams = 90; v.streamsSeen = 90; for (const k of S.XP_KEYS) v.bonus[k] = 0; return 1; })()`);
-  ok(['bronze', 'silver', 'gold', 'diamond', 'legend'].join() === await ev(`[40, 65, 75, 83, 90].map((o) => S.tierAt(o)).join()`), 'Tier borders 0 / 65 / 75 / 83 / 90');
-  ok(await ev(`S.tierAt(82) === 'gold' && S.tierAt(89) === 'diamond' && S.tierAt(74) === 'silver'`), 'One below each border stays in the tier under it');
+  ok(['bronze', 'silver', 'gold', 'diamond', 'legend'].join() === await ev(`[40, 65, 75, 83, 95].map((o) => S.tierAt(o)).join()`), 'Tier borders 0 / 65 / 75 / 83 / 95');
+  ok(await ev(`S.tierAt(82) === 'gold' && S.tierAt(94) === 'diamond' && S.tierAt(74) === 'silver'`), 'One below each border stays in the tier under it');
   // ---- formation spin
   let g = await get('/api/gamespin'); ok(g.formations.length === 29 && g.positions.length === 12, '29 formations, 12 positions');
   ok(g.formations.every((f) => f.dots.length === 11), 'Each formation has 11 players');

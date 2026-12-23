@@ -671,6 +671,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
     <button data-go="battles" data-grp="battles" type="button">Battles</button>
     <button data-go="boss" data-grp="battles" type="button">Beat the Boss</button>
     <button data-go="teampens" data-grp="battles" type="button">Team shootout</button>
+    <button data-go="penlook" data-grp="battles" type="button">Weather, pitch &amp; versus</button>
     <button data-go="cup" data-grp="battles" type="button">Penalty cup</button>
     <button data-go="tuning" data-grp="battles" type="button">Game tuning</button>
     <button data-go="screen" data-grp="battles" type="button">Battle screen</button>
@@ -861,6 +862,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
         <div class="bt-c"><b>Team shootout 2 v 2</b><span>two-a-side · about 3 minutes</span><div><button class="primary" data-hubtp="2">Start</button><button data-hubtpt="2">Test</button><a href="#" data-goto="teampens">Settings</a></div></div>
         <div class="bt-c"><b>Team shootout 3 v 3</b><span>sides take turns · about 4 minutes</span><div><button class="primary" data-hubtp="3">Start</button><button data-hubtpt="3">Test</button><a href="#" data-goto="teampens">Settings</a></div></div>
         <div class="bt-c"><b>Team shootout 5 v 5</b><span>the big one · about 7 minutes</span><div><button class="primary" data-hubtp="5">Start</button><button data-hubtpt="5">Test</button><a href="#" data-goto="teampens">Settings</a></div></div>
+        <div class="bt-c"><b>Keeper v shooter</b><span>One shoots, the other dives, then they swap</span><div><button class="primary" id="hubVs">Open</button><a href="#" data-goto="penlook">Settings</a></div></div>
         <div class="bt-c"><b>Penalty cup</b><span>1 v 1 knockout with a bracket, 3 to 32 players</span><div><button class="primary" id="hubCup">Open entries</button><a href="#" data-goto="cup">Settings</a></div></div>
         <div class="bt-c"><b>Beat the Boss</b><span>one viewer vs you</span><div><button class="primary" id="hubBoss">Open</button><a href="#" data-goto="boss">Settings</a></div></div>
       </div>
@@ -2249,6 +2251,38 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
       <label class="tog"><input type="checkbox" id="bbSubs"> Subs get picked first</label>
       <div class="actions"><button class="primary" id="bbSave">Save</button><button id="bbReset">New Boss season (form, record, bounty)</button></div>
     </section>
+    <section data-tab="penlook" class="card" style="grid-column:1/-1">
+      <h2>Weather, pitch and versus</h2>
+      <p class="help">Every penalty shootout (1 v 1, teams, Beat the Boss and the cup) gets its own weather and pitch, picked at random from what you tick here.</p>
+      <h3>Weather</h3>
+      <div class="gs-list" id="plWx"></div>
+      <h3>Pitch <button type="button" id="plAll">All on</button></h3>
+      <div class="gs-list" id="plPitch"></div>
+      <label class="tog"><input type="checkbox" data-pl="affects"> <span>Weather and pitch affect the kicks a little (wind pushes shots wide, a wet ball is harder to hold, mud and snow slow low shots)</span></label>
+      <h3>Try one</h3>
+      <div class="actions"><select id="plTw" aria-label="Weather to try"></select><select id="plTp" aria-label="Pitch to try"></select><label class="tog"><input type="checkbox" id="plTv"> <span>Keeper v shooter</span></label><button type="button" class="primary" id="plTry">Preview on the overlay</button><button type="button" id="plStop">Stop</button></div>
+      <p class="help">Made-up players shoot by themselves. Nothing goes to chat or onto cards.</p>
+      <p class="state" id="plMsg" role="status" aria-live="polite"></p>
+    </section>
+    <section data-tab="penlook" class="card">
+      <h2>Keeper v shooter</h2>
+      <p class="help">One player shoots and the other is in goal, then they swap. Chat is public, so they can read each other: both may change their pick as often as they like, and only the last one before the referee's whistle counts. Nobody knows exactly when it goes.</p>
+      <label>Automatic 1 v 1 shootouts <select data-pl="versus"><option value="off">AI keeper</option><option value="mix">Mix: sometimes keeper v shooter</option><option value="always">Always keeper v shooter</option></select></label>
+      <div class="actions"><button type="button" class="primary" id="plVs">Open keeper v shooter now</button></div>
+      <p class="help">For the cup, turn it on in <a href="#" data-goto="cup">Penalty cup</a> settings. How long the whistle takes and how good a guess is are in <a href="#" data-goto="tuning">Game tuning</a>.</p>
+    </section>
+    <section data-tab="penlook" class="card">
+      <h2>Stadium</h2>
+      <label class="tog"><input type="checkbox" data-pl="ref"> <span>Referee and assistant</span></label>
+      <label class="tog"><input type="checkbox" data-pl="banners"> <span>Banners on the stand behind the goal</span></label>
+      <label class="tog"><input type="checkbox" data-pl="sound"> <span>Background sound: crowd, rain and wind</span></label>
+      <label class="tog"><input type="checkbox" data-pl="lightning"> <span>Soft distant lightning in thunderstorms</span></label>
+      <label>Crowd <select data-pl="crowd"><option value="loud">Loud: card displays, jumping, noise</option><option value="normal">Normal</option><option value="calm">Calm</option></select></label>
+      <label>Boards and banners, one per line (empty = your channel links) <textarea id="plBoards" rows="6" placeholder=""></textarea></label>
+      <div class="actions"><button type="button" id="plBSave">Save boards</button></div>
+      <p class="help">The referee, banners and pitches are part of the 3D stadium. The classic scene shows the weather and your boards.</p>
+    </section>
+
     <section data-tab="cup" class="card">
       <h2>Penalty cup</h2>
       <p class="help">A 1 v 1 shootout knockout. Viewers type <b>!cup</b> to enter, the draw is made on stream, then every tie is a real shootout in your stadium until one name is left.</p>
@@ -2294,6 +2328,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
         <label>Time to type !ready (seconds) <input data-cp="readySecs" type="number" min="15" max="180"></label>
         <label>If someone isn't there <select data-cp="noShow"><option value="walkover">The other one goes through</option><option value="play">Play it anyway (no pick = a miss)</option></select></label>
       </div>
+      <label class="tog"><input type="checkbox" data-cp="versus"> <span>Keeper v shooter: the two players go in goal against each other, instead of the AI keeper</span></label>
       <label class="tog"><input type="checkbox" data-cp="third"> <span>Third place match, just before the final</span></label>
       <label class="tog"><input type="checkbox" data-cp="boosts"> <span>Bits, Kicks and Super Chats can buy on-target shots. Off = card and nerve only, the fairest cup.</span></label>
       <h3>Rewards and screens</h3>
@@ -3065,6 +3100,7 @@ document.querySelectorAll('[data-hub]').forEach((b) => { b.onclick = async () =>
 document.querySelectorAll('[data-hubt]').forEach((b) => { b.onclick = async () => { const r = await post('/api/battle', { action: 'test', mode: b.dataset.hubt }); hubSay(r, 'Test started'); }; });
 document.querySelectorAll('[data-hubtp]').forEach((b) => { b.onclick = async () => hubSay(await post('/api/teampens', { open: { size: +b.dataset.hubtp } }), 'Open: chat types !join'); });
 document.querySelectorAll('[data-hubtpt]').forEach((b) => { b.onclick = async () => hubSay(await post('/api/teampens', { test: { size: +b.dataset.hubtpt } }), 'Test started'); });
+$('hubVs').onclick = async () => hubSay(await post('/api/battle', { action: 'start', mode: 'versus' }).then((r) => (r.ok ? r : { error: 'A game is already running, or battles are off' })), 'Keeper v shooter is open: chat types !join');
 $('hubCup').onclick = async () => hubSay(await post('/api/cup', { action: 'open' }), 'Cup entries are open: chat types !cup');
 $('hubBoss').onclick = async () => hubSay(await post('/api/boss', { start: true }), 'Beat the Boss is open');
 $('hubCancel').onclick = async () => hubSay(await post('/api/battle', { action: 'cancel' }), 'Cancelled');
@@ -4367,6 +4403,25 @@ $('tdFind').oninput = tdHold; $('tdHow').onclick = () => tdDo({ action: 'how' })
 $('tdCopy').onclick = async () => { try { await navigator.clipboard.writeText($('tdPanel').value); } catch (e) { $('tdPanel').select(); document.execCommand('copy'); } $('tdMsg').textContent = 'Copied. Paste it into a panel on your Twitch page.'; };
 setInterval(() => { if (document.querySelector('[data-tab="tdraw"]:not(.hide)')) loadTd(); }, 1500);
 
+// ---------- v51 penalty weather, pitch, stadium ----------
+const PL = { d: null };
+async function plDo(b) { const r = await post('/api/penlook', b).catch(() => ({ error: 'The app is restarting. Try again.' })); $('plMsg').innerHTML = r.error ? err(r.error) : esc(r.msg || ''); if (r.settings) loadPl(r); return r; }
+async function loadPl(d) {
+  d = d || await fetch('/api/penlook').then((x) => x.json()).catch(() => null); if (!d || !d.settings) return; PL.d = d; const S = d.settings;
+  const L = (k, o) => Object.entries(o).map(([id, n]) => '<label class="tog"><input type="checkbox" data-pll="' + k + '" value="' + id + '"' + (S[k].includes(id) ? ' checked' : '') + '> <span>' + esc(n) + '</span></label>').join('');
+  $('plWx').innerHTML = L('wx', d.wx); $('plPitch').innerHTML = L('pitch', d.pitch);
+  if (!$('plTw').options.length) { const O = (o) => Object.entries(o).map(([id, n]) => '<option value="' + id + '">' + esc(n) + '</option>').join(''); $('plTw').innerHTML = O(d.wx); $('plTp').innerHTML = O(d.pitch); $('plTw').value = 'rain'; $('plTp').value = 'muddy'; }
+  document.querySelectorAll('[data-pl]').forEach((e) => { if (e.type === 'checkbox') e.checked = !!S[e.dataset.pl]; else e.value = S[e.dataset.pl]; });
+  if (document.activeElement !== $('plBoards')) $('plBoards').value = S.boards.join('\n'); $('plBoards').placeholder = d.links.join('\n');
+}
+document.addEventListener('change', (e) => {
+  const t = e.target; if (t.dataset && t.dataset.pll) { const k = t.dataset.pll, on = Array.from(document.querySelectorAll('[data-pll="' + k + '"]:checked')).map((x) => x.value); if (!on.length) { t.checked = true; $('plMsg').textContent = 'Keep at least one on'; return; } return void plDo({ settings: { [k]: on } }); }
+  if (t.dataset && t.dataset.pl) plDo({ settings: { [t.dataset.pl]: t.type === 'checkbox' ? t.checked : t.value } });
+});
+$('plAll').onclick = () => plDo({ settings: { pitch: Object.keys(PL.d.pitch) } }); $('plTry').onclick = () => plDo({ preview: { wx: $('plTw').value, pitch: $('plTp').value, vs: $('plTv').checked } }); $('plStop').onclick = () => plDo({ stop: true });
+$('plBSave').onclick = () => plDo({ settings: { boards: $('plBoards').value.split('\n') } });
+$('plVs').onclick = async () => { const r = await post('/api/battle', { action: 'start', mode: 'versus' }).catch(() => ({})); $('plMsg').textContent = r.ok ? 'Open: chat types !join' : 'A game is already running, or battles are off'; };
+
 // ---------- v49 penalty cup ----------
 const CP = { d: null, sig: '' };
 const cpTime = (m) => m == null ? '' : m < 90 ? m + ' minutes' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
@@ -4604,7 +4659,7 @@ const GLOSSARY = {
   'linked': 'One person\'s Twitch, Kick and YouTube accounts joined into one card, so everything adds up together.',
   'MVP': 'Most valuable player: the viewer who did the most for the stream tonight.',
   'sudden death': 'After 5 kicks each with the scores level, it goes kick-for-kick until one scores and the other misses.',
-  'tier': 'Card level from the rating: Bronze, Silver 65+, Gold 75+, Diamond 83+, Legend 90+.',
+  'tier': 'Card level from the rating: Bronze, Silver 65+, Gold 75+, Diamond 83+, Legend 95+.',
   'auto-fix': 'Safe automatic repairs: reconnecting chat and OBS, resetting a stuck battle, putting your OBS scene back.',
 };
 const glossRe = new RegExp('\\b(' + Object.keys(GLOSSARY).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b', 'i');
@@ -5103,6 +5158,7 @@ function showTab(t) {
   if (t === 'boss') loadBoss();
   if (t === 'teampens') { loadTp(); loadP3(); }
   if (t === 'cup') loadCup();
+  if (t === 'penlook') loadPl();
   if (t === 'tdraw') loadTd();
   if (t === 'gspin') loadGs();
   if (t === 'onscreen') { loadChatCfg(); loadGfx(); }

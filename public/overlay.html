@@ -538,7 +538,7 @@ html,body{margin:0;background:transparent;overflow:hidden}
     const ARC_ICON = '<svg class="spinball" style="animation:none" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="var(--acc)" stroke-width="4"/><circle cx="32" cy="32" r="10" fill="#ff2a2a"/><path d="M32 4v12M32 48v12M4 32h12M48 32h12" stroke="#f2f5f7" stroke-width="4"/></svg>';
     el.innerHTML = (race ? TRUCK_ICON : arc ? ARC_ICON : BALL_SVG) + '<div class="mid"><div class="kicker">' + esc(a.label || 'PENALTY SHOOTOUT') + '</div>' +
       '<div class="big">' + (race ? 'Truckers: type <b>!join</b>' : arc ? 'Everyone: type <b>!join</b>' : 'Type <b>!join</b> to play') + '</div>' +
-      '<div class="sub" id="bjsub">' + (race ? 'Up to 8 drivers · drivers use !turbo and !dodge · chat can call !rain, !wind, !lightning' : arc ? 'Everyone drops in together · keep typing <b style="color:var(--acc)">!fire</b> to shoot · beat the Queen in 3 minutes' : (a.draw ? '2 players drawn at random from everyone who joins' : 'First 2 to join play') + ' · type <b style="color:var(--acc)">L</b>, <b style="color:var(--acc)">C</b> or <b style="color:var(--acc)">R</b> on your kick · crowd: !boo !flare !firework !chant') + '</div></div>' +
+      '<div class="sub" id="bjsub">' + (race ? 'Up to 8 drivers · drivers use !turbo and !dodge · chat can call !rain, !wind, !lightning' : arc ? 'Everyone drops in together · keep typing <b style="color:var(--acc)">!fire</b> to shoot · beat the Queen in 3 minutes' : (a.vs ? '<b style="color:var(--acc)">One shoots, the other is in goal, then you swap</b>' : a.draw ? '2 players drawn at random from everyone who joins' : 'First 2 to join play') + ' · type <b style="color:var(--acc)">L</b>, <b style="color:var(--acc)">C</b> or <b style="color:var(--acc)">R</b> on your kick · crowd: !boo !flare !firework !chant') + '</div></div>' +
       '<div class="count" id="bjc">' + a.secs + '</div>';
     stage.appendChild(el);
     B.join = el;
@@ -666,6 +666,7 @@ html,body{margin:0;background:transparent;overflow:hidden}
       if (typeof a.volume === 'number') SFX.setVolume(a.volume);
       if (EXTRAS.handles(a.type)) { const was = EXTRAS.panic(); EXTRAS.event(a); if (was && !EXTRAS.panic()) setTimeout(next, 300); return; }
       if (a.type === 'gfx') { if (window.PEN3D) PEN3D.setLight(a.light); return BC.light(a.light); }
+      if (a.type === 'penlook') { if (window.PEN3D) PEN3D.look(a); if (window.PEN && PEN.look) PEN.look(a); return; }
       if (a.type === 'pen3d') { if (window.PEN3D) PEN3D.config(a); return; }
       if (a.type === 'theme') { try { EALERT.setTheme(a.theme); TFRAME.theme(a.theme); } catch (e) { /* ignore */ } return setTheme(a.theme); }
       if (a.type === 'ealertState') { EAS = a; try { TFRAME.state(a); } catch (e) { /* ignore */ } if (!a.paused) setTimeout(next, 200); return; }

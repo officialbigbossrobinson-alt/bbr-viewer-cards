@@ -8,6 +8,7 @@ window.PEN = (function () {
   const ZONE = { TL: [-262, 190], TM: [0, 196], TR: [262, 190], ML: [-262, 118], MM: [0, 112], MR: [262, 118], BL: [-262, 42], BM: [0, 36], BR: [262, 42], WL: [-560, 150], WR: [560, 150], OVER: [40, 330], OVERL: [-230, 335], OVERR: [230, 335], STAY: [0, 0] };
   const ZNUM = { TL: 1, TM: 2, TR: 3, BL: 4, BM: 5, BR: 6 };
   const SPOT_Z = 1100;
+  let LOOK = {};
 
   const EXTRA_CSS = `
   .pen .pball{width:30px;height:30px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#fff,#d7dce2 60%,#7d838b);box-shadow:inset -4px -5px 8px rgba(0,0,0,.35),0 0 6px rgba(255,255,255,.25)}
@@ -115,6 +116,7 @@ window.PEN = (function () {
   function later(fn, t) { timers.push(setTimeout(fn, t)); }
   function clear() {
     timers.forEach((t) => { clearTimeout(t); clearInterval(t); }); timers = [];
+    timersKeep.forEach(clearInterval); timersKeep = [];
     poseTok++;
     if (sc) sc.destroy(); sc = null; G = false;
     if (root) root.remove(); root = null;
@@ -146,7 +148,7 @@ window.PEN = (function () {
     G = !!(window.PEN3D && PEN3D.usable());
     if (G) { sc = PEN3D.shim(); if (PEN3D.build(root, a)) objs.zones = PEN3D.zones(); else { sc = null; G = false; } }
     if (G) root.classList.add('g3');
-    if (!G) { buildWorld(a); todTint(a); }
+    if (!G) { buildWorld(a); todTint(a); wxClassic(a); }
     buildHud(a, f, acc);
   }
   // v29: time of day on the classic (non-3D) scene too: a light colour wash, random each game unless set
@@ -156,6 +158,16 @@ window.PEN = (function () {
     root.dataset.tod = k;
     if (col) { const d = document.createElement('div'); d.className = 'pen-tod'; d.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2;background:' + col; root.appendChild(d); }
   }
+  // v51: weather on the classic (non-3D) scene: drops or flakes drawn on a light canvas, and the pitch takes a tint
+  function wxClassic(a) {
+    const c = a.cond; if (!c) return; const wash = { rain: 'rgba(30,45,70,.28)', storm: 'rgba(15,22,40,.42)', snow: 'rgba(225,235,250,.22)' }[c.wx];
+    if (wash) { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2;background:' + wash; root.appendChild(d); }
+    if (c.wx === 'clear') return; const k = document.createElement('canvas'); k.width = 780; k.height = 330; k.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2'; root.appendChild(k);
+    const x = k.getContext('2d'), sn = c.wx === 'snow', wd = c.wx === 'wind', N = wd ? 26 : sn ? 150 : 170, D = Array.from({ length: N }, () => [Math.random() * 780, Math.random() * 330, Math.random()]), bl = c.blow || 0;
+    timersKeep.push(setInterval(() => { x.clearRect(0, 0, 780, 330); x.strokeStyle = 'rgba(200,220,245,.5)'; x.fillStyle = wd ? '#a5782f' : 'rgba(255,255,255,.9)';
+      for (const p of D) { const v = 0.6 + p[2]; if (sn) { p[1] += 1.6 * v; p[0] += Math.sin(p[1] / 24 + p[2] * 9) * 0.7; } else if (wd) { p[0] += bl * 9 * v; p[1] += 1.2; } else { p[1] += 15 * v; p[0] += bl * 6 * v; } if (p[1] > 330) { p[1] = -8; p[0] = Math.random() * 780; } p[0] = (p[0] + 780) % 780; if (sn || wd) x.fillRect(p[0], p[1], wd ? 4 : 1 + 2 * p[2], wd ? 3 : 1 + 2 * p[2]); else { x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(p[0] - bl * 4, p[1] - 11); x.stroke(); } } }, 33));
+  }
+  let timersKeep = [];
   function buildWorld(a) {
     sc = S3D.scene(root, { w: W, h: H, persp: 1100, horizon: 38, centerY: 0.5, css: 'background:' + TEX.sky() });
     const A = (el) => sc.add(el);
@@ -187,7 +199,7 @@ window.PEN = (function () {
       for (let i = 0; i < 5; i++) sc.sprite('<div class="psmk" style="--c:' + col + ';animation-delay:' + (-i * 0.9 - Math.random()) + 's"></div>', x + (Math.random() - 0.5) * 40, y + 20, z + 30);
     });
     // ---- LED boards ----
-    const adTxt = Array(14).fill('BBR · VIEWER CLUB · TYPE !CARD').join(' · ');
+    const adTxt = Array(5).fill((LOOK.boards || ['BIGBOSSROBINSON']).join(' · ')).join(' · ');
     const ads = S3D.box(4600, 70, 10, { color: '#0b0d10', front: 'linear-gradient(180deg,#10151b,#07090c)',
       html: { front: '<div style="height:100%;overflow:hidden;background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 2px,transparent 2px 5px)"><div style="height:100%;display:flex;align-items:center;padding-left:40px;font:800 40px Barlow Condensed,sans-serif;letter-spacing:6px;color:' + acc + ';text-shadow:0 0 14px ' + acc + ',0 0 30px ' + acc + ';white-space:nowrap;animation:ledscroll 9s linear infinite">' + adTxt + '</div></div>' } });
     S3D.place(ads, 0, 0, -480); A(ads);
@@ -493,7 +505,7 @@ window.PEN = (function () {
     SFX.play('boom', 0); SFX.play('whoosh', 0.1); SFX.play('cheer', 0.4, 3);
     const upd = () => {
       const left = Math.max(0, Math.ceil((a.endsAt - Date.now()) / 1000));
-      bar('<b>' + esc(f[0].display) + '</b> vs <b>' + esc(f[1].display) + '</b> vs the AI keeper · ' + left + 's to buy ON TARGET shots',
+      bar('<b>' + esc(f[0].display) + '</b> vs <b>' + esc(f[1].display) + '</b>' + (a.vs ? ' · keeper v shooter · ' : ' vs the AI keeper · ') + left + 's to buy ON TARGET shots',
         'Cheer bits, Kicks or a Super Chat with a player\'s name: 100 = 1 kick that can\'t go wide or over (max 5) + steadier nerves · players: sub or gift for +2');
     };
     upd();
@@ -522,6 +534,9 @@ window.PEN = (function () {
       big('BEAT THE BOSS', '#ff3b3b', 2400);
       bar('<b>' + esc(a.fighters[0].display) + '</b> vs <b style="color:#ff6b6b">THE BOSS</b> · penalty shootout',
         '<b>' + esc(a.fighters[0].display) + '</b>: type <b>L</b>, <b>C</b> or <b>R</b> to shoot on your kick. AI keepers in both goals. Most goals from 5 wins. Beat him and take the bounty.');
+    } else if (a.vs) {
+      big(a.cup ? a.cup.round : 'KEEPER v SHOOTER', a.accent, 2400);
+      bar('<b>' + esc(a.fighters[0].display) + '</b> v <b>' + esc(a.fighters[1].display) + '</b> · one shoots, the other dives, then they swap', 'Both type <b>L</b>, <b>C</b> or <b>R</b> (add T or B). Change your mind as often as you like: <b>only your last pick before the whistle counts</b>. Everyone can see what you typed, so bluff!');
     } else {
     big(a.cup ? a.cup.round : 'SHOOTOUT', a.accent, 2200);
     bar(a.cup ? '<b>' + esc(a.cup.cup) + '</b> · ' + esc(a.cup.round) + ' · best of ' + a.need + ', then sudden death' : '<b>Penalty shootout</b> · beat the AI keeper',
@@ -538,11 +553,11 @@ window.PEN = (function () {
     if (a.shooter) { data.fighters = (data.fighters || []).slice(); data.fighters[a.s] = a.shooter; data.teams = a.teams; }
     if (G) { PEN3D.aim(Object.assign({}, a, { fighters: data.fighters })); $('#tm0').classList.toggle('on', a.s === 0); $('#tm1').classList.toggle('on', a.s === 1); }
     else { resetPositions(); idle(); dressPlayers(a.s); }
-    const f = data.fighters, sh = f[a.s], kp = f[1 - a.s];
+    const f = data.fighters, sh = f[a.s], kpr = f[1 - a.s];
     $('#score').textContent = a.score[0] + ' – ' + a.score[1];
     objs.zones.style.opacity = 1;
     objs.zones.querySelectorAll('.zone').forEach((z) => { z.style.background = 'transparent'; });
-    data.locks = {};
+    data.locks = {}; data.vsN = {};
     setBoosts(a.shields || []);
     setComp(a.comp, data.comp);
     const myComp = (a.comp || [])[a.s];
@@ -558,9 +573,10 @@ window.PEN = (function () {
       const left = Math.max(0, a.endsAt - Date.now());
       const tok = (a.shields || [])[a.s] || 0;
       const picked = data.locks.dir ? (({ T: 'TOP ', B: 'BOTTOM ' }[data.locks.h] || '') + ({ L: 'LEFT', C: 'CENTRE', R: 'RIGHT' }[data.locks.dir])) : null;
-      const kp = 'the AI keeper';
+      const kp = a.vs ? kpr.display + ' in goal' : 'the AI keeper';
+      if (a.vs) return vsBar(a, sh, kpr, myComp);
       bar((a.teams ? '<b style="color:' + a.teams.sides[a.s].color + '">' + esc(a.teams.sides[a.s].name) + '</b> · ' : '') + (a.sd || (!a.teams && a.round > (data.need || 5)) ? '<b style="color:#ff4d5e">SUDDEN DEATH</b> · ' : 'Kick ' + a.round + ' · ') + '<b>' + esc(a.s === 1 && data.boss ? 'THE BOSS' : sh.display) + '</b> vs ' + esc(kp),
-        '<div class="locks"><span class="lk' + (picked ? ' on' : '') + '">' + (picked ? 'AIMING ' + picked : data.boss && a.s === 1 ? 'THE BOSS IS PICKING' : 'Type L / C / R · add T or B (LT, RB)') + '</span>' +
+        '<div class="locks"><span class="lk' + (picked ? ' on' : '') + '">' + (picked ? 'AIMING ' + picked : data.boss && a.s === 1 ? 'THE BOSS IS PICKING' : 'Type L / C / R · add T or B (LT, RB) · P, PL, PR = Panenka') + '</span>' +
         '<span class="lk' + (tok ? ' on' : '') + '">' + (tok ? tok + ' ON TARGET' : 'No on-target shots') + '</span>' +
         (a.must ? '<span class="lk must">MUST SCORE</span>' : '') + (myComp != null && myComp < 35 ? '<span class="lk must">NERVES!</span>' : '') + '</div>' +
         (G ? '<div style="margin-top:3px"><b>No pick = miss</b> · Crowd: !boo !horn !flash · !chant to back them</div>' : '<div style="margin-top:6px"><b>No pick = you miss!</b> · Crowd: !boo !horn !flash !laser !flare !firework to put them off, !chant to back them</div>') +
@@ -570,6 +586,14 @@ window.PEN = (function () {
     timers.push(setInterval(draw, 200));
     sc.to({ yaw: a.s === 0 ? 4 : -4, dist: 2050, tz: 420, ty: 60, pitch: 12 }, 900);
     SFX.play('whistle', 0.15);
+  }
+
+  // v51 keeper v shooter: both pick in secret-ish (chat is public), change as often as they like, and the last pick before the whistle counts
+  function vsBar(a, sh, kp, myComp) {
+    const N = data.vsN || {}, late = Date.now() > a.from, pic = (r) => (N[r] ? (N[r] > 1 ? 'CHANGED ' + (N[r] - 1) + 'x' : 'PICKED') : 'NOT PICKED YET'), hot = late ? 'animation:cmpPulse .5s ease-in-out infinite;background:#ff4d5e;color:#fff' : '';
+    const h = '<b>' + esc(sh.display) + '</b> shoots · <b>' + esc(kp.display) + '</b> in goal' + (a.sd ? ' · <b style="color:#ff4d5e">SUDDEN DEATH</b>' : ' · kick ' + a.round);
+    bar(h, '<div class="locks"><span class="lk' + (N.shooter ? ' on' : '') + '">SHOOTER ' + pic('shooter') + '</span><span class="lk' + (N.keeper ? ' on' : '') + '">KEEPER ' + pic('keeper') + '</span><span class="lk" style="' + hot + '">' + (late ? 'WHISTLE ANY SECOND!' : 'GET YOUR PICK IN') + '</span>' + (a.must ? '<span class="lk must">MUST SCORE</span>' : '') + (myComp != null && myComp < 35 ? '<span class="lk must">NERVES!</span>' : '') + '</div>' +
+      '<div style="margin-top:4px"><b>L, C, R</b> (add T or B) to shoot or dive. Bluff! <b>Only your last pick before the whistle counts.</b></div>');
   }
 
   // ---------- the crowd (viewers who aren't playing) ----------
@@ -653,6 +677,7 @@ window.PEN = (function () {
   }
 
   function lock(a) {
+    if (a.vs && root) { data.vsN = data.vsN || {}; data.vsN[a.role] = a.n || 1; SFX.play('tick'); return; }
     if (!root || !data) return;
     data.locks = data.locks || {};
     data.locks[a.role] = true;
@@ -712,7 +737,7 @@ window.PEN = (function () {
     dots(data.kicks);
     const DN = { L: 'LEFT', C: 'CENTRE', R: 'RIGHT' };
     const kd = k.dive === 'STAY' ? 'stayed central' : 'dived ' + (sideOf(k.dive) < 0 ? 'left' : sideOf(k.dive) > 0 ? 'right' : 'centre');
-    const how = k.noPick ? 'No direction picked in time, so the shot was scuffed' + (k.crowd ? ' · the crowd got to them' : '') : (k.pan ? 'A <b>PANENKA</b>, chipped down the middle' : 'Shot <b>' + ({ T: 'TOP ', B: 'BOTTOM ' }[k.h] || '') + (DN[k.dir] || '') + '</b>') + ' · keeper ' + kd + (k.shield ? ' · <b>on-target shot used</b>' : '') + (k.nerves && k.result !== 'goal' ? ' · <b>nerves got to them</b>' : '');
+    const how = k.noPick ? 'No direction picked in time, so the shot was scuffed' + (k.crowd ? ' · the crowd got to them' : '') : (k.pan ? 'A <b>PANENKA</b>, chipped ' + (k.dir === 'L' ? 'left' : k.dir === 'R' ? 'right' : 'down the middle') : 'Shot <b>' + ({ T: 'TOP ', B: 'BOTTOM ' }[k.h] || '') + (DN[k.dir] || '') + '</b>') + ' · keeper ' + kd + (k.shield ? ' · <b>on-target shot used</b>' : '') + (k.nerves && k.result !== 'goal' ? ' · <b>nerves got to them</b>' : '');
     setBoosts(k.shields || []);
     heart(false);
     later(() => setComp(k.comp, k.compBefore), 900);
@@ -749,7 +774,7 @@ window.PEN = (function () {
         objs.hold = true;
         SFX.play('glove'); SFX.play('ooh', 0.1); SFX.play('cheer', 0.5, 1.6);
         big('CAUGHT!', '#f2f5f7', 1800);
-        bar('<b>CAUGHT</b> by the AI keeper!', how);
+        bar('<b>CAUGHT</b> by ' + (k.vs ? esc(k.keeper) : 'the AI keeper') + '!', how);
         if (dir) {
           if (!await poseTo(Object.assign(lying(kp), { aL: 20, aR: 20, fwd: 75 }), 420, 'lin')) return;
           SFX.play('thud'); sc.shake(4, 250);
@@ -770,7 +795,7 @@ window.PEN = (function () {
         // parry: fingertips push it round the post
         SFX.play('glove'); SFX.play('ooh', 0.1);
         big('SAVED!', '#f2f5f7', 1800);
-        bar('<b>SAVED</b> by the AI keeper!', how);
+        bar('<b>SAVED</b> by ' + (k.vs ? esc(k.keeper) : 'the AI keeper') + '!', how);
         const out = [tg[0] === 0 ? 0 : tg[0] + Math.sign(tg[0]) * 520, tg[1] > 120 ? 330 : 120, 380];
         flight(ballEnd, out, 650, 60, 0);
         if (dir) {
@@ -805,6 +830,8 @@ window.PEN = (function () {
     const k = a.k, f = data.fighters, sh = f[k.s];
     objs.zones.style.opacity = 0;
     bar('<b>' + esc(sh.display) + '</b> steps up…', '');
+    PEN3D.whistle(); SFX.play('whistle', 0);
+    const by = k.vs ? esc(k.keeper) : 'the AI keeper', kw = k.vs ? esc(k.keeper) + (k.kPicked ? '' : ' (no pick)') : 'keeper';
     const p = PEN3D.kick(k, () => {
       if (!root) return;
       $('#score').textContent = k.score[0] + ' – ' + k.score[1];
@@ -812,7 +839,7 @@ window.PEN = (function () {
       dots(data.kicks);
       const DN = { L: 'LEFT', C: 'CENTRE', R: 'RIGHT' }, sideOf = (z) => (z && z[1] === 'L' ? -1 : z && z[1] === 'R' ? 1 : 0);
       const kd = k.dive === 'STAY' ? 'stayed central' : 'dived ' + (sideOf(k.dive) < 0 ? 'left' : sideOf(k.dive) > 0 ? 'right' : 'centre');
-      const how = k.noPick ? 'No direction picked in time, so the shot was scuffed' + (k.crowd ? ' · the crowd got to them' : '') : (k.pan ? 'A <b>PANENKA</b>, chipped down the middle' : 'Shot <b>' + ({ T: 'TOP ', B: 'BOTTOM ' }[k.h] || '') + (DN[k.dir] || '') + '</b>') + ' · keeper ' + kd + (k.shield ? ' · <b>on-target shot used</b>' : '') + (k.nerves && k.result !== 'goal' ? ' · <b>nerves got to them</b>' : '');
+      const how = k.noPick ? 'No direction picked in time, so the shot was scuffed' + (k.crowd ? ' · the crowd got to them' : '') : (k.pan ? 'A <b>PANENKA</b>, chipped ' + (k.dir === 'L' ? 'left' : k.dir === 'R' ? 'right' : 'down the middle') : 'Shot <b>' + ({ T: 'TOP ', B: 'BOTTOM ' }[k.h] || '') + (DN[k.dir] || '') + '</b>') + ' · ' + kw + ' ' + kd + (k.shield ? ' · <b>on-target shot used</b>' : '') + ((k.nerves || k.sd) && k.result === 'miss' ? ' · <b>nerves got to them</b>' : '');
       setBoosts(k.shields || []);
       heart(false);
       later(() => setComp(k.comp, k.compBefore), 900);
@@ -821,7 +848,7 @@ window.PEN = (function () {
         bar('<b>GOAL!</b> ' + esc(sh.display) + ' scores', how);
       } else if (k.result === 'save') {
         SFX.play('glove'); SFX.play('ooh', 0.1); if (k.hold) SFX.play('cheer', 0.5, 1.6); sc.shake(5, 300);
-        big(k.hold ? 'CAUGHT!' : 'SAVED!', '#f2f5f7', 1800); bar('<b>' + (k.hold ? 'CAUGHT' : 'SAVED') + '</b> by the AI keeper!', how);
+        big(k.hold ? 'CAUGHT!' : 'SAVED!', '#f2f5f7', 1800); bar('<b>' + (k.hold ? 'CAUGHT' : 'SAVED') + '</b> by ' + by + '!', how);
       } else {
         if (!/^OVER/.test(k.target) && Math.random() < 0.5) SFX.play('post'); SFX.play('ooh', 0.1);
         big('MISSED!', '#ff5d6c', 1800); bar(esc(sh.display) + (k.noPick ? ' <b>didn\'t pick a side</b> and misses!' : ' <b>misses</b>!'), how);
@@ -844,7 +871,7 @@ window.PEN = (function () {
     res.className = 'res';
     res.innerHTML = '<div class="' + BBR.wrapClass(w.tier) + '"><div class="wcard">' + BBR.render(Object.assign({}, w, { ribbon: a.cup && a.cup.round === 'FINAL' ? 'CHAMPION' : 'WINNER' }), { accent: a.accent }) + '</div></div>' +
       '<div style="display:flex;flex-direction:column;gap:8px"><div class="rk">' + (a.cup ? (a.cup.round === 'FINAL' ? 'WINS ' + esc(a.cup.cup).toUpperCase() : a.cup.round === 'THIRD PLACE' ? 'TAKES THIRD PLACE' : 'THROUGH TO THE NEXT ROUND') : 'SHOOTOUT WINNER') + '</div><div class="rn" style="font-size:' + (w.display.length <= 10 ? 96 : w.display.length <= 14 ? 72 : 56) + 'px">' + esc(w.display) + '</div>' +
-      '<div class="rs">' + a.score[a.winner] + ' – ' + a.score[1 - a.winner] + ' vs ' + esc(l.display) + '</div>' +
+      '<div class="rs">' + a.score[a.winner] + ' – ' + a.score[1 - a.winner] + ' vs ' + esc(l.display) + (a.vs && a.saves ? ' · ' + a.saves[a.winner] + (a.saves[a.winner] === 1 ? ' save' : ' saves') : '') + '</div>' +
       '<div class="rr">' + (a.cup && a.cup.test ? 'Test cup: nothing is saved to cards.</div></div>' : 'Card boost: +' + a.rewards.win + ' to their two lowest stats. ' + esc(l.display) + ' gets +' + a.rewards.lose + ' for taking part.</div></div>');
     const colors = [a.accent, T.color, '#ffffff', '#ffb020'];
     for (let i = 0; i < 90; i++) {
@@ -864,5 +891,5 @@ window.PEN = (function () {
 
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  return { crowd, _dbg: { setPose: (p) => { poseTok++; setPose(p); }, reachPose, hands, ballAt: (x, y, z) => ballAt(x, y, z), READY }, init: (o) => { stage = o.stage; onDone = o.done; }, matchup, boosted, start, aim, lock, kick, result, clear, active: () => !!root };
+  return { look: (a) => { LOOK = a || {}; }, crowd, _dbg: { setPose: (p) => { poseTok++; setPose(p); }, reachPose, hands, ballAt: (x, y, z) => ballAt(x, y, z), READY }, init: (o) => { stage = o.stage; onDone = o.done; }, matchup, boosted, start, aim, lock, kick, result, clear, active: () => !!root };
 })();

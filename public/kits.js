@@ -25,6 +25,7 @@
   ];
   // keepers and the platform-war sides
   const EXTRA = {
+    referee: { id: 'referee', name: 'Referee', ui: '#111418', shirt: { base: '#15181d', alt: '#22262d', trim: '#ffd400', pattern: 'pinstripe', text: '#ffd400' }, shorts: { base: '#0c0e11', trim: '#ffd400' }, socks: { base: '#0c0e11', band: '#ffd400' } },
     keeper: { id: 'keeper', name: 'AI Keeper', ui: '#c6ff1a', shirt: { base: '#c6ff1a', alt: '#8fbf00', trim: '#1a1a1a', pattern: 'plain', text: '#1a1a1a' }, shorts: { base: '#1a1a1a', trim: '#c6ff1a' }, socks: { base: '#1a1a1a', band: '#c6ff1a' } },
     keeper2: { id: 'keeper2', name: 'AI Keeper', ui: '#ff5fa2', shirt: { base: '#ff5fa2', alt: '#d6337a', trim: '#1a1a1a', pattern: 'plain', text: '#1a1a1a' }, shorts: { base: '#1a1a1a', trim: '#ff5fa2' }, socks: { base: '#1a1a1a', band: '#ff5fa2' } },
     twitch: { id: 'twitch', name: 'Twitch', ui: '#9146ff', shirt: { base: '#9146ff', alt: '#772ce8', trim: '#ffffff', pattern: 'plain', text: '#ffffff' }, shorts: { base: '#1f1a2e', trim: '#9146ff' }, socks: { base: '#9146ff', band: '#ffffff' } },

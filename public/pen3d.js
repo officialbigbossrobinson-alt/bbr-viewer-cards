@@ -3,6 +3,12 @@
 window.PEN3D = (function () {
   'use strict';
   let cfg = { on: false, replays: true, cams: true, lightClassic: true, credit: true, preload: true, quality: 'balanced', tod: 'random' }, light = false;
+  let look = { ref: true, banners: true, crowd: 'loud', sound: true, lightning: true, boards: null }, cond = null, stormT = null, skyEl = null;
+  function setLook(c) { look = Object.assign(look, c || {}); if (window.G3 && G3.ready() && G3.mounted()) { G3.boards(null, look.boards); } }
+  // v51: rain and snow have their own skies
+  const SKYW = { rain: ['linear-gradient(180deg,#59636f 0%,#87919b 60%,#a9b0b7 100%)', 'linear-gradient(180deg,#0a0d14 0%,#1a212c 60%,#2a3340 100%)'], storm: ['linear-gradient(180deg,#2e343d 0%,#4d5560 60%,#6b727b 100%)', 'linear-gradient(180deg,#05070b 0%,#12171f 55%,#232a35 100%)'], snow: ['linear-gradient(180deg,#a5b3c0 0%,#cdd7df 60%,#e6ebef 100%)', 'linear-gradient(180deg,#121826 0%,#2a3344 60%,#47536a 100%)'] };
+  const CROWD = { calm: 0.12, normal: 0.3, loud: 0.5 };
+  const roar = (x, ms) => { G3.roar(x); clearTimeout(roar.t); if (ms) roar.t = setTimeout(() => G3.roar(CROWD[look.crowd] || 0.3), ms); };
   let root = null, a0 = null, kits = ['diamonddogs', 'pogsinnet'], zonesEl = null, cur = null, frameJobs = [], creditEl = null;
   const M = () => G3.M;
   const now = () => performance.now();
@@ -47,20 +53,25 @@ window.PEN3D = (function () {
     root = r; a0 = a; kits = pickKits(a); cur = null;
     G3.quality(cfg.quality); G3.action(false);
     if (!G3.mount(root, 1560, 660)) return false;
-    G3.boards(a.accent || '#3dff9a');
+    G3.boards(a.accent || '#3dff9a', look.boards);
     G3.setFrame(onFrame);
     // v29: time of day (random each game unless set): light, colour grade, sky and floodlights
     tod = pickTod(a);
-    G3.tod(tod);
+    G3.tod(tod); cond = a.cond || null; const wx = (cond && cond.wx) || 'clear';
+    G3.env({ wx, pitch: cond && cond.pitch, blow: cond ? cond.blow : 0, banners: look.banners });
+    roar(CROWD[look.crowd] || 0.3);
+    { const col = (i) => { const k = KITS.byId(kits[i]); return (k && k.ui) || '#ffffff'; }; if (look.crowd !== 'calm') { G3.tifo(true, col(0), col(1) === col(0) ? '#ffffff' : col(1)); setTimeout(() => { if (root === r) G3.tifo(false); }, 9000); } else G3.tifo(false); }
     const sky = document.createElement('div'); sky.className = 'g3-sky';
-    sky.style.cssText = 'position:absolute;inset:0;background:' + SKY[tod];
+    sky.style.cssText = 'position:absolute;inset:0;background:' + (SKYW[wx] ? SKYW[wx][tod === 'night' ? 1 : 0] : SKY[tod]); skyEl = sky;
     root.insertBefore(sky, root.firstChild);
     const P = G3.P, glow = tod === 'night' ? 1 : tod === 'dusk' ? 0.75 : 0;
     if (glow) for (const [x, z] of [[-151, 478], [546, 480], [630, 179], [-222, 179], [630, -402], [-222, -402], [-151, -768], [546, -766]])
       G3.sprite('<div style="width:460px;height:460px;margin-bottom:-230px;border-radius:50%;opacity:' + glow + ';background:radial-gradient(circle,rgba(255,250,225,.95) 0,rgba(255,244,205,.5) 4%,rgba(210,225,255,.12) 22%,rgba(160,190,255,0) 60%)"></div>', [x, 240, z], { scale: 260 });
     const tl = document.createElement('div'); tl.className = 'g3-tod';
-    tl.style.cssText = 'position:absolute;left:24px;bottom:16px;z-index:3;pointer-events:none;font:800 20px \'Barlow Condensed\',sans-serif;letter-spacing:2px;color:#fff;background:rgba(6,18,51,.75);padding:3px 12px;border-radius:4px;transition:opacity 1s';
-    tl.textContent = G3.TOD[tod].label; root.appendChild(tl); setTimeout(() => { tl.style.opacity = 0; }, 6000);
+    tl.style.cssText = 'position:absolute;left:20px;top:14px;z-index:3;pointer-events:none;font:800 20px \'Barlow Condensed\',sans-serif;letter-spacing:2px;color:#fff;background:rgba(6,18,51,.75);padding:3px 12px;border-radius:4px;transition:opacity 1s';
+    tl.textContent = G3.TOD[tod].label + (cond ? (wx !== 'clear' ? ' · ' + cond.label.toUpperCase() + (cond.blow ? (cond.blow < 0 ? ' ←' : ' →') : '') : '') + ' · ' + cond.pitchLabel.toUpperCase() : ''); root.appendChild(tl); setTimeout(() => { tl.style.opacity = 0; }, 9000);
+    if (look.sound && window.SFX && SFX.ambience) SFX.ambience({ crowd: { calm: 0.35, normal: 0.7, loud: 1 }[look.crowd] || 0.7, rain: wx === 'rain' ? 0.6 : wx === 'storm' ? 1 : 0, wind: wx === 'wind' ? 1 : wx === 'storm' ? 0.6 : wx === 'snow' ? 0.35 : 0 });
+    storm(wx === 'storm' && look.lightning);
     // aim zones: 3 x 3 on the goal mouth, labelled with the shortest thing to type
     zonesEl = document.createElement('div');
     zonesEl.style.cssText = 'position:absolute;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);opacity:0;transition:opacity .4s;pointer-events:none;z-index:1';
@@ -72,6 +83,17 @@ window.PEN3D = (function () {
     void P;
     return true;
   }
+  // far-off lightning: one soft glow behind the stand every so often (never a strobe), then the thunder
+  function storm(on) {
+    clearTimeout(stormT); if (!on) return;
+    stormT = setTimeout(() => { if (!root || !skyEl) return; const f = document.createElement('div'); f.style.cssText = 'position:absolute;inset:0;background:radial-gradient(ellipse at ' + (20 + Math.random() * 60) + '% 0%,rgba(205,220,255,.75),rgba(160,180,230,.12) 55%,transparent 75%)'; skyEl.appendChild(f); f.animate([{ opacity: 0 }, { opacity: 0.8, offset: 0.25 }, { opacity: 0 }], { duration: 1100 }).onfinish = () => f.remove(); if (look.sound && window.SFX) SFX.play('thunder', 0.9 + Math.random()); storm(true); }, 9000 + Math.random() * 12000);
+  }
+  // the referee stands to the side of the spot, his assistant on the goal line
+  function officials(near) {
+    if (!look.ref) return; const P = G3.P, r = G3.player('REF', { kit: 'referee', pos: near ? [P.cx + 24, P.spotZ + 6] : [P.cx + 39, P.spotZ + 17], yaw: near ? 0 : -72 }); r.bg = true; G3.setAnim(r, 'idle', 1.2, true); r.t0 = r.a.t;
+    if (!near) { const l = G3.player('AR', { kit: 'referee', pos: [P.cx + P.gw + 17, P.gz - 2], yaw: -100 }); l.bg = true; G3.setAnim(l, 'idle', 2.6, true); l.t0 = l.a.t; }
+  }
+  function whistle() { if (!look.ref || !G3.mounted()) return; const r = G3.players().get('REF'); if (!r) return; const el = G3.sprite('<div style="padding:4px 14px;border-radius:8px;background:#ffd400;color:#111;font:800 30px \'Barlow Condensed\',sans-serif;margin-bottom:12px">PHWEEET!</div>', () => { const p = r.pp ? G3.jointWorld(r.pp, G3.J().head) : [r.pos[0], 19, r.pos[1]]; return [p[0], p[1] + 4, p[2]]; }); setTimeout(() => G3.removeSprite(el), 1300); }
   function onFrame(t) {
     for (const f of frameJobs) f(t);
     // aim zones sit on the goal mouth
@@ -104,6 +126,7 @@ window.PEN3D = (function () {
     let x = P.cx - ((n - 1) * gap + 6) / 2, idx = 0;
     groups.forEach((g, si) => { g.forEach((p) => { const pl = G3.player('L' + idx, { kit: kits[si], pos: [x, P.spotZ + 2], yaw: 0, show: true }); pl.bg = true; G3.setAnim(pl, 'idle', Math.random() * 3, true); tag(pl, H(shortName(p.name)), sideColor(si), idx % 2 === 1); x += gap; idx++; }); x += 6; });
     const k = G3.player('K', { kit: 'keeper', pos: [P.cx, P.gz - 1], yaw: 180 }); G3.setAnim(k, 'gk_idle', 0, true);
+    officials(true);
     G3.ball.show = false;
     warmKits(groups);
     // slow drift across the line
@@ -123,13 +146,16 @@ window.PEN3D = (function () {
     const lf = sh.foot === 'L';
     const t = G3.player('T', { kit: ki, name, num: sh.ovr || '', pos: [P.cx, P.spotZ - 6], yaw: 0, mirror: lf });
     const start = kickStart(); t.pos = lf ? [2 * P.cx - start.pos[0], start.pos[1]] : start.pos.slice(); t.mirror = lf; t.yaw = 0; G3.setAnim(t, 'idle', 0, true);
-    const k = G3.player('K', { kit: s ? 'keeper2' : 'keeper', pos: [P.cx, P.gz - 1], yaw: 180, off: null, mirror: false }); G3.setAnim(k, 'gk_idle', 0, true);
+    // v51 keeper v shooter: the other player is in goal, with his name on his back
+    const kf = a.vs ? (a0.fighters || [])[1 - s] : null;
+    const k = G3.player('K', { kit: s ? 'keeper2' : 'keeper', name: kf ? shortName(kf.display) : '', num: kf ? kf.ovr || '' : '', pos: [P.cx, P.gz - 1], yaw: 180, off: null, mirror: false }); if (kf) tag(k, String(kf.display).replace(/[&<>"]/g, '').slice(0, 14), sideColor(1 - s)); G3.setAnim(k, 'gk_idle', 0, true);
     // the rest wait at the edge of the box
     const wait = [];
     if (a.teams && a.teams.sides) a.teams.sides.slice(0, 3).forEach((sd, si) => (sd.players || []).forEach((p, pi) => { if (!(si === s && a.teams.shooter && a.teams.shooter.idx === pi)) wait.push([si, p]); }));
-    else (a0.fighters || []).forEach((f, i) => { if (i !== s) wait.push([i, { display: a0.boss && i === 1 ? 'BOSS' : f.display, ovr: f.ovr }]); });
+    else if (!a.vs) (a0.fighters || []).forEach((f, i) => { if (i !== s) wait.push([i, { display: a0.boss && i === 1 ? 'BOSS' : f.display, ovr: f.ovr }]); });
     const cnt = [0, 0, 0];
     wait.slice(0, 11).forEach(([si, p], n) => { const j = cnt[si]++, sx = si === 1 ? -1 : 1, far = si === 2 ? 24 : 0; const pl = G3.player('W' + n, { kit: kits[si] || kits[0], pos: [P.cx + sx * (40 + far + j * 6), P.spotZ - 30 - (j % 2) * 5 - far], yaw: sx > 0 ? -35 : 35 }); pl.bg = true; G3.setAnim(pl, 'idle', Math.random() * 4, true); pl.t0 = pl.a.t; });
+    officials(false); roar(a.sd ? 0.75 : CROWD[look.crowd] || 0.3);
     G3.ball.show = true; G3.ball.p = [P.cx, 1.15, P.spotZ]; G3.ball.spin = 0;
     const t1 = now(); frameJobs.push((tt) => { const dt = (tt - t1) / 1000; G3.players().forEach((pl) => { if (pl.a.loop) pl.a.t = (pl.t0 || 0) + dt; }); });
     G3.players().forEach((pl) => { pl.t0 = pl.a.t; });
@@ -187,7 +213,7 @@ window.PEN3D = (function () {
     const Sk = C + (k.pan ? 520 : F) - kp.K.tc * 1000;
     const hold = k.result === 'save' && !!k.hold;
     const arc = k.pan ? 9 : tz[1] > 120 ? 3 : 1;
-    const curl = (tgt[0] - P.cx) * 0.06;
+    const curl = (tgt[0] - P.cx) * 0.06 - (cond && cond.blow ? cond.blow * (k.pan ? 4 : 2.2) : 0);   // v51: the wind bends it
     const mv = G3.rootMove('kick'), rs = G3.localScale();
     const lf = k.foot === 'L', tpos = lf ? [2 * P.cx - ks.pos[0], ks.pos[1]] : ks.pos.slice();
     const takerEnd = [tpos[0] + (lf ? -1 : 1) * mv[0] * rs, tpos[1] + mv[1] * rs];
@@ -253,7 +279,7 @@ window.PEN3D = (function () {
   function kick(k, onArrive) {
     if (!G3.mounted()) { onArrive(); return; }
     const p = plan(k), t0 = now(), P = G3.P; let arrived = false, rp = null;
-    G3.action(true);
+    G3.action(true); roar(0.15);
     cur = p;
     if (zonesEl) zonesEl.style.opacity = 0;
     const job = (t) => {
@@ -261,7 +287,7 @@ window.PEN3D = (function () {
       const lt = t - t0;
       if (rp) { const rt = rp.from + (t - rp.t0) * rp.speed; apply(p, Math.min(rt, rp.to)); if (rt >= rp.to && !rp.done) { rp.done = true; endReplay(); } return; }
       apply(p, lt);
-      if (!arrived && lt >= p.A) { arrived = true; try { onArrive(); } catch (e) { console.error(e); } }
+      if (!arrived && lt >= p.A) { arrived = true; if (p.goal) roar(1, 5000); else roar(k.result === 'save' ? 0.6 : 0.3, 2500); try { onArrive(); } catch (e) { console.error(e); } }
     };
     job.kick = true; frameJobs = frameJobs.filter((f) => !f.kick); frameJobs.push(job);
     // live cameras
@@ -298,7 +324,7 @@ window.PEN3D = (function () {
     return p;
   }
   function lock(dir, zone) { if (zonesEl) zonesEl.querySelectorAll('.zone').forEach((z) => { const on = zone ? z.dataset.z === zone : z.dataset.d === dir; z.style.background = on ? 'rgba(61,255,154,.3)' : 'transparent'; }); }
-  function end() { clearTimeout(warmT); frameJobs = []; cur = null; tags = []; zonesEl = null; root = null; if (window.G3) G3.unmount(); }
+  function end() { clearTimeout(warmT); clearTimeout(stormT); clearTimeout(roar.t); skyEl = null; if (window.SFX && SFX.ambience) SFX.ambience(null); frameJobs = []; cur = null; tags = []; zonesEl = null; root = null; if (window.G3) G3.unmount(); }
   // a stand-in for the CSS scene object penalty.js uses for crowd effects
   function shim() {
     return {
@@ -310,5 +336,5 @@ window.PEN3D = (function () {
       destroy: end,
     };
   }
-  return { tod: () => tod, config, cfg: () => cfg, setLight: (on) => { light = !!on; }, usable, status, build, aim, kick, lock, end, shim, zones: () => zonesEl, kits: () => kits, lineup: (a) => lineup(Object.assign({}, a0 || {}, a)), _plan: plan, _apply: apply };
+  return { look: setLook, whistle, tod: () => tod, config, cfg: () => cfg, setLight: (on) => { light = !!on; }, usable, status, build, aim, kick, lock, end, shim, zones: () => zonesEl, kits: () => kits, lineup: (a) => lineup(Object.assign({}, a0 || {}, a)), _plan: plan, _apply: apply };
 })();

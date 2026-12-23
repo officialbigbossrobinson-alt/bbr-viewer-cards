@@ -233,8 +233,23 @@ window.SFX = (function () {
     else S.swoosh(at);
   }
 
+  // v51: the sound under a penalty game: crowd murmur, rain, wind. null = fade out and stop. Never louder than the effects on top
+  let beds = [];
+  function ambience(o) {
+    try {
+      beds.forEach(([g, L]) => { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(0, ctx.currentTime, 0.5); L.forEach((n) => n.stop(ctx.currentTime + 2.5)); }); beds = [];
+      if (!o || vol <= 0) return; ac(); const t = ctx.currentTime;
+      const bed = (lvl, type, fr, q, lfoF, lfoAmt, gain) => {
+        if (!(lvl > 0)) return; const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = fr; f.Q.value = q; const g = ctx.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(gain * lvl, t, 1.2);
+        const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = lfoF; lg.gain.value = fr * lfoAmt; l.connect(lg); lg.connect(f.frequency); s.connect(f); f.connect(g); g.connect(dry); s.start(t, Math.random() * 2); l.start(t); beds.push([g, [s, l]]);
+      };
+      bed(o.crowd, 'bandpass', 520, 0.6, 0.11, 0.25, 0.05); bed(o.crowd, 'bandpass', 230, 0.8, 0.07, 0.2, 0.06);
+      bed(o.rain, 'highpass', 4200, 0.3, 0.05, 0.1, 0.028); bed(o.rain, 'bandpass', 900, 0.4, 0.09, 0.2, 0.025);
+      bed(o.wind, 'bandpass', 420, 3.2, 0.13, 0.55, 0.11); bed(o.wind, 'bandpass', 900, 5, 0.21, 0.4, 0.035);
+    } catch (e) { /* audio unavailable */ }
+  }
   return {
-    play, tierFx,
+    play, tierFx, ambience,
     setVolume: (v) => { vol = Math.max(0, Math.min(1, v)); if (master) master.gain.value = vol; },
     unlock: () => ac()
   };

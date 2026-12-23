@@ -18,7 +18,7 @@ const TU = require('./lib/tuning');
 const { OBS } = require('./lib/obs');
 const { Diag } = require('./lib/diag');
 const { BSN, BSN_IMAGES, normTokens, fillStory, LEFTOVER_RE } = require('./lib/bsn');
-const APP_VERSION = '50';
+const APP_VERSION = '51';
 const ARCX = require('./lib/arc');
 const RLX = require('./lib/race');
 const BTX = require('./lib/battle');
@@ -53,6 +53,8 @@ function tiers49() {
   store.save(); return n;
 }
 if (clubs46(cfg)) { try { saveCfg(); } catch (e) { /* first run: saved later */ } }
+// v51: games used to start as soon as nobody new had joined for 10 seconds. The whole countdown runs now, also for anyone who had saved the old number
+if (!cfg.v51wait) { cfg.v51wait = true; if (cfg.tuning && cfg.tuning.general && cfg.tuning.general.startIdleSecs === 10) delete cfg.tuning.general.startIdleSecs; if (cfg.tuning && cfg.tuning.cards && cfg.tuning.cards.paceLegend === 25) delete cfg.tuning.cards.paceLegend; saveCfg(); }
 let TV = TU.apply(cfg);   // game tuning from the settings page
 // card rules: config.json "rules" plus Game tuning > Viewer cards
 const rulesNow = () => S.mergeRules(Object.assign({}, cfg.rules, { cards: TV.cards }));
@@ -60,6 +62,8 @@ let R = rulesNow();
 
 const store = new Store(path.join(DATA, 'viewers.json'));
 { const n = tiers49(); if (n) console.log('[tiers] ' + n + ' cards start in the new Diamond tier'); }   // v49
+// v51: Legend starts at 95. Say once who is Diamond again (they keep every point)
+setTimeout(() => { try { const m = store.data.meta; if (m.tiers51) return; m.tiers51 = 1; const L = store.all().filter((v) => !v.test && !v.isBroadcaster && card(v).ovr >= 90 && card(v).ovr < 95).map((v) => v.display); store.save(); if (L.length) feedAdd('Legend is 95+ now. Diamond again: ' + L.slice(0, 12).join(', '), '#8be9ff'); } catch (e) { console.error('[tiers]', e.message); } }, 5000).unref();
 const twitch = new Twitch(cfg, saveCfg, PORT);
 const kick = new Kick(cfg, saveCfg, PORT, DATA);
 const youtube = new YouTube(cfg, saveCfg, PORT);
@@ -69,7 +73,7 @@ const NAMES = { twitch: 'Twitch', kick: 'Kick', youtube: 'YouTube' };
 const accent = () => (/^#[0-9a-fA-F]{6}$/.test(cfg.accent || '') ? cfg.accent : '#3dff9a');
 const volume = () => (typeof cfg.volume === 'number' ? Math.max(0, Math.min(1, cfg.volume)) : 0.6);
 const battleOpts = () => ({
-  intervalMin: Number(cfg.battleIntervalMin) || 30, joinSecs: TV.general.joinSecs, boostSecs: TV.general.boostSecs, penBoostSecs: TV.general.penBoostSecs != null ? TV.general.penBoostSecs : 5, startIdleSecs: TV.general.startIdleSecs != null ? TV.general.startIdleSecs : 10, maxBoost: TV.general.maxBoost, maxShields: TV.general.maxShields,
+  intervalMin: Number(cfg.battleIntervalMin) || 30, joinSecs: TV.general.joinSecs, boostSecs: TV.general.boostSecs, penBoostSecs: TV.general.penBoostSecs != null ? TV.general.penBoostSecs : 5, startIdleSecs: TV.general.startIdleSecs != null ? TV.general.startIdleSecs : 0, startWhenFull: !!TV.general.startWhenFull, maxBoost: TV.general.maxBoost, maxShields: TV.general.maxShields,
   game: currentGame(), routesOff: cfg.routesOff || [], raceTods: cfg.raceTods || null, raceWx: cfg.raceWx || null,
   points: { shootout: R.battlePoints.shootout, race: R.battlePoints.race },
   raidPoints: { win: R.battlePoints.raidWin, loss: R.battlePoints.raidLoss }
@@ -504,8 +508,10 @@ function testTeams(o) {
 function startBattle(requested) {
   if (battlesOff()) return false;
   if (requested && GONE_MODES.test(requested)) return false;
+  const vsWant = requested === 'versus' || (!requested && plS().versus !== 'off' && (plS().versus === 'always' || Math.random() < 0.5)); if (requested === 'versus') requested = 'shootout';   // v51 keeper v shooter
   if (!requested && cfg.nextModeOnce === 'teampens') { delete cfg.nextModeOnce; saveCfg(); return startTeams(); }   // "Swap game" on the Live desk
   if (requested === 'teampens' || (!requested && chooseMode(null, true) === 'shootout' && tpS().rotate && (lastShootKind = lastShootKind === 'team' ? 'solo' : 'team') === 'team')) return startTeams();
+  if (battle.phase === 'idle') battle.versus = vsWant;
   const ok = battle.open(chooseMode(requested), () => { lastBattleLive = liveMs; }); if (ok && cfg.nextModeOnce) { delete cfg.nextModeOnce; saveCfg(); } pushNext(); return ok; }
 let lastShootKind = 'team';
 const battleInterval = () => battleOpts().intervalMin * 60000;
@@ -588,8 +594,11 @@ function battleCommands(mode) {
   const A = ARCX.TUNE, B = RLX.BAL;
   const corner = obs.settings().on ? obs.settings().corner : null;
   const add = (o) => Object.assign(o, { corner });
+  if (mode === 'shootout' && battle.isVs()) return add({ title: 'KEEPER v SHOOTER', join: '!join (2 players)',
+    players: [['L', 'C', 'R', 'PL', 'PR'], 'shoot, or dive if you\'re in goal · last pick before the whistle counts'], chat: [['!boo', '!horn', '!flash', '!laser', '!flare', '!firework'], 'put them off', ['!chant'], 'back them'],
+    support: 'Cheer bits / Kicks / Super Chat with a player\'s name = ON TARGET shot' });
   if (mode === 'shootout') return add({ title: 'PENALTY SHOOTOUT', join: '!join (2 players)',
-    players: [['L', 'C', 'R', 'P'], 'on your kick (P = Panenka) · no pick = miss'], chat: [['!boo', '!horn', '!flash', '!laser', '!flare', '!firework'], 'put them off', ['!chant'], 'back them'],
+    players: [['L', 'C', 'R', 'P'], 'on your kick (P / PL / PR = Panenka) · no pick = miss'], chat: [['!boo', '!horn', '!flash', '!laser', '!flare', '!firework'], 'put them off', ['!chant'], 'back them'],
     support: 'Cheer bits / Kicks / Super Chat with a player\'s name = ON TARGET shot' });
   if (mode === 'race') return add({ title: 'BBR HAULAGE CUP', join: '!join (up to 8 drivers)',
     players: [['L', 'R'], 'change lane (L2 / R2)', ['!turbo'], '×' + B.turbo.uses, ['!special'], 'your cargo', ['!horn', '!dodge'], ''], chat: [['!rain', '!wind', '!lightning', '!traffic'], 'one each · hits the leader ' + Math.round(B.chat.leaderChance * 100) + '%'],
@@ -757,6 +766,24 @@ setInterval(async () => {
   } catch (e) { /* older OBS */ }
 }, 30000).unref();
 setImmediate(() => connectHooks.push(() => ({ type: 'gfx', light: gfxOn(), mode: gfxMode(), auto: gfxAutoOn })));
+// ---- v51 weather, pitches, referee, boards and keeper v shooter (lib/conditions.js) ----
+const COND = require('./lib/conditions');
+function boardLinks() { try { const L = screens.linksS().list, by = (k) => (L.find((x) => x.k === k) || {}).text; return ['twitch', 'kick', 'youtube', 'tiktok'].map(by).filter((t) => t && !/\/@?$/.test(t)).map((t) => t.toUpperCase()); } catch (e) { return ['TWITCH.TV/BIGBOSSROBINSON', 'KICK.COM/BIGBOSSROBINSON', 'YOUTUBE.COM/@BIGBOSSROBINSON', 'TIKTOK.COM/@BIGBOSSROBINSON']; } }
+const plS = () => COND.settings(cfg.penLook, boardLinks());
+function plSet(n) {
+  const c = Object.assign({}, cfg.penLook || {}); for (const k of ['affects', 'ref', 'banners', 'sound', 'lightning']) if (typeof n[k] === 'boolean') c[k] = n[k];
+  for (const k of ['crowd', 'versus']) if (typeof n[k] === 'string') c[k] = n[k]; for (const k of ['wx', 'pitch']) if (Array.isArray(n[k]) && n[k].length) c[k] = n[k].map(String); if (Array.isArray(n.boards)) c.boards = n.boards.map(String);
+  cfg.penLook = c; saveCfg(); plPush(); return plS();
+}
+function plPush() { const S0 = plS(); push({ type: 'penlook', ref: S0.ref, banners: S0.banners, crowd: S0.crowd, sound: S0.sound, lightning: S0.lightning, boards: S0.boardsNow }); }
+battle.conditions = (force) => COND.draw(plS(), force);
+setImmediate(() => connectHooks.push(() => { const S0 = plS(); return { type: 'penlook', ref: S0.ref, banners: S0.banners, crowd: S0.crowd, sound: S0.sound, lightning: S0.lightning, boards: S0.boardsNow }; }));
+// a look at any weather + pitch, with made-up players who shoot by themselves. Nothing is said in chat and nothing is saved
+function penPreview(o) {
+  if (battlesOff()) return { error: 'Battles are switched off: turn them back on first' }; if (battle.phase !== 'idle') return { error: 'A game is already running' };
+  const f = ['MilanoMagic', 'KickKeeper'].map((n, i) => { const pf = i ? 'kick' : 'twitch', { v } = store.upsert(pf, n, n); S.migrate(v); if (!v.messages) v.test = true; return { key: v.key, platform: pf, login: n.toLowerCase(), display: n }; });
+  return battle.fixture(f, { kicks: 3, label: 'PREVIEW', silent: true, vs: !!o.vs, cond: { wx: o.wx, pitch: o.pitch } }, () => {}) ? { ok: true, msg: 'Preview running: watch the overlay' } : { error: 'A game is already running' };
+}
 // ---- 3D stadium for the penalty games (public/stadium3d.js + pen3d.js) ----
 function p3S() { const c = cfg.pen3d || {}; return { on: c.on !== false, replays: c.replays !== false, cams: c.cams !== false, lightClassic: c.lightClassic !== false, credit: c.credit !== false, preload: c.preload !== false, quality: ['high', 'balanced', 'performance'].includes(c.quality) ? c.quality : 'balanced', tod: ['random', 'day', 'golden', 'dusk', 'night'].includes(c.tod) ? c.tod : 'random' }; }
 function p3Set(n) { const c = Object.assign({}, cfg.pen3d || {}); for (const k of ['on', 'replays', 'cams', 'lightClassic', 'credit', 'preload']) if (typeof n[k] === 'boolean') c[k] = n[k]; if (['high', 'balanced', 'performance'].includes(n.quality)) c.quality = n.quality; if (['random', 'day', 'golden', 'dusk', 'night'].includes(n.tod)) c.tod = n.tod; cfg.pen3d = c; saveCfg(); p3Push(); return p3S(); }
@@ -1433,6 +1460,7 @@ function actionList() {
   add('Battles', 'boss-start', 'Beat the Boss: open', '/control/boss-start', '#ff3b3b'); add('Battles', 'boss-l', 'Boss: LEFT', '/control/boss-l', '#ff3b3b'); add('Battles', 'boss-c', 'Boss: CENTRE', '/control/boss-c', '#ff3b3b'); add('Battles', 'boss-r', 'Boss: RIGHT', '/control/boss-r', '#ff3b3b');
   add('Game', 'bp-up', 'Blood pressure +5', '/control/bp-up', '#ff8a2a'); add('Game', 'bp-up15', 'Blood pressure +15', '/control/bp-up15', '#ff3b3b'); add('Game', 'bp-down', 'Blood pressure: calm -10', '/control/bp-down', '#3dff9a'); add('Game', 'bp-melt', 'MELTDOWN', '/control/bp-melt', '#ff1744'); add('Game', 'bp-reset', 'Blood pressure reset', '/control/bp-reset', '#a7b0ba');
   add('Stream', 'starting-start', 'Starting soon: start', '/control/starting-start', '#4dc3ff'); add('Stream', 'starting-look-fc', 'Starting soon look: FC 27', '/control/starting-look?look=football', '#4dc3ff'); add('Stream', 'starting-look-auto', 'Starting soon look: follow the game', '/control/starting-look?look=auto', '#4dc3ff'); add('Stream', 'starting-pause', 'Starting soon: pause / go', '/control/starting-pause', '#4dc3ff'); add('Stream', 'starting-add30', 'Starting soon +30s', '/control/starting-add30', '#4dc3ff'); add('Stream', 'starting-live', 'Kick-off: go live now', '/control/starting-live', '#3dff9a');
+  add('Battles', 'start-versus', 'Keeper v shooter: open', '/control/start?mode=versus', '#4dc3ff');
   add('Battles', 'teampens-open', 'Team shootout: open', '/control/teampens-open', '#f5c400'); add('Battles', 'teampens-2', 'Team shootout 2 v 2', '/control/teampens-2', '#f5c400'); add('Battles', 'teampens-3', 'Team shootout 3 v 3', '/control/teampens-3', '#f5c400'); add('Battles', 'teampens-5', 'Team shootout 5 v 5', '/control/teampens-5', '#f5c400'); add('Battles', 'teampens-skip', 'Team shootout: skip AFK shooter', '/control/teampens-skip', '#f5c400'); add('Battles', 'teampens-pause', 'Team shootout: pause / go', '/control/teampens-pause', '#f5c400'); add('Battles', 'teampens-end', 'Team shootout: end', '/control/teampens-end', '#ff6b7d');
   add('Camera', 'cam-reset', 'Camera: reset (back to your saved spot)', '/control/cam-reset', '#ff5aa0'); add('Camera', 'cam-savespot', 'Camera: save this spot', '/control/cam-savespot', '#ff5aa0'); add('Camera', 'corner', 'Game to corner', '/control/corner', '#ff5aa0'); add('Camera', 'restore', 'Game back', '/control/restore', '#ff5aa0');
   for (const k of Object.keys(CAMX.FX).filter((x) => x !== 'reset')) add('Camera', 'cam-' + k, 'Camera: ' + CAMX.FX[k].label, '/control/cam-' + k, '#ff5aa0');
@@ -1507,6 +1535,7 @@ function deckPack() {
   k('Replay', 'GOAL CLIP', 'GOAL', '#3dff9a', '/control/replay?label=GOAL'); k('Replay', 'SAVE CLIP', 'SAVE', '#4dc3ff', '/control/replay?label=SAVE'); k('Replay', 'HOWLER', 'LOL', '#ff6b7d', '/control/replay?label=HOWLER');
   // Games
   k('Games', 'PENS 1v1', '1v1', '#3dff9a', '/control/start?mode=shootout'); k('Games', 'TEAM PENS', '5v5', '#f5c400', '/control/teampens-open'); k('Games', 'BEAT BOSS', 'BB', '#ff3b3b', '/control/boss-start');
+  k('Games', 'KEEPER v SHOOTER', 'VS', '#4dc3ff', '/control/start?mode=versus');
   k('Games', 'TEAM 2v2', '2v2', '#f5c400', '/control/teampens-2'); k('Games', 'START NOW', 'GO', '#f5c400', '/control/start-now');
   k('Games', 'BATTLES ON/OFF', 'OFF', '#ff6b7d', '/control/battles-switch'); k('Games', 'CANCEL', '✕', '#ff6b7d', '/control/cancel'); k('Games', 'AUTO GAMES', 'A', '#3dff9a', '/control/toggle'); k('Games', 'SKIP AFK', '>>', '#f5c400', '/control/teampens-skip');
   for (const [t, c] of [['bronze', '#e0a26a'], ['silver', '#d5dbe3'], ['gold', '#f6d77a'], ['diamond', '#8be9ff'], ['legend', '#3dff9a']]) k('Tier giveaway', t.toUpperCase() + ' GIVEAWAY', t.slice(0, 1).toUpperCase(), c, '/control/tdraw-open-' + t);
@@ -1579,7 +1608,7 @@ function dockState() {
   st.game = battle.phase !== 'idle' && battle.phase !== 'join' ? { mode: battle.mode, phase: battle.phase, boss: !!battle.bossMode } : null;
   try { st.safety = safety.state(); } catch (e) { /* ignore */ }
   st.health = { twitch: twitch.configured() ? !!twitch.connected : null, kick: kick.configured() ? !!kick.connected : null, youtube: youtube.configured() ? !!youtube.connected : null, obs: !!obs.ready, overlay: clients.size > 0, cards: !(st.safety && st.safety.frozen) };
-  st.gamesOpts = { letMePlay: cfg.letMePlay !== false, joinReplies: cfg.joinReplies !== false, idle: TV.general.startIdleSecs != null ? TV.general.startIdleSecs : 10, battlesPaused: !!cfg.battlesPaused };
+  st.gamesOpts = { letMePlay: cfg.letMePlay !== false, joinReplies: cfg.joinReplies !== false, idle: TV.general.startIdleSecs || 0, full: !!TV.general.startWhenFull, battlesPaused: !!cfg.battlesPaused };
   st.theme = themeName();
   try { st.playoffs = playoffs.state(); } catch (e) { /* ignore */ }
   try { const P = spin.payload(); st.spin = { phase: P.phase, winner: P.winner, spinEndsAt: P.spinEndsAt, claimEndsAt: P.claimEndsAt, cmd: P.cmd, test: P.test, now: P.now }; } catch (e) { /* ignore */ }
@@ -2815,8 +2844,8 @@ async function onChat(platform, e, test) {
     if (onCooldown('!rules-' + platform + (parts[1] || ''), 30000)) return;
     const topic = (parts[1] || '').toLowerCase();
     const BITS = {
-      card: 'Your card: 7 stats (watch, sub, support, chat, loyalty, raids, streak), average = your rating. Bronze, Silver 65+, Gold 75+, Diamond 83+, Legend 90+. Streams in a row boost every stat (3 = +1 up to 40 = +5). Type !card. Lurking? !here checks you in. Link platforms with !link.',
-      battles: 'Type !join when a battle opens. SHOOTOUT: type L, C or R each kick, add T / B for top / bottom e.g. LT RB, or P for a risky Panenka (no pick = miss); fans !boo !horn !flare !chant. !foot left / right sets your kicking foot. Cheer bits with a name to help them.',
+      card: 'Your card: 7 stats (watch, sub, support, chat, loyalty, raids, streak), average = your rating. Bronze, Silver 65+, Gold 75+, Diamond 83+, Legend 95+. Streams in a row boost every stat (3 = +1 up to 40 = +5). Type !card. Lurking? !here checks you in. Link platforms with !link.',
+      battles: 'Type !join when a battle opens. SHOOTOUT: type L, C or R each kick, add T / B for top / bottom e.g. LT RB, or P / PL / PR for a risky Panenka (no pick = miss); KEEPER v SHOOTER: same letters to dive, last pick before the whistle counts; fans !boo !horn !flare !chant. !foot left / right sets your kicking foot. Cheer bits with a name to help them.',
       cup: 'The cup: a 1 v 1 penalty knockout. Type !cup when it opens, then !ready when your tie is called. Same kicks as a shootout: L, C or R, add T / B for height, P for a Panenka. Win and you\'re in the next round.',
       tickets: 'Tickets are free: 2 per hour watching (more on 2-3 linked platforms at once), 2 per stream, bonus for streaks and battles. Max 15 a day. Type !tickets.',
       giveaway: 'Giveaways every Thursday, The Big One on the last Thursday. Follow + type !enter for a free entry, !enter 5 adds extra entries with tickets. Winner has 10 minutes to type !claim. No purchase needed.'
@@ -3956,6 +3985,10 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/theme') {
       if (req.method === 'POST') { const b = await readBody(req); if (THEMES.includes(b.theme)) { cfg.theme = b.theme; themeFollowAll(); } if (typeof b.auto === 'boolean') cfg.themeAuto = b.auto; saveCfg(); themePush(); }
       return send(res, 200, { theme: themeName(), chosen: THEMES.includes(cfg.theme) ? cfg.theme : 'football', auto: cfg.themeAuto !== false, game: currentGame(), playoffs: playoffs.S().on });
+    }
+    if (p === '/api/penlook') {
+      let r = {}; if (req.method === 'POST') { const b = await readBody(req); if (b.settings && typeof b.settings === 'object') { plSet(b.settings); r.msg = 'Saved'; } if (b.preview) { const x = penPreview(b.preview); r = x.error ? { error: x.error } : { msg: x.msg }; } if (b.stop) { battle.cancel(); r.msg = 'Stopped'; } }
+      return send(res, 200, Object.assign({ settings: plS(), wx: COND.WX, pitch: COND.PITCH, links: boardLinks() }, r));
     }
     if (p === '/api/pen3d') { if (req.method === 'POST') { const b = await readBody(req); if (b.settings) p3Set(b.settings); } return send(res, 200, { settings: p3S(), live: p3Live(), missing: p3Files(), kickMs: BTX.MODES.shootout.timing.kick, clubs: require('./public/kits.js').KITS.map((k) => ({ id: k.id, name: k.name, ui: k.ui, words: k.words })) }); }
     if (p === '/api/gfx') { if (req.method === 'POST') { const b = await readBody(req); if (b.mode) { cfg.gfxLight = ['on', 'auto'].includes(b.mode) ? b.mode : 'off'; saveCfg(); } if (b.resetAuto) gfxAutoOn = false; pushGfx(); } return send(res, 200, { mode: gfxMode(), light: gfxOn(), auto: gfxAutoOn }); }
