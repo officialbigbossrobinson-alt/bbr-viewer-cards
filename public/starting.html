@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>BBR Starting Soon</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=VT323&family=Share+Tech+Mono&family=Bodoni+Moda:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=VT323&family=Share+Tech+Mono&family=Bodoni+Moda:wght@600;800&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/card.css">
 <style>
   html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#061233;color:#f6f7fa;font-family:'Barlow Condensed','Arial Narrow',sans-serif}
@@ -397,6 +397,56 @@
   .sset .dos{position:absolute;right:170px;top:150px;width:430px;height:300px;background:#2a2318;border:1px solid rgba(201,162,75,.5);transform:rotate(6deg);box-shadow:0 30px 60px rgba(0,0,0,.6)}
   .sset .dos::before{content:"CLASSIFIED";position:absolute;right:30px;top:40px;font:800 44px 'Bodoni Moda',Georgia,serif;letter-spacing:6px;color:rgba(142,27,34,.85);border:4px solid rgba(142,27,34,.85);padding:2px 16px;transform:rotate(-12deg)}
   .sset .dos::after{content:"";position:absolute;left:30px;top:150px;width:220px;height:110px;background:repeating-linear-gradient(180deg,rgba(243,237,226,.25) 0 3px,transparent 3px 16px)}
+  /* v53: the football screen's new look: deep blue under floodlights, rounded glass, gold accents (every other theme keeps its own) */
+  body.fb.nopic #bg{background:radial-gradient(1000px 700px at 78% 8%,rgba(86,130,255,.75),transparent 70%),radial-gradient(900px 700px at 8% 100%,rgba(227,19,44,.5),transparent 70%),radial-gradient(800px 600px at 60% 105%,rgba(56,189,248,.35),transparent 70%),linear-gradient(155deg,#0f2a78,#0a1650 55%,#1a0f4a)}
+  .fbx{display:none}body.fb.nopic .fbx{display:block;position:absolute;inset:0;overflow:hidden}
+  .fbx .bm{position:absolute;top:-260px;width:360px;height:1700px;background:linear-gradient(180deg,rgba(214,228,255,.42),rgba(214,228,255,0) 74%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0;animation:fbB 11s ease-in-out infinite alternate}
+  @keyframes fbB{from{transform:rotate(var(--r))}to{transform:rotate(calc(var(--r) + 9deg))}}
+  .fbx svg{position:absolute;left:-60px;right:0;bottom:0;width:2040px;height:520px}
+  body.fb .title{background:linear-gradient(180deg,#fff 30%,#bcd0ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 8px 26px rgba(2,6,40,.55))}
+  body.fb .kick{color:#ffd23f}
+  body.fb .bug{border-radius:12px;overflow:hidden}
+  body.fb .chips span{border-radius:999px;background:rgba(24,46,130,.8);border-color:rgba(255,255,255,.28)}
+  body.fb .chips em{border-radius:999px}
+  body.fb .cd .lb{border-radius:14px 14px 0 0;background:linear-gradient(90deg,#ff2e4d,#e3132c)}
+  body.fb .cd .box{border-radius:0 20px 20px 20px;overflow:hidden;background:linear-gradient(180deg,#fff,#dfe7ff);color:#0b1a5a}
+  body.fb .cd .box .bar{background:linear-gradient(180deg,#ff2e4d,#f5c400)}
+  body.fb .arr{border-radius:16px;overflow:hidden;background:linear-gradient(180deg,rgba(32,56,150,.86),rgba(10,22,80,.9));border:1px solid rgba(255,255,255,.22);border-top:4px solid #ffd23f}
+  body.fb .chat{border-radius:22px;overflow:hidden;background:linear-gradient(180deg,rgba(32,56,150,.55),rgba(10,20,76,.72));border:2px solid rgba(255,255,255,.22);box-shadow:0 24px 60px rgba(2,6,40,.4)}
+  body.fb .chat .list{padding:10px 12px 12px}
+  body.fb .chat .h b{background:linear-gradient(90deg,#ff2e4d,#e3132c)}body.fb .chat .h span{background:rgba(16,34,110,.95)}
+  body.fb .msg{border-radius:14px;background:rgba(12,26,90,.88)}
+  body.fb .chat .empty{border-radius:14px;background:rgba(12,26,90,.7);color:#e2e9ff}
+  body.fb .al{border-radius:18px;overflow:hidden}
+  /* v53 Birthday */
+  body.nopic.bday #bg{background:radial-gradient(ellipse at 60% 35%,#6a2a86 0%,#210d3a 75%)}
+  body.bday #shade{background:linear-gradient(90deg,rgba(33,13,58,.86) 0%,rgba(33,13,58,.5) 42%,rgba(33,13,58,0) 62%,rgba(33,13,58,.25) 100%)}
+  body.bday .bug b{background:#FF5CA8;color:#2B1147;font-family:'Baloo 2','Barlow Condensed',sans-serif;border-radius:999px 0 0 999px}
+  body.bday .bug span{background:#2B1147;color:#fff}body.bday .bug i{background:#FFF6E9;color:#2B1147;border-radius:0 999px 999px 0}body.bday .bug i:before{background:#FF5CA8}
+  body.bday .kick{color:#FFD166;font-family:'Baloo 2','Barlow Condensed',sans-serif;letter-spacing:2px;font-size:40px}
+  body.bday .title{font-family:'Baloo 2','Barlow Condensed',sans-serif;font-weight:800;letter-spacing:-1px;color:#fff;text-shadow:0 7px 0 #FF5CA8,0 18px 40px rgba(0,0,0,.4)}
+  body.bday .tonight{color:#FCE8F6}
+  body.bday .chips span{background:rgba(43,17,71,.88);color:#fff;border:2px solid rgba(255,255,255,.25);border-radius:999px}
+  body.bday .cd .lb{background:#FFD166;color:#2B1147;font-family:'Baloo 2','Barlow Condensed',sans-serif;border-radius:18px 18px 0 0}
+  body.bday .cd .box{background:#FFF6E9;color:#2B1147;border:0;border-radius:0 28px 28px 28px;box-shadow:0 0 0 6px #FF5CA8,0 24px 60px rgba(33,13,58,.6);overflow:hidden}
+  body.bday .cd .box .bar{background:linear-gradient(180deg,#FF5CA8,#8C6CFF)}
+  body.bday .cd .dig{font-family:'Baloo 2','Barlow Condensed',sans-serif;font-weight:800;color:#2B1147}body.bday .cd .dig.hot{color:#D81E78}
+  body.bday .cd .pg{background:rgba(43,17,71,.15)}body.bday .cd .pg i{background:repeating-linear-gradient(-45deg,#FF5CA8 0 16px,#FFD166 16px 32px)}
+  body.bday .cd .held{background:#4DE1D2;color:#2B1147}
+  body.bday .spot .lab{background:#FFD166;color:#2B1147;border-radius:999px}
+  body.bday .spot .nm{font-family:'Baloo 2','Barlow Condensed',sans-serif;color:#fff}body.bday .spot .st2 span{background:rgba(43,17,71,.9);color:#fff}body.bday .spot .st2 b{color:#FFD166}
+  body.bday .arr{background:rgba(43,17,71,.9);color:#fff;border-top:5px solid #FF5CA8;border-radius:0 0 18px 18px}
+  body.bday .arr .h b{color:#FFD166}body.bday .arr .r{border-top-color:rgba(255,255,255,.12)}body.bday .arr .r .t,body.bday .arr .hint{color:#EBD3F5}
+  body.bday .chat{background:rgba(43,17,71,.78);border:4px solid #FFF6E9;border-radius:26px;overflow:hidden}
+  body.bday .chat .h b{background:#FF5CA8;color:#2B1147;font-family:'Baloo 2','Barlow Condensed',sans-serif}body.bday .chat .h span{background:#2B1147;color:#fff}
+  body.bday .msg{background:rgba(255,255,255,.1);border-left:5px solid #FFD166;border-radius:14px}
+  body.bday .msg .who{color:#FFD166}body.bday .msg .tx{color:#fff}body.bday .chat .empty{background:transparent;color:#EBD3F5}
+  body.bday .al{background:#2B1147;color:#fff;border:5px solid #FFF6E9;border-radius:26px;box-shadow:0 0 0 5px #FF5CA8,0 20px 60px rgba(33,13,58,.6)}
+  body.bday .al .k{background:#FFD166;color:#2B1147}body.bday .al .n{font-family:'Baloo 2','Barlow Condensed',sans-serif;color:#fff}
+  body.bday #ko .b1{background:#8C6CFF}body.bday #ko .b2{background:#FF5CA8}body.bday #ko .b3{background:#FFD166}
+  body.bday #ko .t{font-family:'Baloo 2','Barlow Condensed',sans-serif;color:#2B1147;text-shadow:0 6px 0 #FFF6E9;white-space:nowrap;font-size:190px;letter-spacing:0}body.bday #ko .s{color:#fff;background:#2B1147;padding:4px 20px;border-radius:999px}
+  body.bday #ets-tick{background:#2B1147;color:#fff;border-top:5px solid #FF5CA8}body.bday #ets-tick b{background:#FFD166;color:#2B1147;font-family:'Baloo 2','Barlow Condensed',sans-serif}
+
   body.nopic.spy #bg{background:radial-gradient(ellipse at 50% 35%,#1b1712 0%,#050505 70%)}
   body.spy #shade{background:linear-gradient(90deg,rgba(5,5,5,.9) 0%,rgba(5,5,5,.55) 45%,rgba(5,5,5,0) 62%,rgba(5,5,5,.35) 100%)}
   body.spy .bug b{background:#C9A24B;color:#0A0A0B;font-family:'Bodoni Moda',Georgia,serif;letter-spacing:4px}
@@ -473,6 +523,7 @@
 <script src="/music.js"></script>
 <script src="/elite.js"></script>
 <script src="/stinger.js"></script>
+<script src="/party.js"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -484,18 +535,19 @@
   // the words for this game (sent by the app); these are only a fallback while it loads
   const WD0 = { bug: 'BOSS SPORTS NEWS · PRE-MATCH', airWait: 'PRE-MATCH', airRun: 'ON AIR SOON', airLive: 'LIVE', kick: 'TONIGHT ON BIGBOSSROBINSON', title: 'STARTING SOON', clock: 'KICK-OFF IN', clockDone: 'KICK-OFF', arrivals: 'ARRIVALS', here: 'IN THE BUILDING', chat: 'THE TERRACE', chatSub: 'LIVE CHAT', go: 'KICK-OFF!', goSub: 'WE ARE LIVE' };
   const WD = () => Object.assign({}, WD0, (st && st.words) || {});
-  let ETS = false, HEIST = false, ELITE = false, CHAT = false, QUEST = false, TAC = false, SPY = false, st = null, skew = 0, lastTick = -1, picIdx = 0, picT = null, picKey = '', spotI = 0, spotT = null, hold = false, alQ = [], alBusy = false, tickerOn = null;
+  let ETS = false, HEIST = false, ELITE = false, CHAT = false, QUEST = false, TAC = false, SPY = false, BDAY = false, st = null, skew = 0, lastTick = -1, picIdx = 0, picT = null, picKey = '', spotI = 0, spotT = null, hold = false, alQ = [], alBusy = false, tickerOn = null;
 
+  let candles = -1;
   // ---------- background picture(s) ----------
   function bg() {
     const S = st.S, list = S.pic === 'rotate' ? S.pics : S.pic === 'bsn' ? [] : S.pics.filter((u, i) => S.picIds[i] === S.pic);
     document.body.classList.toggle('zoom', !!S.zoom);
-    const key = JSON.stringify([S.pic, list, S.rotateSecs, ETS, HEIST, ELITE, CHAT, QUEST, TAC, SPY]);
+    const key = JSON.stringify([S.pic, list, S.rotateSecs, ETS, HEIST, ELITE, CHAT, QUEST, TAC, SPY, BDAY]);
     if (key === picKey) return; picKey = key;
     clearInterval(picT); $('bg').innerHTML = '';
-    if (S.pic === 'none') { document.body.classList.add('nopic'); return; }   // v46: plain background, no picture
+    if (S.pic === 'none') { document.body.classList.add('nopic'); $('bg').innerHTML = '<div class="fbx"><i class="bm" style="left:700px;--r:12deg"></i><i class="bm" style="left:1180px;--r:-6deg;animation-delay:-4s"></i><i class="bm" style="left:1560px;--r:-20deg;animation-delay:-7s"></i><svg viewBox="0 0 2040 520" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="6" aria-hidden="true"><ellipse cx="1020" cy="430" rx="470" ry="150"/><path d="M0 430H2040M1020 180V520"/><circle cx="1020" cy="430" r="12" fill="#fff" fill-opacity=".2"/></svg></div>'; return; }   // v46: plain background, no picture
     document.body.classList.remove('nopic');
-    if (!list.length) { const d = document.createElement('div'); if (SPY) { d.className = 'lay on sset'; d.innerHTML = '<div class="deco"></div><div class="dos"></div><div class="cone"></div><div class="sky"><div class="lights"></div></div><div class="gold" style="bottom:330px"></div>'; } else if (TAC) { d.className = 'lay on tset'; const W = [[0, 0], [1, 0], [3, 1], [0, 2], [2, 2], [4, 3], [1, 4], [3, 4], [5, 5], [2, 6], [6, 1], [7, 3], [8, 5], [6, 7], [9, 2], [10, 6]]; d.innerHTML = '<div class="grid"></div><div class="bld"></div>' + W.map((w, i) => '<div class="win' + (i % 3 === 0 ? ' lit' : '') + '" style="right:' + (180 + w[0] * 72) + 'px;bottom:' + (200 + w[1] * 62) + 'px;animation-delay:-' + i + 's"></div>').join('') + '<div class="plan"><i style="left:30%;top:25%"></i><i style="left:78%;top:70%;animation-delay:-1.2s"></i></div><div class="scan"></div><div class="strobe"></div><div class="strobe b"></div><div class="tape"></div>'; } else if (CHAT) { d.className = 'lay on chset'; d.innerHTML = '<div class="blob" style="left:-120px;top:-80px;width:720px;height:720px;background:#F1C9A8"></div><div class="blob" style="right:-160px;bottom:-200px;width:820px;height:820px;background:#C9D8C5;animation-delay:-9s"></div><div class="blob" style="left:760px;top:520px;width:420px;height:420px;background:#E9D7C4;animation-delay:-4s"></div><div class="grain"></div><div class="line"></div>'; } else if (QUEST) { d.className = 'lay on qset'; d.innerHTML = '<div class="stars"></div><div class="moon"></div><div class="mtn"></div><div class="castle"></div><div class="mist"></div><div class="trees"></div>' + [[180, 700], [420, 820], [760, 760], [1040, 880], [1500, 720], [1720, 850], [300, 960], [1260, 980]].map((p, i) => '<div class="fly" style="left:' + p[0] + 'px;top:' + p[1] + 'px;animation-delay:-' + (i * 1.3) + 's"></div>').join(''); } else if (HEIST) { d.className = 'lay on hxset'; d.innerHTML = '<div class="sun"></div><div class="city"></div><div class="win"></div><div class="sea"></div><div class="glint"></div><div class="road"></div><div class="dash"></div><div class="palm" style="left:1300px;height:520px"></div><div class="palm" style="left:1420px;height:430px;animation-delay:-2s"></div><div class="palm" style="left:1840px;height:560px;animation-delay:-4s"></div>'; } else if (ELITE) { d.className = 'lay on elset'; d.innerHTML = '<div class="beam" style="left:180px;transform:rotate(14deg);--r2:8deg"></div><div class="beam" style="left:760px;transform:rotate(-6deg);--r2:-12deg;animation-delay:-3s"></div><div class="beam" style="left:1380px;transform:rotate(-16deg);--r2:-9deg;animation-delay:-6s"></div><div class="dust"></div><div class="floor"></div><div class="wm">' + (window.BBR_CREST ? window.BBR_CREST(760) : '') + '</div>'; } else if (ETS) { d.className = 'lay on etsset'; d.innerHTML = '<div class="hills"></div><div class="rail"></div><div class="road"></div><div class="dash"></div><div class="edge"></div><div class="post" style="left:60px"></div><div class="post" style="left:1222px"></div><div class="gantry"></div>'; } else { d.className = 'lay on bsnset'; d.innerHTML = '<div class="sw"></div><div class="sw2"></div><div class="wm">BSN</div>'; } $('bg').appendChild(d); return; }
+    if (!list.length) { const d = document.createElement('div'); if (BDAY) { d.className = 'lay on'; d.innerHTML = window.PARTY.scene({ balloons: [[1140, 330, .72, 0], [1040, 420, .6, 1], [700, 430, .6, 2]], cake: 'left:690px;top:470px;scale:.8' }); candles = -1; } else if (SPY) { d.className = 'lay on sset'; d.innerHTML = '<div class="deco"></div><div class="dos"></div><div class="cone"></div><div class="sky"><div class="lights"></div></div><div class="gold" style="bottom:330px"></div>'; } else if (TAC) { d.className = 'lay on tset'; const W = [[0, 0], [1, 0], [3, 1], [0, 2], [2, 2], [4, 3], [1, 4], [3, 4], [5, 5], [2, 6], [6, 1], [7, 3], [8, 5], [6, 7], [9, 2], [10, 6]]; d.innerHTML = '<div class="grid"></div><div class="bld"></div>' + W.map((w, i) => '<div class="win' + (i % 3 === 0 ? ' lit' : '') + '" style="right:' + (180 + w[0] * 72) + 'px;bottom:' + (200 + w[1] * 62) + 'px;animation-delay:-' + i + 's"></div>').join('') + '<div class="plan"><i style="left:30%;top:25%"></i><i style="left:78%;top:70%;animation-delay:-1.2s"></i></div><div class="scan"></div><div class="strobe"></div><div class="strobe b"></div><div class="tape"></div>'; } else if (CHAT) { d.className = 'lay on chset'; d.innerHTML = '<div class="blob" style="left:-120px;top:-80px;width:720px;height:720px;background:#F1C9A8"></div><div class="blob" style="right:-160px;bottom:-200px;width:820px;height:820px;background:#C9D8C5;animation-delay:-9s"></div><div class="blob" style="left:760px;top:520px;width:420px;height:420px;background:#E9D7C4;animation-delay:-4s"></div><div class="grain"></div><div class="line"></div>'; } else if (QUEST) { d.className = 'lay on qset'; d.innerHTML = '<div class="stars"></div><div class="moon"></div><div class="mtn"></div><div class="castle"></div><div class="mist"></div><div class="trees"></div>' + [[180, 700], [420, 820], [760, 760], [1040, 880], [1500, 720], [1720, 850], [300, 960], [1260, 980]].map((p, i) => '<div class="fly" style="left:' + p[0] + 'px;top:' + p[1] + 'px;animation-delay:-' + (i * 1.3) + 's"></div>').join(''); } else if (HEIST) { d.className = 'lay on hxset'; d.innerHTML = '<div class="sun"></div><div class="city"></div><div class="win"></div><div class="sea"></div><div class="glint"></div><div class="road"></div><div class="dash"></div><div class="palm" style="left:1300px;height:520px"></div><div class="palm" style="left:1420px;height:430px;animation-delay:-2s"></div><div class="palm" style="left:1840px;height:560px;animation-delay:-4s"></div>'; } else if (ELITE) { d.className = 'lay on elset'; d.innerHTML = '<div class="beam" style="left:180px;transform:rotate(14deg);--r2:8deg"></div><div class="beam" style="left:760px;transform:rotate(-6deg);--r2:-12deg;animation-delay:-3s"></div><div class="beam" style="left:1380px;transform:rotate(-16deg);--r2:-9deg;animation-delay:-6s"></div><div class="dust"></div><div class="floor"></div><div class="wm">' + (window.BBR_CREST ? window.BBR_CREST(760) : '') + '</div>'; } else if (ETS) { d.className = 'lay on etsset'; d.innerHTML = '<div class="hills"></div><div class="rail"></div><div class="road"></div><div class="dash"></div><div class="edge"></div><div class="post" style="left:60px"></div><div class="post" style="left:1222px"></div><div class="gantry"></div>'; } else { d.className = 'lay on bsnset'; d.innerHTML = '<div class="sw"></div><div class="sw2"></div><div class="wm">BSN</div>'; } $('bg').appendChild(d); return; }
     const lays = list.map((u) => { const d = document.createElement('div'); d.className = 'lay'; d.style.backgroundImage = 'url("' + u + '")'; $('bg').appendChild(d); return d; });
     picIdx = 0; lays[0].classList.add('on');
     if (lays.length > 1) picT = setInterval(() => { lays[picIdx].classList.remove('on'); picIdx = (picIdx + 1) % lays.length; lays[picIdx].classList.add('on'); }, S.rotateSecs * 1000);
@@ -511,6 +563,7 @@
     $('pg').style.width = (st.dur ? Math.min(100, 100 * (1 - l / st.dur)) : 0) + '%';
     // v45 Hero's Quest: ten hearts fill up as the countdown runs
     // v47 Breach & Clear: a mag of ten rounds loads up as the countdown runs
+    if (BDAY) { const n = st.ended ? 10 : st.dur ? Math.max(0, Math.min(10, Math.floor(10 * (1 - l / st.dur)))) : 0; if (n !== candles) { candles = n; window.PARTY.light(n); } }   // v53: the cake's ten candles light up as the countdown runs
     if (SPY) { const n = st.ended ? 10 : st.dur ? Math.max(0, Math.min(10, Math.floor(10 * (1 - l / st.dur)))) : 0, hk = 's' + n; if ($('hearts').dataset.n !== hk) { $('hearts').dataset.n = hk; $('hearts').innerHTML = Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? '' : 'e') + '"></i>').join(''); } } else if (TAC) { const n = st.ended ? 10 : st.dur ? Math.max(0, Math.min(10, Math.floor(10 * (1 - l / st.dur)))) : 0, hk = 't' + n; if ($('hearts').dataset.n !== hk) { $('hearts').dataset.n = hk; $('hearts').innerHTML = Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? '' : 'e') + '"></i>').join(''); } } else if (QUEST) { const n = st.ended ? 10 : st.dur ? Math.max(0, Math.min(10, Math.floor(10 * (1 - l / st.dur)))) : 0, hk = String(n); if ($('hearts').dataset.n !== hk) { $('hearts').dataset.n = hk; $('hearts').innerHTML = Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? '' : 'e') + '"></i>').join(''); } } else if ($('hearts').innerHTML) { $('hearts').innerHTML = ''; $('hearts').dataset.n = ''; }
     // v32: the words follow the game you're playing (and can be changed in the dashboard)
     const W = WD();
@@ -577,13 +630,13 @@
   // ---------- the BSN ticker along the bottom ----------
   function ticker(on) {
     if (CHAT) on = false;   // v45: Just Chatting keeps the bottom clear
-    const want = on ? (SPY ? 'spy' : TAC ? 'tac' : QUEST ? 'quest' : HEIST ? 'heist' : ETS ? 'ets' : 'bsn') : '';
-    if ((ETS || HEIST || QUEST || TAC || SPY) && on) etsTicker();
+    const want = on ? (BDAY ? 'bday' : SPY ? 'spy' : TAC ? 'tac' : QUEST ? 'quest' : HEIST ? 'heist' : ETS ? 'ets' : 'bsn') : '';
+    if ((ETS || HEIST || QUEST || TAC || SPY || BDAY) && on) etsTicker();
     if (want === tickerOn) return; tickerOn = want;
     const old = $('tick'); if (old) old.remove();
     const o2 = $('ets-tick'); if (o2) o2.remove();
     if (!on) return;
-    if (ETS || HEIST || QUEST || TAC || SPY) { const d = document.createElement('div'); d.id = 'ets-tick'; d.innerHTML = '<b>' + (SPY ? 'INTEL' : TAC ? 'DISPATCH' : QUEST ? 'QUEST LOG' : HEIST ? 'COAST NEWS 24' : document.body.dataset.look === 'ats' ? 'CB RADIO' : 'TRAFFIC NEWS') + '</b><div class="run" id="etsrun"></div>'; document.body.appendChild(d); etsTicker(); return; }
+    if (ETS || HEIST || QUEST || TAC || SPY || BDAY) { const d = document.createElement('div'); d.id = 'ets-tick'; d.innerHTML = '<b>' + (BDAY ? 'PARTY NEWS' : SPY ? 'INTEL' : TAC ? 'DISPATCH' : QUEST ? 'QUEST LOG' : HEIST ? 'COAST NEWS 24' : document.body.dataset.look === 'ats' ? 'CB RADIO' : 'TRAFFIC NEWS') + '</b><div class="run" id="etsrun"></div>'; document.body.appendChild(d); etsTicker(); return; }
     const f = document.createElement('iframe'); f.id = 'tick'; f.src = '/bsn/'; f.title = 'Boss Sports News'; f.setAttribute('allowtransparency', 'true');
     document.body.appendChild(f);
     // the ticker page hides itself unless it's the stream's own; keep it showing here
@@ -593,9 +646,9 @@
   function etsTicker() {
     const el = $('etsrun'); if (!el || !st) return;
     const top = (st.spot || []).find((x) => x && x.card);
-    const L = SPY ? ['AGENTS: SAY HI IN CHAT TO REPORT IN', 'TYPE !CARD TO SEE YOUR AGENT FILE', st.cards + ' AGENTS ON THE BOOKS', 'THIS CHANNEL IS SECURE', 'THE BRIEFING STARTS SHORTLY'] : TAC ? ['ALL UNITS: STACK UP AT THE FRONT DOOR', 'SAY HI IN CHAT TO JOIN THE TEAM', 'TYPE !CARD TO SEE YOUR OFFICER FILE', st.cards + ' OFFICERS ON THE ROSTER', 'REMEMBER: COMPLY, COMPLY, COMPLY'] : QUEST ? ['THE PARTY GATHERS AT THE CAMPFIRE', 'SAY HI IN CHAT TO JOIN THE PARTY', 'TYPE !CARD TO SEE YOUR ADVENTURER CARD', st.cards + ' ADVENTURERS IN THE GUILD'] : HEIST ? ['BREAKING: CREW ASSEMBLING ON THE SUNSET COAST', 'SAY HI IN CHAT TO JOIN THE CREW', 'TYPE !CARD TO SEE YOUR CREW FILE', st.cards + ' KNOWN ASSOCIATES ON FILE'] : ['SAY HI IN CHAT TO JOIN THE CONVOY', 'TYPE !CARD TO SEE YOUR CARD', st.cards + ' CARDS IN THE CLUB', 'TRUCK RACE TONIGHT: TYPE !JOIN WHEN IT OPENS'];
+    const L = BDAY ? [esc(WD().kick), 'SAY HAPPY BIRTHDAY IN CHAT', 'TYPE !CARD TO SEE YOUR CARD', 'THERE WILL BE CAKE'] : SPY ? ['AGENTS: SAY HI IN CHAT TO REPORT IN', 'TYPE !CARD TO SEE YOUR AGENT FILE', st.cards + ' AGENTS ON THE BOOKS', 'THIS CHANNEL IS SECURE', 'THE BRIEFING STARTS SHORTLY'] : TAC ? ['ALL UNITS: STACK UP AT THE FRONT DOOR', 'SAY HI IN CHAT TO JOIN THE TEAM', 'TYPE !CARD TO SEE YOUR OFFICER FILE', st.cards + ' OFFICERS ON THE ROSTER', 'REMEMBER: COMPLY, COMPLY, COMPLY'] : QUEST ? ['THE PARTY GATHERS AT THE CAMPFIRE', 'SAY HI IN CHAT TO JOIN THE PARTY', 'TYPE !CARD TO SEE YOUR ADVENTURER CARD', st.cards + ' ADVENTURERS IN THE GUILD'] : HEIST ? ['BREAKING: CREW ASSEMBLING ON THE SUNSET COAST', 'SAY HI IN CHAT TO JOIN THE CREW', 'TYPE !CARD TO SEE YOUR CREW FILE', st.cards + ' KNOWN ASSOCIATES ON FILE'] : ['SAY HI IN CHAT TO JOIN THE CONVOY', 'TYPE !CARD TO SEE YOUR CARD', st.cards + ' CARDS IN THE CLUB', 'TRUCK RACE TONIGHT: TYPE !JOIN WHEN IT OPENS'];
     if (top) L.splice(1, 0, esc(top.label) + ': ' + esc(String(top.card.display).toUpperCase()) + ' ' + top.card.ovr);
-    if (st.here) L.push(st.here + (SPY ? ' AGENTS IN THE FIELD' : TAC ? ' OFFICERS ON THE STACK' : QUEST ? ' IN THE PARTY SO FAR' : HEIST ? ' IN THE CREW SO FAR' : ' IN THE CONVOY SO FAR'));
+    if (st.here) L.push(st.here + (BDAY ? ' GUESTS AT THE PARTY' : SPY ? ' AGENTS IN THE FIELD' : TAC ? ' OFFICERS ON THE STACK' : QUEST ? ' IN THE PARTY SO FAR' : HEIST ? ' IN THE CREW SO FAR' : ' IN THE CONVOY SO FAR'));
     const s = L.join('  ·  ') + '  ·  ';
     if (el.dataset.s !== s) { el.dataset.s = s; el.textContent = s + s; }
   }
@@ -608,8 +661,8 @@
     const LK = a.look || '';
     ETS = LK === 'ets' || LK === 'ats' || (!/^(football|heist)$/.test(LK) && a.theme === 'ets'); HEIST = !ETS && (LK === 'heist' || (LK !== 'football' && a.theme === 'heist'));
     ELITE = !ETS && !HEIST && LK === 'elite';   // v43: football in black & gold (everything else stays football)
-    CHAT = LK === 'chat'; QUEST = LK === 'quest'; TAC = LK === 'tac'; SPY = LK === 'spy'; if (CHAT || QUEST || TAC || SPY) { ETS = false; HEIST = false; ELITE = false; }   // v45
-    document.body.classList.toggle('ets', ETS); document.body.classList.toggle('heist', HEIST); document.body.classList.toggle('elite', ELITE); document.body.classList.toggle('jc', CHAT); document.body.classList.toggle('quest', QUEST); document.body.classList.toggle('tac', TAC); document.body.classList.toggle('spy', SPY); document.body.dataset.look = LK;
+    CHAT = LK === 'chat'; QUEST = LK === 'quest'; TAC = LK === 'tac'; SPY = LK === 'spy'; BDAY = LK === 'bday'; if (CHAT || QUEST || TAC || SPY || BDAY) { ETS = false; HEIST = false; ELITE = false; }   // v45
+    document.body.classList.toggle('ets', ETS); document.body.classList.toggle('heist', HEIST); document.body.classList.toggle('elite', ELITE); document.body.classList.toggle('jc', CHAT); document.body.classList.toggle('quest', QUEST); document.body.classList.toggle('tac', TAC); document.body.classList.toggle('spy', SPY); document.body.classList.toggle('bday', BDAY); document.body.dataset.look = LK; document.body.classList.toggle('fb', !(ETS || HEIST || ELITE || CHAT || QUEST || TAC || SPY || BDAY) && (LK === 'football' || !LK));
     if (ELITE && !$('elCrest').firstChild && window.BBR_CREST) $('elCrest').innerHTML = window.BBR_CREST(130);
     const W = WD();
     $('bugt').textContent = W.bug; $('kick').textContent = W.kick;

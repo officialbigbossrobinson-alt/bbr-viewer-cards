@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>BBR Big Cam</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=VT323&family=Share+Tech+Mono&family=Bodoni+Moda:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=VT323&family=Share+Tech+Mono&family=Bodoni+Moda:wght@600;800&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
   /* v30 Big Cam backdrops. Two OBS Browser Sources in your Big Cam scene (1920 x 1080):
      /bigcam?layer=back  (at the bottom: the wall behind you, plays the music)
@@ -30,6 +30,7 @@
 <body>
 <div class="lay" id="L"></div>
 <div class="np hide" id="np"></div>
+<script src="/party.js"></script>
 <script src="/live.js"></script>
 <script src="/music.js"></script>
 <script src="/stinger.js"></script>
@@ -163,6 +164,7 @@
       [240, 720, 1200, 1680].map((x) => D('left:' + x + 'px;top:0;width:18px;height:730px;background:linear-gradient(90deg,#1a1426,#3a2a4a,#1a1426)')).join('') +
       D('left:0;right:0;top:0;height:40px;background:#140d1f') +
       D('left:0;right:0;top:730px;bottom:0;background:linear-gradient(180deg,#e9e3ea,#b8aec0)'),
+    party: (m) => window.PARTY.scene({ confetti: m ? 46 : 1, balloons: [[90, 190, 1.1, 0], [250, 290, .85, 1], [1480, 230, .95, 2], [1690, 170, 1.15, 3], [420, 150, .7, 4]] }),
     den: (m) => D('inset:0;background:radial-gradient(ellipse at 50% 20%,#2a0d4a,#12061f 60%,#07030d)') +
       D('left:50%;top:90px;margin-left:-330px;width:660px;text-align:center;font-size:230px;font-weight:800;letter-spacing:20px;color:#fff;text-shadow:0 0 20px #c58bff,0 0 60px #c58bff,0 0 120px #c58bff;' + (m ? 'animation:flick 7s infinite' : ''), 'BBR') +
       D('left:80px;top:160px;width:380px;height:16px;background:#7a4ab0') + D('left:80px;top:360px;width:380px;height:16px;background:#7a4ab0') + D('right:80px;top:160px;width:380px;height:16px;background:#7a4ab0') + D('right:80px;top:360px;width:380px;height:16px;background:#7a4ab0') +
@@ -217,6 +219,7 @@
         D('left:260px;top:-60px;width:360px;height:90px;background:linear-gradient(180deg,#F3E8C8,#E2CF9B);transform:rotate(-4deg);box-shadow:0 0 0 3px #7A5A22', D('left:30px;top:20px;width:300px;height:50px;border:2px dashed rgba(122,90,34,.6);border-radius:30px')) +
         D('right:320px;top:-150px;width:90px;height:160px', D('left:20px;top:0;width:50px;height:20px;background:#3B2A16;border-radius:8px') + D('left:10px;top:20px;width:70px;height:110px;border:6px solid #3B2A16;border-radius:10px;background:radial-gradient(circle at 50% 60%,#FFE9A0,#F2A93B 50%,rgba(242,169,59,.2) 75%);box-shadow:0 0 70px rgba(255,200,90,.8)')) +
         D('left:50%;top:120px;margin-left:-500px;width:1000px;text-align:center;font:700 50px Cinzel,Georgia,serif;color:#F3E8C8;letter-spacing:10px;white-space:nowrap;text-shadow:0 4px 0 #2A1D0E', 'THE ADVENTURER\'S CAMP')),
+    party: () => D('left:0;right:0;bottom:0;height:250px;background:repeating-linear-gradient(90deg,#FFF6E9 0 80px,#FFD9EC 80px 160px);border-top:12px solid #FF5CA8;box-shadow:0 -10px 40px rgba(33,13,58,.5)') + '<div style="position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden">' + window.PARTY.cake('left:60px;top:560px;scale:.86') + '<svg style="position:absolute;right:110px;bottom:60px;width:360px;height:260px" viewBox="0 0 360 260"><rect x="10" y="90" width="170" height="160" rx="8" fill="#8C6CFF"/><rect x="82" y="90" width="26" height="160" fill="#FFD166"/><rect x="0" y="66" width="190" height="36" rx="6" fill="#6F4FE8"/><path d="M95 66c-20 -50 -70 -36 -46 -6c12 10 32 6 46 6c14 0 34 4 46 -6c24 -30 -26 -44 -46 6z" fill="#FFD166"/><rect x="200" y="140" width="150" height="110" rx="8" fill="#4DE1D2"/><rect x="264" y="140" width="22" height="110" fill="#FF5CA8"/><rect x="192" y="122" width="166" height="30" rx="6" fill="#2FC4B5"/></svg></div>',
     den: () => D('left:0;right:0;bottom:0;height:290px;background:linear-gradient(180deg,#1a0d2a,#0b0514);border-top:6px solid #c58bff;box-shadow:0 -6px 30px #c58bff',
         D('left:50%;top:60px;margin-left:-360px;width:720px;height:70px;background:#120a1f;border:3px solid #22d3ee;border-radius:10px;box-shadow:0 0 20px #22d3ee') + D('right:400px;top:70px;width:70px;height:110px;border-radius:35px;background:#120a1f;border:3px solid #ff3b8b;box-shadow:0 0 16px #ff3b8b')),
   };

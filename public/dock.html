@@ -12,7 +12,7 @@
   .askd{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:14px}.askd[hidden]{display:none}
   .askd>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:380px;display:flex;flex-direction:column;gap:12px}.askd p{margin:0;white-space:pre-wrap;font-size:14px;line-height:1.45}.askd .r{display:flex;gap:8px;justify-content:flex-end}
   /* v29: the simple dock. Four tabs, big buttons. Everything else lives in the dashboard. */
-  :root{--bg:#101317;--panel:#181c22;--line:#2b313b;--text:#eef1f4;--muted:#a7b0ba;--blue:#4dc3ff;--yel:#f5c400;--grn:#3dff9a;--red:#ff6b7d;--org:#ffb020}
+  :root{--bg:#0C1026;--panel:#1A2148;--line:#36417A;--text:#F1F4FF;--muted:#B4BEE4;--blue:#4dc3ff;--yel:#f5c400;--grn:#3dff9a;--red:#ff6b7d;--org:#ffb020}
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--text);font:13px/1.35 Inter,system-ui,sans-serif}
   .w{padding:10px;display:flex;flex-direction:column;gap:10px;min-height:100vh}
@@ -62,15 +62,15 @@
   .msg{min-height:16px;font-size:12px;color:#7dffb8}
   .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:auto;position:sticky;bottom:0;background:var(--bg);padding-top:6px}
   .tabs button{min-height:50px;font-weight:600;font-size:12px;padding:4px 1px;overflow:hidden;line-height:1.15;hyphens:manual}
-  #body select{background:#0b0d10;color:#fff;border:1px solid #3a414c;border-radius:8px;padding:8px;font-size:14px}
+  #body select{background:#121839;color:#fff;border:1px solid #3A4580;border-radius:8px;padding:8px;font-size:14px}
   .gw-list{display:flex;flex-direction:column;gap:4px;max-height:52vh;overflow:auto;border:1px solid #2b313b;border-radius:10px;padding:6px}
-  .gw-row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;background:#14181e}
+  .gw-row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;background:#121839}
   .gw-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gw-row .x{min-height:30px;padding:2px 10px;border-color:#ff6b7d;color:#ffb3bc}
   .gw-row em{font-style:normal;font-size:11px;padding:1px 6px;border-radius:6px;background:#2b313b;color:#a7b0ba}
-  .inrow{display:flex;gap:6px}.inrow input,.inrow select{flex:1;min-width:0;background:#0b0d10;color:#fff;border:1px solid #3a414c;border-radius:8px;padding:10px;font-size:15px}
-  .sr{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:#14181e;margin-bottom:4px}.sr span{flex:1;min-width:0}.sr small{display:block;color:#8f98a3;font-size:11px}
+  .inrow{display:flex;gap:6px}.inrow input,.inrow select{flex:1;min-width:0;background:#121839;color:#fff;border:1px solid #3A4580;border-radius:8px;padding:10px;font-size:15px}
+  .sr{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:#121839;margin-bottom:4px}.sr span{flex:1;min-width:0}.sr small{display:block;color:#8f98a3;font-size:11px}
   .sr button{min-height:34px;padding:4px 10px}
-  details.gwm summary{cursor:pointer;color:#a7b0ba;padding:6px 0}details.gwm textarea{width:100%;box-sizing:border-box;background:#0b0d10;color:#fff;border:1px solid #3a414c;border-radius:8px;padding:8px;font:14px Inter,sans-serif;min-height:54px}
+  details.gwm summary{cursor:pointer;color:#a7b0ba;padding:6px 0}details.gwm textarea{width:100%;box-sizing:border-box;background:#121839;color:#fff;border:1px solid #3A4580;border-radius:8px;padding:8px;font:14px Inter,sans-serif;min-height:54px}
   .tabs button.on{background:#c58bff;border-color:#c58bff;color:#0b0d10;font-weight:800}
   .tabs button.fx{border-color:var(--red);color:#ffb3bc;background:#2a1012}.tabs button.fx.on{background:var(--red);color:#1a0508}
   .tabs button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--org);margin-left:4px;vertical-align:middle}
@@ -164,7 +164,7 @@
     else if (d.botFlood) a += '<div class="card r"><span class="t">CHAT BOT HELD BACK</span><span>It was posting too much.</span>' + B('/control/bot-mute', 'Mute it') + '</div>';
     const R = d.replay;
     if (R && R.wanted) a += '<div class="card b"><span class="t">CHAT WANTS A REPLAY (' + R.wanted + ')</span>' + B('/control/replay', 'CLIP + PLAY IT', 'pri', ' style="background:#4dc3ff;border-color:#4dc3ff;color:#04121c"') + '</div>';
-    if (d.red) a += '<div class="card r"><span class="t">' + (d.red.kind === 'yellow2' ? 'TWO YELLOWS' : 'RED CARD') + (d.red.player ? ': ' + esc(d.red.player) : '') + '</span>' + (!d.red.player && (d.red.players || []).length ? '<select id="rcWho" aria-label="Who got the card" style="min-height:40px;background:#0b0d10;color:#eef1f4;border:1px solid #2b313b;border-radius:8px">' + d.red.players.map((n) => '<option>' + esc(n) + '</option>').join('') + '</select><button id="rcGive">Give it</button>' : '') + B('/control/redcard-clear', 'Clear') + '</div>';
+    if (d.red) a += '<div class="card r"><span class="t">' + (d.red.kind === 'yellow2' ? 'TWO YELLOWS' : 'RED CARD') + (d.red.player ? ': ' + esc(d.red.player) : '') + '</span>' + (!d.red.player && (d.red.players || []).length ? '<select id="rcWho" aria-label="Who got the card" style="min-height:40px;background:#121839;color:#eef1f4;border:1px solid #2b313b;border-radius:8px">' + d.red.players.map((n) => '<option>' + esc(n) + '</option>').join('') + '</select><button id="rcGive">Give it</button>' : '') + B('/control/redcard-clear', 'Clear') + '</div>';
     if (false) a += '<div class="card o"><span class="t">QUEEN AWAKE</span><div class="g3">' + B('/control/queen-now', 'Now') + B('/control/queen-aftergame', 'After game') + B('/control/queen-later', 'Later') + '</div></div>';
     if (d.challenge) { const c = d.challenge; a += '<div class="card o"><span class="t">' + esc(String(c.name).toUpperCase()) + ' · ' + (c.unit === 'minutes' ? c.left + ' min left' : 'game ' + (c.total - c.left + 1) + ' of ' + c.total) + '</span><div class="g3">' + B('/control/challenge-done', 'Done −1') + B('/control/challenge-undo', '+1') + B('/control/challenge-pause', c.paused ? 'Go' : 'Pause') + '</div></div>'; }
     if (d.squad && d.squad.waiting) a += '<div class="card y"><span class="t">SQUAD: ' + d.squad.waiting + ' WAITING</span><span class="muted">next: ' + esc((d.squad.next || []).join(', ')) + '</span>' + B('/control/squad-next', 'Next team sheet') + '</div>';
@@ -203,7 +203,7 @@
 
     h += '<h3>QUICK BUTTONS</h3><div class="g2">' +
       '<button class="big" data-u="/control/replay" style="border-color:#4dc3ff;background:#0f2230"><b style="color:#4dc3ff">CLIP IT</b><small>last ' + ((d.replay && d.replay.secs) || 30) + ' s · plays when ready</small></button>' +
-      (d.battlesOff ? '<button class="big" data-u="/control/battles-on" style="border-color:#5a6270;background:#16191e"><b style="color:#a7b0ba">BATTLES ARE OFF</b><small>tap to turn them on</small></button></div>' :
+      (d.battlesOff ? '<button class="big" data-u="/control/battles-on" style="border-color:#5a6270;background:#121839"><b style="color:#a7b0ba">BATTLES ARE OFF</b><small>tap to turn them on</small></button></div>' :
       '<button class="big" data-u="/control/start" style="border-color:#f5c400;background:#241f08"' + (d.lobby || d.game ? ' disabled' : '') + '><b style="color:#f5c400">START A GAME</b><small>' + (d.nextBattleMs != null ? 'next auto game in ' + Math.round(d.nextBattleMs / 60000) + ' min' : 'auto games paused') + '</small></button></div>') +
       '<div class="g3 wdl">' + B('/control/result-win', 'WIN', '', ' style="border-color:#3dff9a;color:#3dff9a;background:#0d2219"') + B('/control/result-draw', 'DRAW', '', ' style="border-color:#c9ced6"') + B('/control/result-loss', 'LOSS', '', ' style="border-color:#ff8a8a;color:#ff9d9d;background:#2a1012"') + '</div>';
     const mine = (d.buttons || []).filter((b) => !QUICK_SKIP.test(b.action || '')).slice(0, 6);   // v48: 6 at most, to keep Live calm

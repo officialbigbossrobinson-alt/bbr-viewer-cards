@@ -3,3 +3,4 @@
 Start a test copy (never the real app): `bash tests/run.sh fresh`, then `node tests/v49-api.js` and (after another fresh start) `node tests/v50-api.js`, `node tests/v51-api.js`. Browser crawl: `bash tests/run.sh fresh`, then `node tests/v49-ui.js` (needs playwright).
 Run both before every release. `tests/lib.js` has the helpers.
 `node tests/v52-pages.js`: opens every OBS page at once (more than the 6 connections a browser allows) and checks they all load and react.
+`node tests/v53-look.js`: the Birthday theme on every screen, one alert in every theme, and nothing cut off or overlapping on the penalty screen.

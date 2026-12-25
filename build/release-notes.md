@@ -1,5 +1,9 @@
-Version 52: the end credits work, and so does every other OBS page.
+Version 53: a birthday theme and a brighter, prettier look.
 
-- FIXED: the end credits now roll when you switch to your Credits scene. OBS only lets all your browser sources together keep 6 connections open to the app. With 7 or more BBR pages in OBS, the last ones got stuck: credits didn't roll, music didn't start, some pages stayed blank. Every page now uses a different kind of connection without that limit.
-- FIXED: at the end of a real stream, the credits no longer wait 13 seconds for the "Viewer of the Stream" reveal when your overlay isn't in the Credits scene.
-- The app now finds OBS within 5 seconds of it opening (it was up to 30).
+- NEW: Birthday theme, on every scene: Starting Soon (the cake's candles light up as the countdown runs), Be Right Back, Big Cam, alerts, cards, chat, the giveaway meter, replays and stingers. Pick it in Scenes > Theme, on the dock or with the Stream Deck.
+- NEW: "Whose birthday is it?" box, so you can put a viewer's name on it.
+- NEW LOOK for the penalty games: brighter grass, skies and kits, blue glass panels, a clearer score.
+- FIXED on that screen: the name strip no longer covers a player's card, "Locked in" no longer covers the score, How to play is never cut off, and the red squares behind the cards are gone.
+- NEW LOOK for the football Starting Soon and Half-time screens. "No picture" now has a floodlit background instead of a flat one.
+- NEW LOOK for the dashboard and the OBS dock: midnight blue with brighter buttons. Everything is where it was.
+- FIXED: changing two Penalty cup settings quickly could lose the second one.

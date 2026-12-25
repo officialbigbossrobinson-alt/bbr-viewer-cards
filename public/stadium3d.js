@@ -128,7 +128,8 @@ window.G3 = (function () {
     if (mode == 5) { c.rgb = pitch(wp); N = vec3(0., 1., 0.); }
     if (mode == 6) { float wv = sin(wp.x * .22 + tm * 2.6) * .5 + sin(wp.x * .09 - tm * 1.7) * .5; c.rgb *= .92 + .1 * wv; }
     float d = abs(dot(N, normalize(sun)));
-    vec3 col = c.rgb * mix(amb + (1.-amb) * d, 1., unlit); col = mix(col, tint.rgb, tint.a); col *= mix(grade, vec3(1.), unlit * .5); if (fog.a > 0.) col = mix(col, fog.rgb, fog.a * smoothstep(70., 900., distance(eye, wp)) * (1. - unlit * .55)); o = vec4(col, 1.); }`;
+    vec3 col = c.rgb * mix(amb + (1.-amb) * d, 1., unlit); col = mix(col, tint.rgb, tint.a); col *= mix(grade, vec3(1.), unlit * .5); if (fog.a > 0.) col = mix(col, fog.rgb, fog.a * smoothstep(70., 900., distance(eye, wp)) * (1. - unlit * .55));
+    float gy = dot(col, vec3(.3, .59, .11)); col = mix(vec3(gy), col, 1.24) * 1.12; col = clamp(col, 0., 1.); col = mix(col, col * col * (3. - 2. * col), .45); col = mix(col, col * vec3(1.02, .99, 1.07) + vec3(0., .004, .022), .6); o = vec4(col, 1.); }`;   // v53: colour, contrast and a touch of blue in the shadows
   const VS = `#version 300 es
   in vec3 p; in vec3 n; in vec2 uv; uniform mat4 M, VP; uniform mat3 NM; out vec3 vn; out vec2 vuv; out vec3 wp;
   void main(){ vec4 w = M * vec4(p,1.); wp = w.xyz; vn = NM * n; vuv = uv; gl_Position = VP * w; }`;
@@ -552,9 +553,9 @@ window.G3 = (function () {
     // v51: weather + pitch. Rain and snow dull the light and bring the far stands into a haze
     env: (o) => {
       o = o || {}; env.wx = o.wx || 'clear'; env.pitch = PITCHES[o.pitch] ? o.pitch : 'stripes'; env.g = PITCHES[env.pitch]; env.blow = o.blow || 0; env.wet = env.wx === 'storm' ? 1 : env.wx === 'rain' ? 0.8 : env.pitch === 'muddy' ? 0.45 : 0; env.snow = env.wx === 'snow' ? 1 : 0; env.banners = o.banners !== false;
-      const n = todK === 'night', B = TOD[todK] || TOD.night, k = { rain: [0.86, 0.9, 0.97], storm: [0.72, 0.78, 0.9], snow: [0.98, 1.02, 1.08], wind: [1, 1, 1] }[env.wx] || [1, 1, 1];
+      const n = todK === 'night', B = TOD[todK] || TOD.night, k = { rain: [0.94, 0.98, 1.06], storm: [0.86, 0.92, 1.06], snow: [0.98, 1.02, 1.08], wind: [1, 1, 1] }[env.wx] || [1, 1, 1];
       scene.light = Object.assign({}, B, { grade: B.grade.map((x, i) => x * k[i]), amb: env.wx === 'clear' || env.wx === 'wind' ? B.amb : Math.min(0.8, B.amb + 0.2) });
-      env.fog = { rain: n ? [0.1, 0.13, 0.19, 0.6] : [0.52, 0.57, 0.63, 0.62], storm: n ? [0.07, 0.09, 0.15, 0.72] : [0.33, 0.37, 0.44, 0.72], snow: n ? [0.3, 0.35, 0.44, 0.6] : [0.8, 0.85, 0.9, 0.68], wind: [0, 0, 0, 0] }[env.wx] || (n ? [0.1, 0.14, 0.25, 0.3] : [0, 0, 0, 0]);
+      env.fog = { rain: n ? [0.1, 0.13, 0.19, 0.6] : [0.5, 0.6, 0.78, 0.5], storm: n ? [0.07, 0.09, 0.15, 0.72] : [0.3, 0.36, 0.56, 0.6], snow: n ? [0.3, 0.35, 0.44, 0.6] : [0.76, 0.85, 1., 0.55], wind: [0, 0, 0, 0] }[env.wx] || (n ? [0.1, 0.14, 0.25, 0.3] : [0, 0, 0, 0]);
       env.phones = n ? 0.05 : 0; return env;
     },
     _draws: () => draws, PITCHES, roar: (x) => { env.roarTo = x; }, tifo: (on, a, b) => { env.tifoTo = on ? 1 : 0; if (a) env.tf1 = hexv(a); if (b) env.tf2 = hexv(b); },

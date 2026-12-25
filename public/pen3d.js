@@ -6,7 +6,7 @@ window.PEN3D = (function () {
   let look = { ref: true, banners: true, crowd: 'loud', sound: true, lightning: true, boards: null }, cond = null, stormT = null, skyEl = null;
   function setLook(c) { look = Object.assign(look, c || {}); if (window.G3 && G3.ready() && G3.mounted()) { G3.boards(null, look.boards); } }
   // v51: rain and snow have their own skies
-  const SKYW = { rain: ['linear-gradient(180deg,#59636f 0%,#87919b 60%,#a9b0b7 100%)', 'linear-gradient(180deg,#0a0d14 0%,#1a212c 60%,#2a3340 100%)'], storm: ['linear-gradient(180deg,#2e343d 0%,#4d5560 60%,#6b727b 100%)', 'linear-gradient(180deg,#05070b 0%,#12171f 55%,#232a35 100%)'], snow: ['linear-gradient(180deg,#a5b3c0 0%,#cdd7df 60%,#e6ebef 100%)', 'linear-gradient(180deg,#121826 0%,#2a3344 60%,#47536a 100%)'] };
+  const SKYW = { rain: ['linear-gradient(180deg,#3f5a8a 0%,#7f9cc6 60%,#b9cbe4 100%)', 'linear-gradient(180deg,#0a1033 0%,#1d2a63 60%,#33427f 100%)'], storm: ['radial-gradient(ellipse 60% 70% at 72% 0%,#5a63a8,transparent 70%),linear-gradient(180deg,#232b5c 0%,#464f86 58%,#7d86b4 100%)', 'radial-gradient(ellipse 60% 70% at 72% 0%,#2f3a85,transparent 70%),linear-gradient(180deg,#070a24 0%,#161d4c 58%,#2b3570 100%)'], snow: ['linear-gradient(180deg,#8fb4e0 0%,#c6dcf4 60%,#eef5fd 100%)', 'linear-gradient(180deg,#141d4a 0%,#33427f 60%,#5f73ab 100%)'] };
   const CROWD = { calm: 0.12, normal: 0.3, loud: 0.5 };
   const roar = (x, ms) => { G3.roar(x); clearTimeout(roar.t); if (ms) roar.t = setTimeout(() => G3.roar(CROWD[look.crowd] || 0.3), ms); };
   let root = null, a0 = null, kits = ['diamonddogs', 'pogsinnet'], zonesEl = null, cur = null, frameJobs = [], creditEl = null;
@@ -25,10 +25,10 @@ window.PEN3D = (function () {
   // zone, what to type, column
   const ZGRID = [['TL', 'LT', 'L'], ['TM', 'T', 'C'], ['TR', 'RT', 'R'], ['ML', 'L', 'L'], ['MM', 'C', 'C'], ['MR', 'R', 'R'], ['BL', 'LB', 'L'], ['BM', 'B', 'C'], ['BR', 'RB', 'R']];
   const SKY = {
-    day: 'linear-gradient(180deg,#4f8fd6 0%,#8cc2f0 55%,#d8ecfb 100%)',
-    golden: 'linear-gradient(180deg,#3d5f9e 0%,#d99a5b 60%,#f6c27a 100%)',
-    dusk: 'linear-gradient(180deg,#1d2552 0%,#6b3f78 55%,#e0745a 100%)',
-    night: 'radial-gradient(ellipse 120% 80% at 50% 100%,#1b2b52 0%,#0a1330 45%,#03060f 100%)',
+    day: 'linear-gradient(180deg,#1f74e0 0%,#63b3ff 55%,#d3eeff 100%)',
+    golden: 'linear-gradient(180deg,#3a4fae 0%,#d46a8b 45%,#ff9d5c 72%,#ffd58a 100%)',
+    dusk: 'linear-gradient(180deg,#1b1f6b 0%,#7a3c9c 52%,#ff6f7d 100%)',
+    night: 'radial-gradient(ellipse 120% 80% at 50% 100%,#33479f 0%,#141d5c 48%,#080b2c 100%)',
   };
   let tod = 'night';
   function pickTod(a) {
