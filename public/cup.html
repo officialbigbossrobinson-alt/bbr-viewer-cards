@@ -11,13 +11,14 @@
 </head>
 <body>
 <div id="stage"></div>
+<script src="/live.js"></script>
 <script src="/sfx.js"></script>
 <script src="/cup.js"></script>
 <script>
 (function () {
   const force = /force=1/.test(location.search); let boot = null;
   CUP.init(document.getElementById('stage')); if (/sound=0/.test(location.search)) CUP.mute(true);
-  const es = new EventSource('/events?page=cup');
+  const es = new BBREvents('/events?page=cup');
   es.onmessage = (m) => {
     let a; try { a = JSON.parse(m.data); } catch (e) { return; }
     if (a.type === 'reload') return location.reload();

@@ -35,7 +35,7 @@ const { post, get, ctl, sleep, ev, emit, chat, ok, until, sse, done } = require(
   e = await until(() => S.buf.find((x) => x.type === 'gamespin' && x.phase === 'land'), 6000); ok(e && e.kind === 'position' && e.player, 'A reward called "Change my position" spins a position', e && e.player + ' ' + e.pick);
   ok(e && !/zzz/.test(JSON.stringify(e)), 'Typed text that isn\'t a squad name never reaches the screen');
   const p1 = e.pick; await post('/api/gamespin', { using: { kind: 'position', pick: 'ST', player: 'Zed' } });
-  ok(await ev(`gameSpin.pool('position', 'Someone').used.sort().join()`) === [p1, 'ST'].sort().join(), 'Positions other players have count as taken');
+  ok(await ev(`gameSpin.pool('position', 'Someone').used.sort().join()`) === [...new Set([p1, 'ST'])].sort().join(), 'Positions other players have count as taken');
   await post('/api/gamespin', { settings: { taken: false } }); ok(await ev(`gameSpin.pool('position', 'Someone').used.length`) === 0, '...unless that\'s switched off');
   await ev(`gameSpin.gameOver()`); g = await get('/api/gamespin'); ok(!g.using.positions.some((x) => x.pick === p1 && !x.hand), 'After its game it\'s over');
   r = await post('/api/gamespin', { link: { kind: 'formation', title: 'Gaffer roulette' } }); ok(r.rewards.find((x) => x.title === 'Gaffer roulette').action === 'formation', 'Link it to any existing reward');

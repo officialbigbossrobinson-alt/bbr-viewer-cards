@@ -82,6 +82,7 @@
   <div class="panel fans" id="fans"></div>
 </div>
 <div class="panel help" id="help" hidden>BBR Ballon d'Or: add this page as a Browser Source (1920 × 1080) at the top of your scenes. It stays see-through until you show something from Game night › Ballon d'Or.</div>
+<script src="/live.js"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -138,7 +139,7 @@
   function load() { fetch('/api/ballon/screen').then((r) => r.json()).then(apply).catch(() => setTimeout(load, 3000)); }
   load(); setInterval(() => { if (st && st.show && st.show.screen === 'corner') $('cLeft').textContent = left(st.closesAt); }, 60000);
   try {
-    const es = new EventSource('/events?page=ballon');
+    const es = new BBREvents('/events?page=ballon');
     es.onmessage = (m) => {
       let a; try { a = JSON.parse(m.data); } catch (e) { return; }
       if (a.type === 'reload') return location.reload();

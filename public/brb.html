@@ -219,6 +219,7 @@
 <div class="chat" id="chat"></div>
 <div class="np hide" id="np"><i><s></s><s></s><s></s></i><span id="npT"></span></div>
 <div class="tick" id="tick"><b id="tickL">WHILE YOU WAIT</b><div class="run" id="run"></div></div>
+<script src="/live.js"></script>
 <script src="/sfx.js"></script>
 <script src="/music.js"></script>
 <script src="/elite.js"></script>
@@ -279,7 +280,7 @@
   function load() { fetch('/api/brb').then((r) => r.json()).then((d) => apply(d.state)).catch(() => setTimeout(load, 3000)); }
   load();
   try {
-    const es = new EventSource('/events?page=brb');
+    const es = new BBREvents('/events?page=brb');
     es.onmessage = (m) => {
       let a; try { a = JSON.parse(m.data); } catch (e) { return; }
       if (a.type === 'brb' && a.action === 'end') { MUSIC.set({ on: false }); return; }

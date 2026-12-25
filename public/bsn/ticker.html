@@ -303,7 +303,8 @@
     </div>
   </div>
 
-  <script>
+  <script src="/live.js"></script>
+<script>
     /* =====================================================================
        YOUR SQUAD — edit these names and the ticker writes the stories.
        ===================================================================== */
@@ -651,7 +652,7 @@
   (function () {
     const set = (t) => document.body.classList.toggle('elite', t === 'elite'), alone = /standalone=1/.test(location.search);
     fetch('/api/theme').then((r) => r.json()).then((t) => set(t.theme)).catch(() => {});
-    try { const es = new EventSource('/events?page=' + (alone ? 'ticker' : 'embed')); es.onmessage = (m) => { try { const a = JSON.parse(m.data); if (a.type === 'theme') set(a.theme); if (alone && a.type === 'bsnTicker') { document.body.classList.toggle('bsn-hide-ticker', !!a.hide || !a.on || !a.separate); } } catch (e) { /* ignore */ } }; } catch (e) { /* ignore */ }
+    try { const es = new BBREvents('/events?page=' + (alone ? 'ticker' : 'embed')); es.onmessage = (m) => { try { const a = JSON.parse(m.data); if (a.type === 'theme') set(a.theme); if (alone && a.type === 'bsnTicker') { document.body.classList.toggle('bsn-hide-ticker', !!a.hide || !a.on || !a.separate); } } catch (e) { /* ignore */ } }; } catch (e) { /* ignore */ }
   })();
 </script>
 </body>

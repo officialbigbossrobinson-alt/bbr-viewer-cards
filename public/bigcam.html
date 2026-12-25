@@ -30,6 +30,7 @@
 <body>
 <div class="lay" id="L"></div>
 <div class="np hide" id="np"></div>
+<script src="/live.js"></script>
 <script src="/music.js"></script>
 <script src="/stinger.js"></script>
 <script>
@@ -238,7 +239,7 @@
   function load() { fetch('/api/bigcam').then((r) => r.json()).then((d) => apply(d.state)).catch(() => setTimeout(load, 3000)); }
   load();
   try {
-    const es = new EventSource('/events?page=bigcam');
+    const es = new BBREvents('/events?page=bigcam');
     es.onmessage = (m) => {
       let a; try { a = JSON.parse(m.data); } catch (e) { return; }
       if (a.type === 'bigcam') return apply(a);

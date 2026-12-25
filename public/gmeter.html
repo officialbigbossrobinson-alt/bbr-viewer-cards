@@ -13,6 +13,7 @@
 </head>
 <body>
 <div id="stage"></div>
+<script src="/live.js"></script>
 <script src="/card.js"></script>
 <script src="/sfx.js"></script>
 <script src="/elite.js"></script>
@@ -25,7 +26,7 @@
   function load() { fetch('/api/gmeter').then((r) => r.json()).then(show).catch(() => setTimeout(load, 3000)); }
   load();
   try {
-    const es = new EventSource('/events?page=gmeter');
+    const es = new BBREvents('/events?page=gmeter');
     es.onmessage = (m) => { let a; try { a = JSON.parse(m.data); } catch (e) { return; } if (a.volume != null) try { SFX.setVolume && SFX.setVolume(a.volume); } catch (e) { /* ignore */ } if (a.type === 'gmeter') show(a); };
   } catch (e) { /* no live updates */ }
 })();

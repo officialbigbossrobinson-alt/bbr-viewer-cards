@@ -39,6 +39,7 @@
 <div class="roll" id="roll"></div>
 <div class="post" id="post"><div class="a">AFTER THE CREDITS</div><div class="b" id="postB"></div></div>
 <div class="help" id="help" hidden></div>
+<script src="/live.js"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -101,7 +102,7 @@
   if (Q.get('card')) { card(); return; }
 
   // ---- when to roll ----
-  try { const es = new EventSource('/events?page=credits'); es.onmessage = (m) => { try { const a = JSON.parse(m.data); if (a.type === 'credits' && a.action === 'roll') roll(a.secs); } catch (e) { /* ignore */ } }; } catch (e) { /* ignore */ }
+  try { const es = new BBREvents('/events?page=credits'); es.onmessage = (m) => { try { const a = JSON.parse(m.data); if (a.type === 'credits' && a.action === 'roll') roll(a.secs); } catch (e) { /* ignore */ } }; } catch (e) { /* ignore */ }
   if (window.obsstudio) {
     // v46: the app rolls them (it also watches OBS for the credits scene). If the app doesn't answer, roll here anyway.
     let fb = null;

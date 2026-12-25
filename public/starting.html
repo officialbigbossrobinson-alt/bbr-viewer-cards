@@ -467,6 +467,7 @@
 </div>
 <div class="chat" id="chat"><div class="h"><b id="chatt">THE TERRACE</b><span><span id="chats">LIVE CHAT</span> <small id="plats"></small></span></div><div class="list" id="list"><div class="empty" id="empty">Chat shows here with everyone's card rating. Say hi!</div></div></div>
 <div id="ko"><div class="b3"></div><div class="b1"></div><div class="b2"></div><div class="t" id="kot">KICK-OFF!</div><div class="s" id="kos">WE ARE LIVE</div></div>
+<script src="/live.js"></script>
 <script src="/card.js"></script>
 <script src="/sfx.js"></script>
 <script src="/music.js"></script>
@@ -643,7 +644,7 @@
   function drawPo(a) { const el = $('elPo'); const on = !!(a && a.show && window.BBR_TRACKER); el.classList.toggle('on', on); el.innerHTML = on ? window.BBR_TRACKER(a, { compact: true }) : ''; }
   fetch('/api/playoffs').then((r) => r.json()).then(drawPo).catch(() => {});
   try {
-    const es = new EventSource('/events?page=starting');
+    const es = new BBREvents('/events?page=starting');
     es.onmessage = (m) => {
       let a; try { a = JSON.parse(m.data); } catch (e) { return; }
       if (a.volume != null) try { SFX.setVolume && SFX.setVolume(a.volume); } catch (e) { /* ignore */ }

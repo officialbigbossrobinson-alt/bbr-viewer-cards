@@ -18,7 +18,7 @@ const TU = require('./lib/tuning');
 const { OBS } = require('./lib/obs');
 const { Diag } = require('./lib/diag');
 const { BSN, BSN_IMAGES, normTokens, fillStory, LEFTOVER_RE } = require('./lib/bsn');
-const APP_VERSION = '51';
+const APP_VERSION = '52';
 const ARCX = require('./lib/arc');
 const RLX = require('./lib/race');
 const BTX = require('./lib/battle');
@@ -1255,7 +1255,7 @@ async function crSceneCheck(name) {
 }
 async function rollCredits() {
   try { const R = replay.S(), c = R.on && R.ofNight ? replay.bestOfNight(streamNo()) : null; if (c && obs.ready) { const r = await replay.play(c.id, { label: 'REPLAY OF THE NIGHT' + (c.label ? ' · ' + c.label : ''), ofNight: true, temp: true }); if (r.ok) await new Promise((res) => setTimeout(res, (r.playing.secs / r.playing.speed * r.playing.times + 2.5) * 1000)); } } catch (e) { /* ignore */ }
-  try { if (cfg.mvpAuto !== false && showOn('mvpReveal') && (store.data.meta || {}).mvpNo !== streamNo()) { const r = await mvpReveal(); if (r.ok) await new Promise((res) => setTimeout(res, 13000)); } } catch (e) { /* ignore */ }
+  try { if (cfg.mvpAuto !== false && showOn('mvpReveal') && (store.data.meta || {}).mvpNo !== streamNo()) { let seen = true; try { if (obs.ready) seen = (await obs.overlayOnAir()) !== false; } catch (e) { /* OBS busy */ } const r = await mvpReveal(); if (r.ok && seen) await new Promise((res) => setTimeout(res, 13000)); } } catch (e) { /* ignore */ }   // v52: only wait for the reveal when the overlay is in this scene
   const v = await endVideoSecs(); CR.rollAt = Date.now(); CR.secs = v ? v.secs : creditsSettings().secs; push({ type: 'credits', action: 'roll', secs: CR.secs });
   try {
     const d = creditsData(0), sn = d.no;
@@ -3456,7 +3456,7 @@ function importList(platform, text, kind) {
 
 // ---------- web server ----------
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
-const PAGES = { '/gmeter': 'gmeter.html', '/gmeter.js': 'gmeter.js', '/brb': 'brb.html', '/bigcam': 'bigcam.html', '/music.js': 'music.js', '/links.js': 'links.js', '/stinger.js': 'stinger.js', '/': 'dashboard.html', '/overlay': 'overlay.html', '/credits': 'credits.html', '/card.js': 'card.js', '/card.css': 'card.css', '/sfx.js': 'sfx.js',
+const PAGES = { '/live.js': 'live.js', '/gmeter': 'gmeter.html', '/gmeter.js': 'gmeter.js', '/brb': 'brb.html', '/bigcam': 'bigcam.html', '/music.js': 'music.js', '/links.js': 'links.js', '/stinger.js': 'stinger.js', '/': 'dashboard.html', '/overlay': 'overlay.html', '/credits': 'credits.html', '/card.js': 'card.js', '/card.css': 'card.css', '/sfx.js': 'sfx.js',
   '/race.js': 'race.js', '/scene3d.js': 'scene3d.js', '/penalty.js': 'penalty.js', '/teampens.js': 'teampens.js', '/bp.js': 'bp.js', '/starting': 'starting.html', '/ballon': 'ballon.html', '/spin': 'spin.html', '/spin.js': 'spin.js', '/elite.js': 'elite.js', '/arc.js': 'arc.js', '/alerts.js': 'alerts.js', '/ealerts.js': 'ealerts.js', '/tframe.js': 'tframe.js', '/textures.js': 'textures.js', '/giveaway.js': 'giveaway.js', '/hud.js': 'hud.js', '/challenges.js': 'challenges.js', '/camfx.js': 'camfx.js', '/boards.js': 'boards.js', '/raidnight.js': 'raidnight.js', '/landmarks.js': 'landmarks.js', '/screen.js': 'screen.js', '/extras.js': 'extras.js', '/broadcast.js': 'broadcast.js', '/scenes': 'scenes.html', '/teeth-tracker': 'teeth.html', '/dock': 'dock.html', '/analysis': 'analysis.html', '/draw.js': 'draw.js', '/stadium3d.js': 'stadium3d.js', '/kits.js': 'kits.js', '/pen3d.js': 'pen3d.js', '/cup.js': 'cup.js', '/tierdraw.js': 'tierdraw.js', '/cup': 'cup.html', '/gamespin.js': 'gamespin.js' };
 // your own textures / sounds: the user folder first, then the ones that come with the app
 const TEX_DIRS = [...new Set([path.join(HOME, 'textures'), path.join(ROOT, 'textures')])];
@@ -3573,6 +3573,27 @@ function testBattle(mode) {
 
 // v42: which BBR pages OBS itself has opened (its browser says "OBS" in its user agent), for the System check
 const OBS_SEEN = {}; let LOCALHOST6 = { state: 'unknown' };
+// one page's live link (v52: a WebSocket; the old event stream still works): greet it, keep it on the list; returns "it left"
+const WSC = require('./lib/wsclient');
+function liveClient(res, page) {
+  // v41: each BBR page says what it is (/events?page=overlay), so the checks can tell the overlay from Starting Soon etc.
+  res.bbrPage = String(page || 'other').replace(/[^a-z0-9-]/gi, '').slice(0, 20) || 'other';
+  const one = (o) => res.write('data: ' + JSON.stringify(o) + '\n\n');
+  one({ type: 'hello', boot: BOOT_ID });
+  one(Object.assign(screenState(), { accent: accent() }));
+  one(bsnTickerEv());
+  for (const f of connectHooks) { try { const ev = f(); if (ev) one(Object.assign({ accent: accent() }, ev)); } catch (e) { /* skip */ } }
+  clients.add(res);
+  const hb = setInterval(() => { try { res.write(': ping\n\n'); } catch (e) { /* gone */ } }, 25000);
+  return () => { clients.delete(res); clearInterval(hb); };
+}
+function onUpgrade(req, socket, head) {
+  socket.on('error', () => {});
+  let u; try { u = new URL(req.url, 'http://x'); } catch (e) { return socket.destroy(); }
+  if (u.pathname !== '/events') return socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
+  let left = null, gone = false; const c = WSC.accept(req, socket, head, () => { gone = true; if (left) left(); });
+  if (c) { left = liveClient(c, u.searchParams.get('page')); if (gone) left(); }
+}
 const server = http.createServer(async (req, res) => {
   try { if (/\bOBS\//.test(req.headers['user-agent'] || '')) { const pth = (req.url || '').split('?')[0]; if (/^\/(dock|overlay|starting|brb|credits|bigcam|ballon|spin|gmeter)$/.test(pth)) OBS_SEEN[pth.slice(1)] = { at: Date.now(), host: String(req.headers.host || '') }; } } catch (e) { /* ignore */ }
   const url = new URL(req.url, 'http://localhost');
@@ -3624,15 +3645,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
       res.write('retry: 3000\n\n');
-      res.write('data: ' + JSON.stringify({ type: 'hello', boot: BOOT_ID }) + '\n\n');
-      res.write('data: ' + JSON.stringify(Object.assign(screenState(), { accent: accent() })) + '\n\n');
-      res.write('data: ' + JSON.stringify(bsnTickerEv()) + '\n\n');
-      for (const f of connectHooks) { try { const ev = f(); if (ev) res.write('data: ' + JSON.stringify(Object.assign({ accent: accent() }, ev)) + '\n\n'); } catch (e) { /* skip */ } }
-      // v41: each BBR page says what it is (/events?page=overlay), so the checks can tell the overlay from Starting Soon etc.
-      res.bbrPage = String(url.searchParams.get('page') || 'other').replace(/[^a-z0-9-]/gi, '').slice(0, 20) || 'other';
-      clients.add(res);
-      const hb = setInterval(() => res.write(': ping\n\n'), 25000);
-      req.on('close', () => { clients.delete(res); clearInterval(hb); });
+      req.on('close', liveClient(res, url.searchParams.get('page')));
       return;
     }
     if (p === '/api/ready') {
@@ -5081,13 +5094,14 @@ server.on('error', (e) => {
   if (DESK.on) { try { process.send({ type: 'listen-error', code: e.code, port: PORT }); } catch (x) { /* ignore */ } }
   setTimeout(() => process.exit(3), 300);
 });
+server.on('upgrade', onUpgrade);
 server.listen(PORT, '127.0.0.1', () => {
   if (DESK.on) { try { process.send({ type: 'ready', port: PORT, version: APP_VERSION }); } catch (e) { /* ignore */ } }
   // v42: "localhost" can mean the IPv6 address [::1] on Windows. Listen there too, so OBS docks and sources that use
   // localhost always reach this app. If another program already uses [::1]:PORT, OBS can end up talking to it instead
   // (white dock, Starting Soon / credits not reacting): the System check says so and gives the 127.0.0.1 address.
   try {
-    const s6 = http.createServer(server.listeners('request')[0]);
+    const s6 = http.createServer(server.listeners('request')[0]); s6.on('upgrade', onUpgrade);
     s6.on('error', (e) => { LOCALHOST6 = { state: e.code === 'EADDRINUSE' ? 'taken' : 'none', code: e.code }; if (e.code === 'EADDRINUSE') console.error('ERR another program is using localhost:' + PORT + ' (IPv6 [::1]). OBS pages set to localhost may reach it instead of BBR: use http://127.0.0.1:' + PORT + '/... or change the port in Setup.'); });
     s6.listen(PORT, process.env.BBR_ALT_HOST || '::1', () => { LOCALHOST6 = { state: 'ok' }; });   // BBR_ALT_HOST: tests only
   } catch (e) { LOCALHOST6 = { state: 'none', code: e.message }; }
