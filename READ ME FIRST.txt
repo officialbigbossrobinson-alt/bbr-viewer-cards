@@ -1,3 +1,7 @@
+WHAT'S NEW IN v55
+
+- The end credits follow the theme too (colours, lettering and backing).
+
 WHAT'S NEW IN v54 (Elden Ring theme, one theme button)
 
 - NEW: Ashen King theme, made for Elden Ring, on every screen: a ruined cathedral under an eclipse, and ten candles that light up as the Starting Soon countdown runs. It can switch on by itself when you play Elden Ring.

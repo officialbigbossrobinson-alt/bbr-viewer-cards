@@ -24,7 +24,7 @@ const SHOTS = process.env.SHOTS;
   const wide = await st.evaluate(() => { document.getElementById('ko').classList.add('on'); const r = document.createRange(); r.selectNodeContents(document.getElementById('kot')); const n = r.getClientRects().length; document.getElementById('ko').classList.remove('on'); return n; }); ok(wide === 1, 'HAPPY BIRTHDAY! splash fits on one line'); await ctl('starting-reset'); await ev('(stOff(), 1)'); await sleep(1500);
   // ---- alerts in every theme (the same alert, so a broken theme shows up)
   for (const t of ['bday', 'football', 'elite', 'ets', 'heist', 'chat', 'quest', 'tac', 'spy']) {
-    await ctl(t === 'elite' ? 'playoffs-on' : 'theme-' + t); await sleep(500); if (t === 'elite') await ctl('playoffs-off');
+    await ctl(t === 'elite' ? 'playoffs-on' : 'theme-' + t); await sleep(500); if (t === 'elite') { await ctl('playoffs-off'); await sleep(1500); }
     await ov.evaluate(() => EALERT.play ? 1 : 0); await ov.evaluate((t) => EALERT.setTheme(t), t);
     const r = await post('/api/ealerts', { action: 'test', kind: 'sub' }); const el = await until(() => ov.evaluate(() => { const e = document.querySelector('.ea'); return e ? e.className : null; }), 9000); ok(el && (t === 'football' || new RegExp('th-' + t).test(el)), 'sub alert in theme ' + t, r.error || el);
     if (t === 'bday') { await sleep(900); await shot(ov, 'bd-alert'); } await until(async () => !(await ov.evaluate(() => !!document.querySelector('.ea'))), 20000, 300);

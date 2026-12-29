@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BBR Credits</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Bodoni+Moda:wght@600;800&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
   html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent;color:#f2f5f7;font-family:'Barlow Condensed','Arial Narrow',sans-serif}
   body.card{width:auto;height:auto;overflow:auto;background:#0b0d10;font-family:Inter,Arial,sans-serif;padding:20px}
-  .shade{position:absolute;left:560px;top:0;width:800px;height:1080px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 18%,rgba(0,0,0,.55) 82%,transparent);opacity:0;transition:opacity 1.2s}
+  .shade{position:absolute;left:560px;top:0;width:800px;height:1080px;background:linear-gradient(90deg,transparent,rgba(var(--sh,0,0,0),var(--so,.55)) 18%,rgba(var(--sh,0,0,0),var(--so,.55)) 82%,transparent);opacity:0;transition:opacity 1.2s}
   .roll{position:absolute;left:560px;top:1080px;width:800px;text-align:center;will-change:transform}
   .on .shade{opacity:1}
-  .t0{font-size:26px;letter-spacing:12px;color:#3dff9a;font-weight:700}
+  .t0{font-size:26px;letter-spacing:12px;color:var(--g,#3dff9a);font-weight:700}
   .t1{font-size:96px;font-weight:800;line-height:.95;margin:8px 0 6px;text-shadow:0 4px 20px rgba(0,0,0,.8)}
   .t2{font-family:Inter,Arial,sans-serif;font-size:22px;color:#d6dbe0}
   .sec{margin-top:110px}
-  .role{font-size:24px;letter-spacing:10px;color:#3dff9a;font-weight:700;text-transform:uppercase}
+  .role{font-size:24px;letter-spacing:10px;color:var(--g,#3dff9a);font-weight:700;text-transform:uppercase}
   .sub{font-family:Inter,Arial,sans-serif;font-size:16px;color:#aeb6bf;margin-top:4px}
   .nm{font-size:46px;font-weight:800;margin-top:14px;text-transform:uppercase;text-shadow:0 3px 14px rgba(0,0,0,.9);line-height:1.05}
   .nm small{display:block;font-family:Inter,Arial,sans-serif;font-size:16px;font-weight:500;color:#c9d0d7;text-transform:none;letter-spacing:0}
@@ -30,6 +31,18 @@
   .post.show{animation:postIn 9s forwards}
   @keyframes postIn{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
   .help{position:absolute;left:30px;bottom:30px;font-family:Inter,Arial,sans-serif;font-size:16px;color:#c9d0d7;background:rgba(0,0,0,.6);padding:10px 14px;border-radius:10px}
+  /* v55: the credits follow the theme (football keeps the green) */
+  html[data-th=elite]{--g:#D9B45A;--sh:10,9,8;--so:.7;--f:Cinzel,Georgia,serif}
+  html[data-th=ets]{--g:#ffd400;--sh:6,30,62;--so:.7}
+  html[data-th=heist]{--g:#ff5fa2;--sh:40,10,66;--so:.7}
+  html[data-th=chat]{--g:#F1C9A8;--sh:31,29,26;--so:.72;--f:Inter,Arial,sans-serif}
+  html[data-th=quest]{--g:#E8C468;--sh:14,38,34;--so:.7;--f:Cinzel,Georgia,serif}
+  html[data-th=tac]{--g:#f2b200;--sh:12,16,20;--so:.75}
+  html[data-th=spy]{--g:#C9A24B;--sh:5,5,6;--so:.75;--f:'Bodoni Moda',Georgia,serif}
+  html[data-th=bday]{--g:#FFD166;--sh:69,26,99;--so:.75;--f:'Baloo 2','Barlow Condensed',sans-serif}
+  html[data-th=elden]{--g:#D9BC74;--sh:16,14,9;--so:.78;--f:Cinzel,Georgia,serif}
+  html[data-th] :is(.t1,.nm,.post .b){font-family:var(--f,inherit)}
+  html[data-th] .post .a{color:var(--g,#c58bff)}html[data-th=elden] .t1,html[data-th=elden] .nm{color:#F1DDA0}html[data-th=bday] .t1{text-shadow:0 5px 0 #FF5CA8}
   canvas{max-width:100%;height:auto;border-radius:12px;display:block}
   .dl{display:inline-block;margin:14px 0;padding:12px 18px;border-radius:10px;background:#3dff9a;color:#06110b;font-weight:700;text-decoration:none}
 </style>
@@ -102,7 +115,7 @@
   if (Q.get('card')) { card(); return; }
 
   // ---- when to roll ----
-  try { const es = new BBREvents('/events?page=credits'); es.onmessage = (m) => { try { const a = JSON.parse(m.data); if (a.type === 'credits' && a.action === 'roll') roll(a.secs); } catch (e) { /* ignore */ } }; } catch (e) { /* ignore */ }
+  try { const es = new BBREvents('/events?page=credits'); es.onmessage = (m) => { try { const a = JSON.parse(m.data); if (a.type === 'theme') { if (/^(football)$/.test(a.theme)) delete document.documentElement.dataset.th; else document.documentElement.dataset.th = a.theme; } if (a.type === 'credits' && a.action === 'roll') roll(a.secs); } catch (e) { /* ignore */ } }; } catch (e) { /* ignore */ }
   if (window.obsstudio) {
     // v46: the app rolls them (it also watches OBS for the credits scene). If the app doesn't answer, roll here anyway.
     let fb = null;
