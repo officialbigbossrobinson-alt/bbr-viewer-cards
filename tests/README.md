@@ -5,3 +5,4 @@ Run both before every release. `tests/lib.js` has the helpers.
 `node tests/v52-pages.js`: opens every OBS page at once (more than the 6 connections a browser allows) and checks they all load and react.
 `node tests/v53-look.js`: the Birthday theme on every screen, one alert in every theme, and nothing cut off or overlapping on the penalty screen.
 `node tests/v54-theme.js`: the Ashen King theme, the theme button and dock list, and the Starting Soon background choices.
+`node tests/v56-tickets.js`: giving and taking giveaway tickets by hand, with 1,900 viewers.

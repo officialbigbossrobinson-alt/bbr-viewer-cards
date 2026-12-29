@@ -18,7 +18,7 @@ const TU = require('./lib/tuning');
 const { OBS } = require('./lib/obs');
 const { Diag } = require('./lib/diag');
 const { BSN, BSN_IMAGES, normTokens, fillStory, LEFTOVER_RE } = require('./lib/bsn');
-const APP_VERSION = '55';
+const APP_VERSION = '56';
 const ARCX = require('./lib/arc');
 const RLX = require('./lib/race');
 const BTX = require('./lib/battle');
@@ -1054,7 +1054,7 @@ setImmediate(() => connectHooks.push(() => spin.payload()));
 // v50 tier giveaways: watch 8 streams, get a ticket, use it to enter your tier's giveaway (lib/tierdraw.js)
 const PRIM = (v0) => (v0 ? store.primary(v0) || v0 : null);
 var tdraw = new (require('./lib/tierdraw').TierDraw)({ cfg: () => cfg, saveCfg: () => saveCfg(), file: path.join(DATA, 'tierdraw.json'), push: (e) => push(e), say: (pf, m) => say(pf, m), sayAll: (m) => sayAll(m), feed: (a, b) => feedAdd(a, b), spin,   // eslint-disable-line no-var
-  viewer: (pf, login) => PRIM(store.get(pf, login)), byKey: (k) => PRIM(store.data.viewers[k]), viewers: () => store.all(), card: (v) => card(v), hasCard: (v) => hasCard(v), saveStore: () => store.save(),
+  viewer: (pf, login) => PRIM(store.get(pf, login)), byKey: (k) => PRIM(store.data.viewers[k]), viewers: () => store.all(), search: (q) => { const hit = (x) => String(x.login).includes(q) || String(x.display).toLowerCase().includes(q), via = new Set(store.aliases().filter(hit).map((a) => a.aliasOf)); return store.all().filter((v) => via.has(v.key) || hit(v)); }, card: (v) => card(v), hasCard: (v) => hasCard(v), saveStore: () => store.save(),
   blocked: () => (GA_ON() ? 'The old ticket and prize pot system is on. Switch to tier giveaways first' : null),
   onWin: (v, w) => { TK.tk(v).wins.push({ at: Date.now(), tier: w.tier, label: w.label, prize: w.prize }); } });
 setImmediate(() => connectHooks.push(() => tdraw.payload()));
@@ -2763,6 +2763,10 @@ async function onChat(platform, e, test) {
   if (cmd === '!here' || cmd === '!checkin') { if (!onCooldown('here-' + v.key, 600000)) queueReply(platform, 'here', v); return; }
 
   if (cmd === '!lastgoal' || cmd === '!roundup') { bsn.chat(cmd, e.display || e.login, !!(v.isBroadcaster || v.isMod)).catch(() => {}); return; }
+  if (cmd === '!giveticket' && v.isBroadcaster) {   // v56, only you: !giveticket @name 2
+    const W = String(text).trim().split(/\s+/), n = /^-?\d+$/.test(W[W.length - 1]) && W.length > 2 ? +W.pop() : 1, name = W.slice(1).join(' ').replace(/^@/, '').toLowerCase(), f = name ? tdraw.find(name).find((x) => x.display.toLowerCase() === name || x.key.endsWith(':' + name)) : null;
+    const r = f ? tdraw.grant([f.key], n, false) : { error: name ? 'nobody called ' + name + ' has been in chat yet' : 'type !giveticket @name 2' }; say(platform, r.error || r.msg + '.'); return;
+  }
   try { if (tdraw.chat(platform, e, text)) return; } catch (err) { console.error('[tierdraw]', err.message); }
   if (!GA_ON() && ['!tickets', '!ticket', '!pot', '!enter', '!claim', '!giveaway'].includes(cmd)) return;
   if (cmd === '!card' && !hasCard(v)) {
@@ -3762,6 +3766,7 @@ const server = http.createServer(async (req, res) => {
       let msg = 'ok';
       const q44 = await control44(a, q);
       if (q44 != null) msg = q44;
+      else if (a === 'ticket-give') { const f = q.get('key') ? null : tdraw.find(q.get('name') || '')[0], r = q.get('key') || f ? tdraw.grant([q.get('key') || f.key], q.get('n') || 1, q.get('tell') === '1') : { error: 'Nobody by that name' }; msg = r.error || r.msg; }
       else if (a === 'pause') { pauseBattles(true); msg = 'Battles paused'; }
       else if (a === 'resume') { pauseBattles(false); msg = 'Battles resumed'; }
       else if (a === 'toggle') msg = battlesOff() ? 'Battles are switched OFF: turn them on first' : pauseBattles(!cfg.battlesPaused) ? 'Battles paused' : 'Battles resumed';
@@ -4177,10 +4182,12 @@ const server = http.createServer(async (req, res) => {
         const b = await readBody(req); let r = {};
         if (b.takeOver) { cfg.giveawaysOn = false; saveCfg(); tdraw.set({ on: true }); r.msg = 'Tier giveaways are on'; }
         if (b.settings && typeof b.settings === 'object') { tdraw.set(b.settings); r.msg = 'Saved'; }
-        const A = { open: () => { if (typeof b.prize === 'string') tdraw.set({ prizes: { [b.tier]: b.prize } }); return tdraw.open(b.tier, { mins: b.mins }); }, draw: () => tdraw.draw(), close: () => tdraw.close(), cancel: () => tdraw.cancel(), how: () => tdraw.how(), test: () => tdraw.open(b.tier || 'gold', { test: true, secs: 25 }), claim: () => spin.claim('you'), skip: () => spin.skip(), remove: () => tdraw.remove(String(b.key || '')), adjust: () => tdraw.adjust(String(b.key || ''), Math.max(-20, Math.min(20, Math.round(+b.n || 0)))) };
+        const A = { open: () => { if (typeof b.prize === 'string') tdraw.set({ prizes: { [b.tier]: b.prize } }); return tdraw.open(b.tier, { mins: b.mins }); }, draw: () => tdraw.draw(), close: () => tdraw.close(), cancel: () => tdraw.cancel(), how: () => tdraw.how(), test: () => tdraw.open(b.tier || 'gold', { test: true, secs: 25 }), claim: () => spin.claim('you'), skip: () => spin.skip(), remove: () => tdraw.remove(String(b.key || '')), grant: () => tdraw.grant(b.keys, b.n, b.tell === true), undo: () => tdraw.undoGift(), adjust: () => tdraw.adjust(String(b.key || ''), Math.max(-20, Math.min(20, Math.round(+b.n || 0)))) };
         if (b.action) { const x = Object.prototype.hasOwnProperty.call(A, b.action) ? A[b.action]() : { error: 'Unknown action' }; r = x.error ? { error: x.error } : { msg: x.msg }; }
         return send(res, 200, Object.assign(tdraw.state(), r));
       }
+      if (url.searchParams.has('find')) return send(res, 200, { list: tdraw.find(url.searchParams.get('find')) });
+      if (url.searchParams.has('here')) return send(res, 200, { list: tdraw.here() });
       return send(res, 200, tdraw.state());
     }
     if (p === '/api/cup') {

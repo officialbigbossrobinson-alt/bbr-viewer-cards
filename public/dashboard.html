@@ -608,6 +608,8 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
 /* v50 tier giveaways */
 #tdNow{grid-column:1/-1!important}.td-pitch{font-size:22px;font-weight:700;line-height:1.35;margin:4px 0 14px}.td-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.td-t{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-top:4px solid;border-radius:10px;padding:12px 14px}.td-t>b{font-size:17px}.td-t small{opacity:.75}.td-t input{width:100%;min-width:0}
 /* v49 cup + spins */
+.tg-box{position:relative}.tg-box input{width:100%;font-size:17px;min-height:46px}.tg-l{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:330px;overflow:auto;background:#1A2148;border:1px solid var(--line2);border-radius:12px;box-shadow:0 18px 40px rgba(2,4,20,.6)}.tg-l[hidden]{display:none}.tg-o{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 14px;cursor:pointer}.tg-o.on,.tg-o:hover{background:#2B3569}.tg-o small{color:var(--muted)}.tg-o em{font-style:normal;white-space:nowrap;font-weight:600}
+.tg-sel{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;max-height:220px;overflow:auto}.tg-sel span{display:inline-flex;align-items:center;gap:6px;background:#2B3569;border-radius:999px;padding:4px 4px 4px 14px;font-weight:600}.tg-sel button{min-height:28px;min-width:28px;padding:0;border-radius:999px}.tg-n{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.tg-n button{min-width:46px}.tg-n button.on{background:var(--ui);color:var(--ui-ink)}.tg-n input{width:84px}.tg-g{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
 .gs-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;margin:8px 0}.gs-tag{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 12px;border:1px solid var(--line);border-radius:8px}.gs-tag button{margin-left:auto;padding:2px 9px}
 .cp-br{display:flex;gap:16px;overflow-x:auto;padding:6px 0 10px}.cp-br>div{flex:1 0 190px;display:flex;flex-direction:column;justify-content:space-around;gap:10px}.cp-br h4{margin:0;font-size:13px;opacity:.7}
 .cp-t{border:1px solid var(--line);border-radius:8px;overflow:hidden}.cp-t.on{border-color:#f5c400}.cp-t small{display:block;padding:4px 10px 0;opacity:.7}.cp-t>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 10px;min-height:34px}.cp-t>div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cp-t .w{font-weight:700;color:#3dff9a}.cp-t .l{opacity:.45}.cp-t button{padding:2px 8px;min-height:0;font-size:12px}
@@ -996,6 +998,19 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
       <div id="tdRun"></div>
       <p class="state" id="tdMsg" role="status" aria-live="polite"></p>
     </section>
+    <section data-tab="tdraw" class="card" id="tdGive">
+      <h2>Give tickets</h2>
+      <label for="tgQ">Find a viewer</label>
+      <div class="tg-box"><input id="tgQ" type="search" autocomplete="off" placeholder="Start typing a name" role="combobox" aria-expanded="false" aria-controls="tgL" aria-autocomplete="list"><div id="tgL" class="tg-l" role="listbox" hidden></div></div>
+      <div class="actions"><button type="button" id="tgHere">Add everyone chatting now</button><button type="button" id="tgClr" hidden>Clear names</button></div>
+      <div id="tgSel" class="tg-sel"></div>
+      <div class="tg-n" role="group" aria-label="How many tickets"><span>Tickets each</span><button type="button" data-tgn="1">1</button><button type="button" data-tgn="2">2</button><button type="button" data-tgn="3">3</button><button type="button" data-tgn="5">5</button><input id="tgN" type="number" min="1" max="50" value="1" aria-label="Number of tickets"></div>
+      <label class="tog"><input type="checkbox" id="tgTell" checked> <span>Tell them in chat</span></label>
+      <div class="actions"><button type="button" class="primary" id="tgGo">Give tickets</button><button type="button" id="tgTake">Take tickets away</button></div>
+      <p class="state" id="tgMsg" role="status" aria-live="polite"></p>
+      <div id="tgLog"></div>
+      <p class="help">In your own chat you can also type <b>!giveticket @name 2</b>. Only you can use it.</p>
+    </section>
     <section data-tab="tdraw" class="card">
       <h2>Explaining it to chat</h2>
       <p class="help">The one line above is all most people need. Chat can type <b>!rules giveaway</b> to get it, and <b>!ticket</b> always tells them what they have.</p>
@@ -1025,6 +1040,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
     <section data-tab="tdraw" class="card">
       <h2>Who has tickets</h2>
       <input id="tdFind" placeholder="Find a viewer" aria-label="Find a viewer">
+      <p class="state" id="tdHMsg" role="status" aria-live="polite"></p>
       <div id="tdHold" style="max-height:420px;overflow:auto"></div>
     </section>
     <section data-tab="tdraw" class="card">
@@ -4447,9 +4463,43 @@ const TDR = { d: null, sig: '', tier: null };
 const TD_COL = { bronze: '#e0a26a', silver: '#d5dbe3', gold: '#f6d77a', diamond: '#8be9ff', legend: '#3dff9a' };
 async function tdDo(b, where) { const r = await post('/api/tierdraw', b).catch(() => ({ error: 'The app is restarting. Try again.' })); $(where || 'tdMsg').innerHTML = r.error ? err(r.error) : esc(r.msg || ''); if (r.settings) loadTd(r); return r; }
 function tdHold() {
-  const d = TDR.d, f = $('tdFind').value.trim().toLowerCase(), L = d.holders.filter((x) => !f || x.display.toLowerCase().includes(f));
-  $('tdHold').innerHTML = L.length ? '<table class="mini"><tr><th>Viewer</th><th>Card</th><th>Tickets</th><th>Next one</th><th></th></tr>' + L.slice(0, 100).map((x) => '<tr><td>' + esc(x.display) + '</td><td style="color:' + TD_COL[x.tier] + '">' + d.names[x.tier] + '</td><td>' + x.t + (x.lucky ? ' (next counts double)' : '') + '</td><td>' + x.s + ' of ' + d.settings.streams + ' streams</td><td style="white-space:nowrap"><button data-tdj="' + esc(x.key) + '" data-n="1" aria-label="Give ' + esc(x.display) + ' a ticket">+1</button> <button data-tdj="' + esc(x.key) + '" data-n="-1" aria-label="Take a ticket from ' + esc(x.display) + '">-1</button></td></tr>').join('') + '</table>' : '<p class="help">' + (f ? 'Nobody by that name.' : 'Nobody has a card yet.') + '</p>';
+  const d = TDR.d, f = $('tdFind').value.trim().toLowerCase(); if (!d) return;
+  const draw = (L) => { $('tdHold').innerHTML = L.length ? '<table class="mini"><tr><th>Viewer</th><th>Card</th><th>Tickets</th><th>Next one</th><th></th></tr>' + L.slice(0, 100).map((x) => '<tr><td>' + esc(x.display) + '</td><td style="color:' + (x.card ? TD_COL[x.tier] : 'var(--muted)') + '">' + (x.card ? d.names[x.tier] : 'No card yet') + '</td><td>' + x.t + (x.lucky ? ' (next counts double)' : '') + '</td><td>' + x.s + ' of ' + d.settings.streams + ' streams</td><td style="white-space:nowrap"><button data-tdj="' + esc(x.key) + '" data-n="1" aria-label="Give ' + esc(x.display) + ' a ticket">+1</button> <button data-tdj="' + esc(x.key) + '" data-n="-1" aria-label="Take a ticket from ' + esc(x.display) + '">-1</button></td></tr>').join('') + '</table>' + (f || d.known <= 100 ? '' : '<p class="help">The 100 with the most tickets, out of ' + d.known + '. Type a name above to find anyone.</p>') : '<p class="help">' + (f ? 'Nobody by that name.' : 'Nobody has a card yet.') + '</p>'; };
+  if (!f) return draw(d.holders);
+  fetch('/api/tierdraw?find=' + encodeURIComponent(f)).then((r) => r.json()).then((r) => { if ($('tdFind').value.trim().toLowerCase() === f) draw(r.list || []); }).catch(() => {});   // v56: searches everybody, not just the first 300
 }
+// ---------- v56: give tickets by hand ----------
+const TG = { sel: new Map(), list: [], at: -1, n: 1 };
+function tgOpen(on) { $('tgL').hidden = !on; $('tgQ').setAttribute('aria-expanded', on ? 'true' : 'false'); if (!on) $('tgQ').removeAttribute('aria-activedescendant'); }
+function tgMark() { document.querySelectorAll('.tg-o').forEach((e, i) => { const on = i === TG.at; e.classList.toggle('on', on); e.setAttribute('aria-selected', on); if (on) { e.scrollIntoView({ block: 'nearest' }); $('tgQ').setAttribute('aria-activedescendant', e.id); } }); }
+async function tgFind() {
+  const q = $('tgQ').value.trim(); if (!q) { TG.list = []; return tgOpen(false); }
+  const r = await fetch('/api/tierdraw?find=' + encodeURIComponent(q)).then((x) => x.json()).catch(() => ({ list: [] })); if ($('tgQ').value.trim() !== q) return;
+  TG.list = r.list.filter((x) => !TG.sel.has(x.key)); TG.at = TG.list.length ? 0 : -1; const N = (TDR.d || {}).names || {};
+  $('tgL').innerHTML = TG.list.length ? TG.list.map((x, i) => '<div class="tg-o" role="option" id="tgO' + i + '" data-i="' + i + '"><span>' + esc(x.display) + ' <small>' + esc(x.platforms.join(', ')) + '</small></span><em style="color:' + (x.card ? TD_COL[x.tier] : 'var(--muted)') + '">' + (x.card ? esc(N[x.tier] || x.tier) : 'No card yet') + ' · ' + x.t + (x.t === 1 ? ' ticket' : ' tickets') + '</em></div>').join('') : '<div class="tg-o"><small>' + (r.list.length ? 'Already picked.' : 'Nobody by that name has been in chat or followed yet.') + '</small></div>';
+  tgOpen(true); tgMark();
+}
+function tgPick(i) { const x = TG.list[i]; if (!x) return; TG.sel.set(x.key, x); $('tgQ').value = ''; TG.list = []; tgOpen(false); tgDraw(); $('tgQ').focus(); }
+function tgDraw() {
+  const n = TG.sel.size; $('tgSel').innerHTML = [...TG.sel.values()].map((x) => '<span>' + esc(x.display) + ' <button type="button" data-tgx="' + esc(x.key) + '" aria-label="Remove ' + esc(x.display) + '">✕</button></span>').join(''); $('tgClr').hidden = !n;
+  document.querySelectorAll('[data-tgn]').forEach((b) => { const on = +b.dataset.tgn === TG.n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const t = TG.n + (TG.n === 1 ? ' ticket' : ' tickets'), who = n === 1 ? [...TG.sel.values()][0].display : n + ' people'; $('tgGo').textContent = n ? 'Give ' + t + ' to ' + who : 'Give tickets'; $('tgTake').textContent = n ? 'Take ' + t + ' away' : 'Take tickets away'; $('tgGo').disabled = $('tgTake').disabled = !n;
+}
+let tgT = null; $('tgQ').oninput = () => { clearTimeout(tgT); tgT = setTimeout(tgFind, 120); }; $('tgQ').onfocus = () => { if ($('tgQ').value.trim()) tgFind(); };
+$('tgQ').onkeydown = async (e) => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (TG.list.length) { TG.at = (TG.at + (e.key === 'ArrowDown' ? 1 : -1) + TG.list.length) % TG.list.length; tgMark(); } }
+  else if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tgT); const i = TG.at; if ($('tgL').hidden || !TG.list.length) await tgFind(); tgPick(TG.at < 0 ? i : TG.at); } else if (e.key === 'Escape') tgOpen(false); else if (e.key === 'Backspace' && !$('tgQ').value && TG.sel.size) { TG.sel.delete([...TG.sel.keys()].pop()); tgDraw(); }
+};
+$('tgL').addEventListener('mousedown', (e) => { const o = e.target.closest('[data-i]'); e.preventDefault(); if (o) tgPick(+o.dataset.i); }); $('tgQ').addEventListener('blur', () => setTimeout(() => tgOpen(false), 150));
+$('tgSel').addEventListener('click', (e) => { const b = e.target.closest('[data-tgx]'); if (b) { TG.sel.delete(b.dataset.tgx); tgDraw(); } }); $('tgClr').onclick = () => { TG.sel.clear(); tgDraw(); };
+$('tgHere').onclick = async () => { const r = await fetch('/api/tierdraw?here=1').then((x) => x.json()).catch(() => ({ list: [] })); for (const x of r.list) TG.sel.set(x.key, x); $('tgMsg').textContent = r.list.length ? r.list.length + ' picked: everyone who spoke in the last 10 minutes' : 'Nobody has spoken in the last 10 minutes'; tgDraw(); };
+document.querySelectorAll('[data-tgn]').forEach((b) => { b.onclick = () => { TG.n = +b.dataset.tgn; $('tgN').value = TG.n; tgDraw(); }; }); $('tgN').oninput = () => { TG.n = Math.max(1, Math.min(50, Math.round(+$('tgN').value) || 1)); tgDraw(); };
+async function tgSend(sign) {
+  if (!TG.sel.size) return; const t = TG.n + (TG.n === 1 ? ' ticket' : ' tickets'); if (TG.sel.size > 10 && !await ask((sign > 0 ? 'Give ' + t + ' to each of ' : 'Take ' + t + ' from each of ') + TG.sel.size + ' people?')) return;
+  $('tgGo').disabled = $('tgTake').disabled = true; const r = await tdDo({ action: 'grant', keys: [...TG.sel.keys()], n: sign * TG.n, tell: $('tgTell').checked }, 'tgMsg'); if (!r.error) TG.sel.clear(); tgDraw();
+}
+$('tgGo').onclick = () => tgSend(1); $('tgTake').onclick = () => tgSend(-1); $('tgLog').addEventListener('click', (e) => { if (e.target.closest('[data-tgu]')) tdDo({ action: 'undo' }, 'tgMsg'); }); tgDraw();
+function tgLog(d) { const G = d.gifts || [], h = G.map((g, i) => '<div class="tg-g"><span><b>' + (g.n > 0 ? '+' : '') + g.n + '</b> ' + esc(g.names.join(', ')) + (g.count > g.names.length ? ' and ' + (g.count - g.names.length) + ' more' : '') + ' <small>' + new Date(g.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</small></span>' + (i ? '' : '<button type="button" data-tgu>Undo</button>') + '</div>').join(''); if ($('tgLog').dataset.h !== h) { $('tgLog').dataset.h = h; $('tgLog').innerHTML = h; } }
 async function loadTd(d) {
   d = d || await fetch('/api/tierdraw').then((x) => x.json()).catch(() => null); if (!d || !d.settings) return; TDR.d = d; const S = d.settings, act = document.activeElement;
   $('tdPitch').textContent = d.explain.pitch; $('tdPanel').value = d.explain.panel;
@@ -4463,7 +4513,8 @@ async function loadTd(d) {
       (d.phase === 'open' ? '<button class="primary" data-tda="draw">Close and draw now</button>' : d.wheel === 'claim' ? '<button class="primary" data-tda="claim">Mark as claimed</button><button data-tda="skip">Not claimed</button>' : d.wheel === 'spin' ? '' : '<button class="primary" data-tda="draw">Spin the wheel</button>') + '<button data-tda="cancel">Cancel and give tickets back</button></div><div class="gs-list">' + d.entries.map((x) => '<span class="gs-tag"' + (x.out ? ' style="opacity:.5"' : '') + '>' + esc(x.display) + (x.lucky ? ' <small>counts double</small>' : '') + (x.fresh ? ' <small>new here</small>' : '') + (x.out ? ' <small>didn\'t claim</small>' : d.phase === 'open' ? ' <button data-tdr="' + esc(x.key) + '" aria-label="Take ' + esc(x.display) + ' out">✕</button>' : '') + '</span>').join('') + '</div>';
   }
   if (h !== TDR.sig && !(act && act.dataset && act.dataset.tdp)) { TDR.sig = h; $('tdRun').innerHTML = h; }
-  if (!(act && act.dataset && act.dataset.tdj)) tdHold();
+  if (!(act && act.dataset && act.dataset.tdj) && (!$('tdFind').value.trim() || TDR.holdAt !== JSON.stringify(d.gifts))) { TDR.holdAt = JSON.stringify(d.gifts); tdHold(); }
+  tgLog(d);
   $('tdHist').innerHTML = d.history.length ? d.history.map((x) => '<p><b>' + esc(x.winner) + '</b> won ' + esc(x.prize) + ' · ' + d.names[x.tier] + ' · ' + x.entries + ' entered · ' + new Date(x.at).toLocaleDateString('en-GB') + '</p>').join('') : '<p class="help">Nobody yet.</p>';
 }
 $('tdNow').addEventListener('click', async (e) => {
@@ -4475,7 +4526,7 @@ $('tdNow').addEventListener('click', async (e) => {
 });
 $('tdNow').addEventListener('change', (e) => { const t = e.target.dataset.tdp; if (t) { const v = e.target.value; tdDo({ settings: { prizes: { [t]: v } } }); } });
 $('tdForm').addEventListener('change', (e) => { const k = e.target.dataset.td; if (!k) return; const v = e.target.type === 'checkbox' ? e.target.checked : +e.target.value; e.target.blur(); tdDo({ settings: { [k]: v } }, 'tdSaved'); });
-$('tdHold').addEventListener('click', (e) => { const b = e.target.closest('[data-tdj]'); if (b) { b.blur(); tdDo({ action: 'adjust', key: b.dataset.tdj, n: +b.dataset.n }); } });
+$('tdHold').addEventListener('click', (e) => { const b = e.target.closest('[data-tdj]'); if (b) { b.blur(); tdDo({ action: 'adjust', key: b.dataset.tdj, n: +b.dataset.n }, 'tdHMsg').then(tdHold); } });
 $('tdFind').oninput = tdHold; $('tdHow').onclick = () => tdDo({ action: 'how' });
 $('tdCopy').onclick = async () => { try { await navigator.clipboard.writeText($('tdPanel').value); } catch (e) { $('tdPanel').select(); document.execCommand('copy'); } $('tdMsg').textContent = 'Copied. Paste it into a panel on your Twitch page.'; };
 setInterval(() => { if (document.querySelector('[data-tab="tdraw"]:not(.hide)')) loadTd(); }, 1500);

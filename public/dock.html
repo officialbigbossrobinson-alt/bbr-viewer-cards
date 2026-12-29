@@ -281,8 +281,9 @@
   function giveTab(d) {
     const M = d.gmeter && !d.gmeter.on && d.gmeter.enabled !== false ? '<div class="g2">' + B('/control/gmeter-start', d.gmeter.mode === 'timer' ? 'GIVEAWAY TIMER' : 'GIVEAWAY METER', '', ' style="border-color:#ffd23f;color:#ffd23f;min-height:52px"') + B('/control/gmeter-restart', 'New giveaway (from 0)', '', ' style="min-height:52px"') + '</div>' : '';
     // v50 tier giveaways
-    const T = d.tdraw || {}, N = ['bronze', 'silver', 'gold', 'diamond', 'legend']; let t = '';
+    const T = d.tdraw || {}; SR.td = !!T.on; const N = ['bronze', 'silver', 'gold', 'diamond', 'legend']; let t = '';
     if (T.on) t = '<h3>TIER GIVEAWAY</h3>' + (T.phase === 'open' || T.phase === 'closed' ? '<div class="card g"><span class="t">' + esc(T.name) + ': ' + esc(T.prize) + '</span><span>' + T.count + ' in' + (T.phase === 'open' ? ', entries open' : T.wheel === 'claim' ? '. Waiting for ' + esc(T.picked) + ' to claim' : '') + '</span></div><div class="g2">' + (T.phase === 'closed' && T.wheel === 'claim' ? B('/control/spin-claim', 'CLAIMED', '') + B('/control/spin-skip', 'NOT CLAIMED', '') : B('/control/tdraw-draw', T.phase === 'open' ? 'CLOSE + DRAW' : 'SPIN', '')) + B('/control/tdraw-cancel', 'CANCEL', '', ' data-ask="Cancel it? Everyone gets their ticket back."') + '</div>' : '<div class="g2">' + N.filter((x) => (T.prizes || {})[x]).map((x) => B('/control/tdraw-open-' + x, 'OPEN ' + x.toUpperCase(), '')).join('') + B('/control/tdraw-how', 'HOW IT WORKS', '') + '</div>' + (N.some((x) => (T.prizes || {})[x]) ? '' : '<p class="muted" style="margin:6px 0;font-size:12px">Type your prizes in the dashboard (Giveaways, Tier giveaways) and the buttons show here.</p>'));
+    if (T.on) t += '<button data-tab="search" style="width:100%;min-height:48px">GIVE SOMEONE A TICKET</button>';   // v56: find the name, press +1 ticket
     return M + t + giveTab0(d);   // v48: the meter buttons moved here from Live
   }
   function giveTab0(d) {
@@ -353,7 +354,7 @@
     if (pages.length) h += '<h3>IN THE DASHBOARD</h3>' + pages.map((x) => '<div class="sr"><span>' + esc(x.t) + '<small>' + esc(x.g) + '</small></span><a href="/#' + esc(x.p) + (x.f ? '?find=' + encodeURIComponent(x.f) : '') + '" target="bbrdash" rel="noopener"><button>Open</button></a></div>').join('');
     if (q.length >= 2) {
       try { if (SR.vq !== q) { SR.vq = q; SR.viewers = (await fetch('/api/viewers?q=' + encodeURIComponent(q)).then((r) => r.json())).slice(0, 8); } } catch (e) { SR.viewers = []; }
-      if (SR.viewers.length) h += '<h3>VIEWERS</h3>' + SR.viewers.map((c) => '<div class="sr"><span><b>' + esc(c.display) + '</b> ' + c.ovr + '<small>' + esc(String(c.tier || '').toUpperCase()) + ' · ' + esc((c.platforms || []).join(', ')) + '</small></span><button data-u="/control/showcard?key=' + encodeURIComponent(c.key) + '">Show card</button><button data-u="/control/sgw-add?name=' + encodeURIComponent(c.display) + '">+ Giveaway</button></div>').join('');
+      if (SR.viewers.length) h += '<h3>VIEWERS</h3>' + SR.viewers.map((c) => '<div class="sr"><span><b>' + esc(c.display) + '</b> ' + c.ovr + '<small>' + esc(String(c.tier || '').toUpperCase()) + ' · ' + esc((c.platforms || []).join(', ')) + '</small></span><button data-u="/control/showcard?key=' + encodeURIComponent(c.key) + '">Show card</button><button data-u="/control/sgw-add?name=' + encodeURIComponent(c.display) + '">+ Giveaway</button>' + (SR.td ? '<button data-u="/control/ticket-give?key=' + encodeURIComponent(c.key) + '&n=1&tell=1" style="border-color:#ffd23f">+1 ticket</button>' : '') + '</div>').join('');
     }
     out.innerHTML = h || '<p class="muted">Nothing found for "' + esc(SR.q) + '".</p>';
     out.querySelectorAll('[data-u]').forEach((b) => { b.onclick = () => go(b.dataset.u); });
