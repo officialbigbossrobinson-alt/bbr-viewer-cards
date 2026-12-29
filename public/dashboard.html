@@ -660,7 +660,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
   <button type="button" class="tb-th" id="tbTh" aria-haspopup="dialog" aria-expanded="false"><i id="tbThS" aria-hidden="true"></i><span>Theme: <b id="tbThN">…</b></span></button>
   <div class="pills" id="pills" aria-label="Connections"></div>
   <button type="button" class="tb-arr" id="tbArr" aria-pressed="false" data-tip="Drag the sidebar sections, pages and cards into your own order, pick how many columns each page has, hide cards you don't use.">Rearrange</button>
-  <button type="button" class="tb-upd" id="tbUpd" data-tip="Looks for a new version of BBR now (it also checks by itself). While you're live, a new version waits until you end the stream.">Check for updates</button>
+  <button type="button" class="tb-upd" id="tbUpd" data-tip="Looks for a new version of BBR now (it also checks by itself). You can install it while you're live too: it asks first.">Check for updates</button>
   <button type="button" class="tb-panic" id="tbPanic" data-tip="Hides every BBR thing on stream at once (cards, alerts, ticker, meters). Press again to bring it all back.">Panic: hide all</button>
   <label class="advsw" data-tip="Shows every setting: all the tuning numbers, OBS details, setup steps and Stream Deck links. Off = just the everyday controls."><input type="checkbox" id="advOn"><span>Advanced</span></label>
 </header>
@@ -752,7 +752,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
       <li><span class="ok">✓</span> Your cards, settings, logins, clips, photos and music are kept</li>
       <li><span class="ok">✓</span> A backup is made first, and "Go back a version" is in Setup › App if anything's wrong</li>
       <li><span class="ok">✓</span> OBS can stay open: the overlay reconnects by itself in a few seconds</li>
-      <li id="auLive" hidden><span class="warn">!</span> <span id="auLiveT">You're live: it waits until you end the stream.</span></li>
+      <li id="auLive" hidden><span class="warn">!</span> <span id="auLiveT">You're live.</span></li>
     </ul>
     <div class="au-prog" id="auProg" hidden><span id="auProgT">Downloading…</span><div class="ap-bar"><i id="auBarI"></i></div></div>
     <div class="au-msg" id="auMsg" role="status" aria-live="polite"></div>
@@ -2511,7 +2511,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
       <div class="ap-bar" id="apBar" hidden><i id="apBarI"></i></div>
       <div class="actions" id="apReady" hidden><button class="primary" id="apNow">Update now</button><button id="apAfter">After my stream</button><button id="apSkip">Skip this version</button><button id="apNotes">What's new</button></div>
       <label class="tog"><input type="checkbox" id="apAuto"> Check for updates by itself</label>
-      <label class="tog"><input type="checkbox" id="apNever"> Never install while I'm live</label>
+      <p class="help">Nothing installs by itself while you're live. <b>Update now</b> works live too: it asks first, your overlays go away for about 20 seconds and come back by themselves.</p>
       <div class="ap-radio" role="radiogroup" aria-label="Which updates"><span class="lbl">Which updates</span>
         <label><input type="radio" name="apCh" value="latest"> Normal (tested versions)</label>
         <label><input type="radio" name="apCh" value="beta"> Test versions too (try new things first)</label></div>
@@ -5386,7 +5386,7 @@ function tbUpdDraw(s) {
   const b = $('tbUpd'); if (!b) return; const u = (s && s.update) || {};
   b.className = 'tb-upd'; b.disabled = false;
   if (!s || !s.desktop) { b.textContent = 'Check for updates'; b.dataset.st = 'web'; return; }
-  if (u.phase === 'ready') { b.textContent = 'Update to v' + u.version + (s.live ? ' · after stream' : ''); b.classList.add('ready'); b.dataset.st = 'ready'; return; }
+  if (u.phase === 'ready') { b.textContent = 'Update to v' + u.version + (u.afterStream && s.live ? ' · after stream' : ''); b.classList.add('ready'); b.dataset.st = 'ready'; return; }
   if (u.phase === 'checking') { b.textContent = 'Checking…'; b.classList.add('busy'); b.dataset.st = 'checking'; return; }
   if (u.phase === 'downloading') { b.textContent = 'Downloading v' + (u.version || '') + ' · ' + (u.percent || 0) + '%'; b.classList.add('busy'); b.dataset.st = 'downloading'; return; }
   if (u.phase === 'installing') { b.textContent = 'Installing…'; b.classList.add('busy'); b.dataset.st = 'installing'; return; }
@@ -5438,7 +5438,7 @@ function apRender() {
   $('apReady').hidden = u.phase !== 'ready' || !!u.busy;
   $('apAfter').textContent = u.afterStream ? 'Waiting for the end of the stream ✓' : 'After my stream';
   const keep = (id, v) => { if (document.activeElement !== $(id)) $(id).checked = !!v; };
-  keep('apAuto', st.autoCheck); keep('apNever', st.neverWhileLive); keep('apStart', st.autostart); keep('apOpen', st.openOnStart); keep('apTray', st.closeToTray);
+  keep('apAuto', st.autoCheck); keep('apStart', st.autostart); keep('apOpen', st.openOnStart); keep('apTray', st.closeToTray);
   document.querySelectorAll('[name=apCh]').forEach((r) => { r.checked = r.value === st.channel; });
   document.querySelectorAll('[name=apBk]').forEach((r) => { r.checked = r.value === st.backups; });
   if (document.activeElement !== $('apKeep')) $('apKeep').value = st.keepBackups;
@@ -5471,7 +5471,7 @@ function apModal() {
   if (u.phase === 'downloading') $('auTitle').textContent = 'VERSION ' + u.version + ' IS COMING';
   $('auHave').textContent = 'you have ' + AP.s.version;
   $('auNotes').textContent = u.notes || 'No notes for this version.';
-  $('auLive').hidden = !AP.s.live; $('auLiveT').textContent = AP.s.settings.neverWhileLive ? 'You\'re live: it waits until you end the stream.' : 'You\'re live: it waits until you end the stream unless you say "now".';
+  $('auLive').hidden = !AP.s.live; $('auLiveT').textContent = 'You\'re live. Update now takes your overlays, alerts and chat bot away for about 20 seconds; OBS keeps streaming. Best between games.'; $('auNow').textContent = AP.s.live ? 'Update now, while live' : 'Update now';
   $('auProg').hidden = !(u.phase === 'downloading' || u.busy); $('auProgT').textContent = u.busy ? u.busy + '…' : 'Downloading… ' + (u.percent || 0) + '%'; $('auBarI').style.width = (u.percent || 0) + '%';
   ['auNow', 'auAfter', 'auSkip'].forEach((id) => { $(id).disabled = u.phase !== 'ready' || !!u.busy; });
   $('auAfter').textContent = u.afterStream ? 'After my stream ✓' : 'After my stream';
@@ -5497,7 +5497,6 @@ $('auNow').onclick = () => apInstall($('auMsg')); $('auAfter').onclick = () => a
 $('apNow').onclick = () => apInstall($('apState')); $('apAfter').onclick = () => apAfter($('apState')); $('apSkip').onclick = () => apSkip($('apState'));
 const apSet = async (patch) => { const r = await apDo('set', { patch }); $('apState').innerHTML = r.error ? err(r.error) : 'Saved'; setTimeout(() => { if ($('apState').textContent === 'Saved') $('apState').textContent = ''; }, 1500); };
 $('apAuto').onchange = () => apSet({ autoCheck: $('apAuto').checked });
-$('apNever').onchange = () => apSet({ neverWhileLive: $('apNever').checked });
 $('apStart').onchange = () => apSet({ autostart: $('apStart').checked });
 $('apOpen').onchange = () => apSet({ openOnStart: $('apOpen').checked });
 $('apTray').onchange = () => apSet({ closeToTray: $('apTray').checked });

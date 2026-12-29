@@ -142,18 +142,19 @@ function oldFolder(root, cards) {
   }
   { const T = rig(); await T.U.check(false); await sleep(40); T.setLive(true);
     const r = await T.U.install({});
-    ok(r.waiting && T.calls.quitAndInstall === 0 && T.calls.stop === 0, 'update while live: waits (never while live)', JSON.stringify(r));
-    ok(T.st.get('afterStream') === '37' && T.U.state().afterStream, 'update while live: set to install after the stream');
+    ok(r.needConfirm && !r.waiting && T.calls.quitAndInstall === 0 && T.calls.stop === 0 && /20 seconds/.test(r.msg), 'update while live: asks first, does nothing yet', JSON.stringify(r));
+    ok(!T.st.get('afterStream'), 'asking doesn\'t quietly put it off until after the stream');
+    const r2 = T.U.afterStream(); ok(r2.ok && T.st.get('afterStream') === '37' && T.U.state().afterStream, 'After my stream: still there if you want it');
     ok(T.U.tick(true) === null && T.calls.quitAndInstall === 0, 'still live: not yet');
     T.setLive(false); ok(T.U.tick(false) === null && T.calls.quitAndInstall === 0, 'stream just ended: not yet');
     const t = T.U.tick(false); await t;
     ok(T.calls.quitAndInstall === 1 && T.st.get('afterStream') === null, 'stream ended (a minute later): installs by itself');
   }
-  { const T = rig(); await T.U.check(false); await sleep(40); T.st.set({ neverWhileLive: false }); T.setLive(true);
+  { const T = rig(); await T.U.check(false); await sleep(40); T.st.set({ neverWhileLive: true }); T.U.afterStream(); T.setLive(true);
     const r = await T.U.install({});
-    ok(r.needConfirm && T.calls.quitAndInstall === 0, 'live with "never while live" off: asks first');
+    ok(r.needConfirm && T.calls.quitAndInstall === 0, 'an old "never while live" setting no longer blocks your button');
     const r2 = await T.U.install({ confirmLive: true });
-    ok(r2.ok && T.calls.quitAndInstall === 1, '... and installs when you say now');
+    ok(r2.ok && T.calls.quitAndInstall === 1, '... and it installs live when you say yes, even if it was waiting for the end of the stream');
   }
   { const T = rig(); await T.U.check(false); await sleep(40);
     const r = T.U.afterStream(); ok(r.ok && /next stream/.test(r.msg), 'after my stream (not live): installs after the next stream');
@@ -181,7 +182,7 @@ function oldFolder(root, cards) {
     const r = await T.U.goBack({ restoreData: true });
     ok(r.ok && JSON.parse(fs.readFileSync(path.join(T.h, 'config.json'), 'utf8')).changed === true, 'go back + put data back: settings as they were before 36');
   }
-  { const T = rig(); T.setLive(true); const r = await T.U.goBack({}); ok(r.error && /live/.test(r.error) && !T.calls.spawn.length, 'go back while live: refused'); }
+  { const T = rig(); T.setLive(true); const r = await T.U.goBack({}); ok(r.needConfirm && !T.calls.spawn.length, 'go back while live: asks first'); }
   { const T = rig(); T.U.o.fetch = (u, o) => fetch(/api\.github\.com/.test(u) ? base + '/rel' : u.endsWith('/yml') ? base + '/badyml' : u, o);
     const r = await T.U.goBack({}); ok(r.error && /checksum/.test(r.error) && !T.calls.spawn.length && T.calls.stop === 0, 'go back: a download that doesn\'t match is never run', JSON.stringify(r)); }
   { const T = rig(); const d = tmp('file');
@@ -191,7 +192,7 @@ function oldFolder(root, cards) {
     const f = path.join(d, 'BBR-Viewer-Cards-Setup-36.1.0.exe'); fs.writeFileSync(f, exe);
     const i = T.U.inspectFile(f); ok(i.ok && i.version === '36.1' && !i.warn, 'install from a file: reads the version from the name');
     const g = path.join(d, 'setup.exe'); fs.writeFileSync(g, exe); ok(T.U.inspectFile(g).warn, 'install from a file: warns about a strange name');
-    T.setLive(true); const r0 = await T.U.installFile(f, {}); ok(r0.error && !T.calls.spawn.length, 'install from a file while live: refused');
+    T.setLive(true); const r0 = await T.U.installFile(f, {}); ok(r0.needConfirm && !T.calls.spawn.length, 'install from a file while live: asks first');
     T.setLive(false); const r = await T.U.installFile(f, {});
     ok(r.ok && T.calls.spawn[0][0] === f && T.bk.list()[0].label === 'to-36.1', 'install from a file: backup, then runs it');
   }

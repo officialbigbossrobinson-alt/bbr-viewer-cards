@@ -1,3 +1,8 @@
+WHAT'S NEW IN v57 (update while live)
+
+- NEW: you can install an update while you're live. Press Update now: it asks first, your overlays, alerts and chat bot go away for about 20 seconds and come back by themselves, and OBS keeps streaming. There's no setting to find any more.
+- Nothing ever installs by itself while you're live, and "After my stream" is still there.
+
 WHAT'S NEW IN v56 (give tickets yourself)
 
 - NEW: Give tickets box on Giveaways > Tier giveaways. Type a name, pick one or more people (or everyone chatting now), choose how many, and give or take tickets. It can tell them in chat, and Undo puts it back.

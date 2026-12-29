@@ -9,7 +9,7 @@ const DEFAULTS = {
   openOnStart: true,        // open the dashboard when it starts
   closeToTray: true,        // closing the window keeps it running (so the overlay keeps working)
   autoCheck: true,          // check for updates by itself
-  neverWhileLive: true,     // never install while live
+  neverWhileLive: true,     // until v56 this also blocked your own Update now button; kept so old settings files still load
   channel: 'latest',        // 'latest' = tested versions, 'beta' = test versions too
   backups: 'update+stream', // 'update+stream' or 'update'
   keepBackups: 20,

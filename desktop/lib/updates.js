@@ -1,5 +1,5 @@
 // Updates: checks your GitHub release page, downloads in the background, and installs only when you say so
-// and never while you're live (unless you untick that). A full backup is made first, every time.
+// and never by itself while you're live (your own Update now button works live: it asks first). A full backup is made first, every time.
 // "Go back a version" and "Install from a file" go through the same backup + live checks.
 const fs = require('fs');
 const os = require('os');
@@ -38,7 +38,7 @@ class Updates {
       const v = R.short(info.version);
       const after = this.o.settings.get('afterStream') === v;
       this.set({ phase: 'ready', version: v, percent: 100, afterStream: after });
-      this.o.notify('Version ' + v + ' is ready', after ? 'It installs when you end your stream.' : 'Open the app to update (about 20 seconds). It never installs while you\'re live.');
+      this.o.notify('Version ' + v + ' is ready', after ? 'It installs when you end your stream.' : 'Open the app to update (about 20 seconds). It never installs by itself while you\'re live.');
     });
     u.on('error', (e) => this.fail(e));
   }
@@ -66,20 +66,18 @@ class Updates {
     return { ok: true, live: this.o.isLive(), msg: this.o.isLive() ? 'It installs when you end your stream.' : 'It installs after your next stream ends. Or press Update now.' };
   }
 
-  // "Update now". While live: with "Never install while I'm live" on, it waits for the end of the stream;
-  // with it off, you're asked to confirm first.
+  // "Update now". While live it asks once, then does it (v57: your button always works; nothing ever installs by itself while you're live).
   async install(args) {
     const a = args || {};
     if (this.s.phase !== 'ready') return { error: this.s.phase === 'downloading' ? 'Still downloading (' + this.s.percent + '%).' : 'There\'s no update ready.' };
     const g = this.liveGuard(a, 'update');
-    if (g) { if (g.waiting) this.afterStream(); return g; }
+    if (g) return g;
     return this.run('Installing version ' + this.s.version, 'to-' + this.s.version, () => this.o.updater.quitAndInstall(true, true));
   }
 
   liveGuard(a, what) {
     if (!this.o.isLive()) return null;
-    if (this.o.settings.get('neverWhileLive')) return { waiting: what === 'update', live: true, error: what === 'update' ? null : 'You\'re live. Do this after your stream (or untick "Never install while I\'m live").', msg: what === 'update' ? 'You\'re live, so it waits: it installs when you end the stream.' : null };
-    if (!a.confirmLive) return { needConfirm: true, live: true, msg: 'You\'re live. The overlay goes away for about 20 seconds while it installs. Do it now?' };
+    if (!a.confirmLive) return { needConfirm: true, live: true, msg: 'You\'re live. Your overlays, alerts and chat bot go away for about 20 seconds, then come back by themselves. OBS keeps streaming. Do it now?' };
     return null;
   }
 

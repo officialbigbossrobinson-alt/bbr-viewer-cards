@@ -1,6 +1,4 @@
-Version 56: give tickets to viewers yourself.
+Version 57: update while you're live.
 
-- NEW: Give tickets box on Giveaways > Tier giveaways. Type a name, pick one or more people (or everyone chatting now), choose how many, and give or take tickets. It can tell them in chat, and Undo puts it back.
-- FIXED: "Who has tickets" only knew the first 300 viewers. The search now finds everybody.
-- NEW: "Give someone a ticket" on the OBS dock (find the name, press +1 ticket).
-- NEW: type !giveticket @name 2 in your own chat. Only you can use it.
+- NEW: you can install an update while you're live. Press Update now: it asks first, your overlays, alerts and chat bot go away for about 20 seconds and come back by themselves, and OBS keeps streaming. There's no setting to find any more.
+- Nothing ever installs by itself while you're live, and "After my stream" is still there.

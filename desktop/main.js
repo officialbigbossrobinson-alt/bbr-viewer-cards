@@ -236,7 +236,7 @@ const ACTIONS = {
     if (r.canceled || !r.filePaths[0]) return { canceled: true };
     const info = updates.inspectFile(r.filePaths[0]); if (info.error) return info;
     await refreshLive();
-    const ok = await confirmBox('Install ' + (info.version ? 'version ' + info.version : info.name) + '?', 'You have version ' + VERSION + '. A full backup is made first; your cards, settings and logins are kept.' + (info.warn ? '\n\n' + info.warn : '') + (liveNow && !settings.get('neverWhileLive') ? '\n\nYou\'re live: the overlay goes away for about 20 seconds.' : ''), 'Install');
+    const ok = await confirmBox('Install ' + (info.version ? 'version ' + info.version : info.name) + '?', 'You have version ' + VERSION + '. A full backup is made first; your cards, settings and logins are kept.' + (info.warn ? '\n\n' + info.warn : '') + (liveNow ? '\n\nYou\'re live: the overlay goes away for about 20 seconds.' : ''), 'Install');
     if (!ok) return { canceled: true };
     return accepted(reply, () => updates.installFile(info.file, { confirmLive: true }));
   },
