@@ -171,6 +171,7 @@
   .xrp.g-ats .wall{background:radial-gradient(ellipse at 30% 20%,#12285c,#1d3f8f 60%)}.xrp.g-ats .wall .sweep{background:#0c6b35}.xrp.g-ats .wall .sweep2{background:#ffcc33}
   .xrps.g-ats .b1{background:#0c6b35}.xrps.g-ats .b3{background:#ffcc33}.xrps.g-ats .b2{background:linear-gradient(135deg,#12285c,#1d3f8f)}.xrps.g-ats .tx small{color:#ffcc33}
   /* v43 Elite Playoffs replay: black & gold */
+  .xrp.g-elden .edge{box-shadow:inset 0 0 0 5px #15120c,inset 0 0 0 8px #C8A75A,inset 0 0 140px rgba(20,16,8,.7);border-top-color:#C8A75A}.xrp.g-elden .bug b{background:#C8A75A;color:#15120c}.xrps.g-elden .b1{background:#7a2a1c}.xrps.g-elden .b2{background:linear-gradient(135deg,#2f2817,#0d0c0a)}.xrps.g-elden .b3{background:#C8A75A}.xrps.g-elden .tx small{color:#EADFB8}
   .xrp.g-bday .edge{box-shadow:inset 0 0 0 10px #FF5CA8,inset 0 0 0 15px #FFD166;border-top-color:#FFD166}.xrp.g-bday .bug b{background:#FFD166;color:#2B1147}.xrps.g-bday .b1{background:#FF5CA8}.xrps.g-bday .b2{background:linear-gradient(135deg,#6a2a86,#210d3a)}.xrps.g-bday .b3{background:#4DE1D2}.xrps.g-bday .tx small{color:#FFD166}
   .xrp.g-spy .edge{box-shadow:inset 0 0 0 12px #0A0A0B,inset 0 0 0 13px #C9A24B;border-top-color:#C9A24B}.xrp.g-spy .bug b{background:#C9A24B;color:#0A0A0B;font-family:Georgia,serif;letter-spacing:4px}
   .xrps.g-spy .b1{background:#8E1B22}.xrps.g-spy .b3{background:#C9A24B}.xrps.g-spy .b2{background:linear-gradient(135deg,#14110d,#050505)}.xrps.g-spy .tx small{color:#C9A24B}
@@ -538,6 +539,7 @@
     mgs: { brand: 'MISSION LOG', wm: 'MGS', word: 'MISSION REPLAY', live: 'MISSION RESUMED', gx: 'scan' },
     neon: { brand: 'BIGBOSSROBINSON', wm: 'BBR', word: 'REPLAY', live: 'LIVE', gx: '' },
     chat: { brand: 'BIGBOSSROBINSON', wm: 'BBR', word: 'Replay', live: 'Back live', gx: '' },
+    elden: { brand: 'BBR · MEMORY', wm: 'BBR', word: 'A MEMORY RETURNS', live: 'BACK TO THE PRESENT', gx: '' },
     bday: { brand: 'BIRTHDAY STREAM', wm: 'BBR', word: 'PARTY REPLAY', live: 'BACK TO THE PARTY', gx: '' },
     spy: { brand: 'BBR · SURVEILLANCE', wm: 'BBR', word: 'SURVEILLANCE REPLAY', live: 'BACK IN THE FIELD', gx: 'rec' },
     tac: { brand: 'BBR TACTICAL · BODYCAM', wm: 'BBR', word: 'BODYCAM REPLAY', live: 'BACK ON THE STACK', gx: 'rec' },

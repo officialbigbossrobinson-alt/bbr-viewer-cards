@@ -84,6 +84,16 @@
   body.quest .tick{border-top:4px solid #C9A24A;font-family:Cinzel,Georgia,serif}
   body.quest .tick b{font-family:Cinzel,Georgia,serif;letter-spacing:4px}
   /* ---- v48: Secret Agent (for 007 First Light, original art) ---- */
+  /* v54 Ashen King (for Elden Ring) */
+  body.elden{--a:#C8A75A;--at:#15120c;--b:#15120c;--bt:#EADFB8;--hl:#FFD777;--clk:#15120c;--clkt:#F7EED3;--tk:#100e0a;--tkt:#EADFB8}
+  body.elden #bg{background:#0d0c0a}
+  body.elden .kick{color:#D9BC74;font-family:Cinzel,Georgia,serif;letter-spacing:4px}
+  body.elden .title{font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:2px;color:#F1DDA0;text-shadow:0 0 46px rgba(224,164,69,.65),0 6px 18px #000}
+  body.elden .msg{color:#F3E8C8;text-shadow:0 2px 8px #000}
+  body.elden .clock .lb,body.elden .clock .dg{font-family:Cinzel,Georgia,serif}body.elden .clock .dg{border:2px solid #C8A75A}
+  body.elden .frame{border:3px solid #C8A75A;box-shadow:0 0 0 7px #15120c,0 0 0 9px rgba(200,167,90,.6)}
+  body.elden .cm{background:rgba(18,15,10,.92);color:#F3E8C8;border-left:3px solid #C8A75A}body.elden .cm b{color:#FFD777}
+  body.elden .tick{border-top:2px solid #C8A75A}body.elden .tick b{background:#C8A75A;color:#15120c;font-family:Cinzel,Georgia,serif}
   /* v53 Birthday */
   body.bday{--a:#FF5CA8;--at:#2B1147;--b:#2B1147;--bt:#fff;--hl:#FFD166;--clk:#FFF6E9;--clkt:#2B1147;--tk:#2B1147;--tkt:#fff}
   body.bday #bg{background:#210d3a}
@@ -240,6 +250,7 @@
 <script src="/elite.js"></script>
 <script src="/stinger.js"></script>
 <script src="/party.js"></script>
+<script src="/ashen.js"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -255,6 +266,7 @@
     heist: { bugA: 'BBR', bugB: 'SUNSET COAST · SAFEHOUSE', kick: 'BIGBOSSROBINSON · LAYING LOW', title: 'LAYING LOW', msg: 'Heat\'s too high. Hiding out at the safehouse, back before the cops clock off.', clk: 'BACK ON THE STREETS IN', tick: 'COAST NEWS 24', deco: '<div class="hsun"></div><div class="hcity"></div><div class="heli"></div><div class="hpalm" style="left:60px;height:460px"></div><div class="hpalm" style="left:180px;height:380px;animation-delay:-2s"></div><div class="hpalm" style="left:1840px;height:520px;animation-delay:-4s"></div>' },
     chat: { bugA: 'BBR', bugB: 'JUST CHATTING', kick: 'TWO MINUTES', title: 'Be right back', msg: 'Stretching the legs and topping up the drink. Keep the chat going.', clk: 'BACK IN', tick: 'WHILE YOU WAIT', deco: '<div class="jblob" style="left:-140px;top:-120px;width:760px;height:760px;background:#F1C9A8"></div><div class="jblob" style="right:-200px;bottom:-220px;width:860px;height:860px;background:#C9D8C5;animation-delay:-9s"></div><div class="jgrain"></div>' },
     quest: { bugA: 'BBR', bugB: 'A QUEST · RESTING AT CAMP', kick: 'BIGBOSSROBINSON · RESTING AT THE CAMPFIRE', title: 'RESTING AT CAMP', msg: 'Restocking potions and sharpening the blade. The quest carries on in a moment.', clk: 'THE QUEST RESUMES IN', tick: 'QUEST LOG', deco: '<div class="qstars"></div><div class="qmoon"></div><div class="qmtn"></div><div class="qtrees"></div><div class="qfire"><i></i><i></i><i></i></div>' + [[220, 640], [520, 760], [1180, 700], [1520, 820], [1720, 640]].map((p, i) => '<div class="qfly" style="left:' + p[0] + 'px;top:' + p[1] + 'px;animation-delay:-' + (i * 1.7) + 's"></div>').join('') },
+    elden: { bugA: 'BBR', bugB: 'THE ASHEN ROAD', kick: 'BIGBOSSROBINSON RESTS', title: 'BY THE CANDLES', msg: 'Resting a while. The bosses have all come back, sorry.', clk: 'RISING IN', tick: 'OMENS', get deco() { return window.ASHEN.scene({ shrine: [1010, 890, .92] }); } },
     bday: { bugA: 'BBR', bugB: 'BIRTHDAY STREAM', kick: 'HAPPY BIRTHDAY!', title: 'CAKE BREAK', msg: 'Gone to cut the cake. Back in a minute, save me a slice.', clk: 'BACK IN', tick: 'PARTY NEWS', get deco() { return window.PARTY.scene({ cake: 'left:1160px;top:480px' }); } },
     spy: { bugA: 'BBR', bugB: 'CLASSIFIED', kick: 'BIGBOSSROBINSON · ON ASSIGNMENT', title: 'ON ASSIGNMENT', msg: 'Stepped away to take a call from headquarters. Back shortly.', clk: 'BACK IN', tick: 'INTEL', deco: '<div class="sdeco"></div><div class="scone"></div><div class="stable"><i style="left:240px;transform:rotate(-8deg)"></i><i style="left:330px;transform:rotate(6deg)"></i><span class="schip" style="left:470px;bottom:70px"></span><span class="schip" style="left:480px;bottom:82px"></span><span class="schip" style="left:540px;bottom:66px"></span></div><div class="sgold"></div>' },
     tac: { bugA: 'BBR', bugB: 'TACTICAL · CODE 4', kick: 'BIGBOSSROBINSON · BACK AT THE VAN', title: 'RESUPPLYING', msg: 'Swapping mags and checking the plan. The team breaches again in a moment.', clk: 'BACK ON THE STACK IN', tick: 'DISPATCH', deco: '<div class="tgrid"></div><div class="tglow"></div><div class="tglow b"></div><div class="tvan"></div><div class="tbar"><i></i><i></i></div><div class="ttape"></div>' },
@@ -276,7 +288,7 @@
   function apply(a) {
     st = a; skew = (a.now || Date.now()) - Date.now();
     const L = LOOK[a.look] || LOOK.neon;
-    if (a.look !== look) { look = a.look; document.body.className = look === 'chat' ? 'jc' : look;   /* v45: 'chat' would clash with the .chat box */ $('deco').innerHTML = L.deco; if (look === 'bday') window.PARTY.light(10); }
+    if (a.look !== look) { look = a.look; document.body.className = look === 'chat' ? 'jc' : look;   /* v45: 'chat' would clash with the .chat box */ $('deco').innerHTML = L.deco; if (look === 'bday') window.PARTY.light(10); if (look === 'elden') window.ASHEN.light(10); }
     $('bugA').textContent = L.bugA; $('bugB').textContent = L.bugB; $('kick').textContent = a.look === 'bday' && a.bday ? 'HAPPY BIRTHDAY ' + a.bday + '!' : L.kick; $('clkL').textContent = L.clk; $('tickL').textContent = L.tick;
     $('title').textContent = a.S.title || L.title; fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     $('msg').textContent = a.S.message || L.msg;

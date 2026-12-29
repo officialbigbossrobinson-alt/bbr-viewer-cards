@@ -160,8 +160,8 @@ html,body{margin:0;background:transparent;overflow:hidden}
   @keyframes etsRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
   /* ===== v45: Just Chatting (clean, minimal: warm white cards, one accent, lots of space) ===== */
-  #stage.theme-chat > iframe[title="Boss Sports News"],#stage.theme-quest > iframe[title="Boss Sports News"],#stage.theme-tac > iframe[title="Boss Sports News"],#stage.theme-spy > iframe[title="Boss Sports News"],#stage.theme-bday > iframe[title="Boss Sports News"]{visibility:hidden!important}
-  #stage.theme-chat > .xr,#stage.theme-quest > .xr,#stage.theme-tac > .xr,#stage.theme-spy > .xr,#stage.theme-bday > .xr{display:none!important}
+  #stage.theme-chat > iframe[title="Boss Sports News"],#stage.theme-quest > iframe[title="Boss Sports News"],#stage.theme-tac > iframe[title="Boss Sports News"],#stage.theme-spy > iframe[title="Boss Sports News"],#stage.theme-bday > iframe[title="Boss Sports News"],#stage.theme-elden > iframe[title="Boss Sports News"]{visibility:hidden!important}
+  #stage.theme-chat > .xr,#stage.theme-quest > .xr,#stage.theme-tac > .xr,#stage.theme-spy > .xr,#stage.theme-bday > .xr,#stage.theme-elden > .xr{display:none!important}
   #stage.theme-chat .al-wrap{--k:#C8643B}
   #stage.theme-chat .al-panel{background:rgba(250,248,244,.96);border:0;border-radius:22px;box-shadow:0 24px 60px rgba(20,18,15,.28);backdrop-filter:blur(6px)}
   #stage.theme-chat .al-sheen,#stage.theme-chat .al-edge,#stage.theme-chat .al-streak{display:none}
@@ -176,6 +176,22 @@ html,body{margin:0;background:transparent;overflow:hidden}
   #stage.theme-chat .xchat .m b{color:#C8643B}
   #stage.theme-chat .xchat .m span{color:#2B2824}
   /* ===== v48: Secret Agent (for 007 First Light: tuxedo black, ivory, gold Art Deco; original art) ===== */
+  /* v54 Ashen King (for Elden Ring) */
+  #stage.theme-elden .al-wrap{--k:#C8A75A}
+  #stage.theme-elden .al-panel{background:radial-gradient(ellipse at 15% 0%,rgba(224,164,69,.28),transparent 55%),linear-gradient(160deg,#2a2416,#100e0a);border:2px solid #C8A75A;border-radius:2px;box-shadow:inset 0 0 0 5px #15120c,inset 0 0 0 6px rgba(200,167,90,.45),0 24px 60px rgba(0,0,0,.65)}
+  #stage.theme-elden .al-sheen,#stage.theme-elden .al-edge,#stage.theme-elden .al-streak{display:none}
+  #stage.theme-elden .al-badge{border-radius:0;background:#C8A75A;color:#15120c;font-family:Cinzel,Georgia,serif}
+  #stage.theme-elden .al-badge .ic{background:#15120c;color:#FFD777}
+  #stage.theme-elden .al-kick{color:#E9A860}
+  #stage.theme-elden .al-name{color:#F7EED3;font-family:Cinzel,Georgia,serif;font-weight:700;text-shadow:0 0 24px rgba(224,164,69,.55)}
+  #stage.theme-elden .al-why{color:#DACBA0}
+  #stage.theme-elden .al-why b,#stage.theme-elden .al-amt{color:#FFD777;text-shadow:none}
+  #stage.theme-elden .xchat::before{content:"WHISPERS";align-self:flex-start;background:#15120c;color:#EADFB8;border:1px solid #C8A75A;font:700 16px Cinzel,Georgia,serif;letter-spacing:3px;padding:4px 14px}
+  #stage.theme-elden .xchat .m{background:rgba(18,15,10,.92);color:#F3E8C8;border:0;border-left:3px solid #C8A75A;border-radius:0}
+  #stage.theme-elden .xchat .m b{color:#FFD777}
+  #stage.theme-elden .xchat .m span{color:#F3E8C8}
+  #stage.theme-elden #ets-tick{background:#100e0a;color:#EADFB8;border-top:2px solid #C8A75A}
+  #stage.theme-elden #ets-tick b{background:#C8A75A;color:#15120c;font-family:Cinzel,Georgia,serif}
   /* v53 Birthday */
   #stage.theme-bday .al-wrap{--k:#FFD166}
   #stage.theme-bday .al-panel{background:radial-gradient(circle at 10% 15%,rgba(255,92,168,.6),transparent 42%),radial-gradient(circle at 92% 90%,rgba(77,225,210,.35),transparent 40%),linear-gradient(150deg,#6a2a86,#2B1147);border:5px solid #FFF6E9;border-radius:30px;box-shadow:0 0 0 5px #FF5CA8,0 24px 60px rgba(33,13,58,.6)}
@@ -606,10 +622,10 @@ html,body{margin:0;background:transparent;overflow:hidden}
   function etsTick() {
     let el = document.getElementById('ets-tick');
     if (THEME === 'football' || THEME === 'chat') { if (el) el.remove(); return; }   // v45: Just Chatting keeps the bottom clear
-    const hd = THEME === 'heist' ? 'COAST NEWS 24' : THEME === 'quest' ? 'QUEST LOG' : THEME === 'tac' ? 'DISPATCH' : THEME === 'spy' ? 'INTEL' : THEME === 'bday' ? 'PARTY NEWS' : 'TRAFFIC NEWS';
+    const hd = THEME === 'heist' ? 'COAST NEWS 24' : THEME === 'quest' ? 'QUEST LOG' : THEME === 'tac' ? 'DISPATCH' : THEME === 'spy' ? 'INTEL' : THEME === 'bday' ? 'PARTY NEWS' : THEME === 'elden' ? 'OMENS' : 'TRAFFIC NEWS';
     if (el && el.dataset.th !== THEME) { el.remove(); el = null; }
     if (!el) { el = document.createElement('div'); el.id = 'ets-tick'; el.dataset.th = THEME; el.innerHTML = '<b>' + hd + '</b><div class="run"></div>'; stage.appendChild(el); }
-    const L = etsNews.slice(-5).reverse().concat(THEME === 'heist' ? ['BREAKING: TYPE !CARD TO SEE YOUR CREW FILE', 'POLICE BAFFLED AS CHAT KEEPS GROWING', 'SAY HI IN CHAT TO JOIN THE CREW'] : THEME === 'quest' ? ['TYPE !CARD TO SEE YOUR ADVENTURER CARD', 'SAY HI IN CHAT TO JOIN THE PARTY', 'A TRAVELLER NEVER QUESTS ALONE'] : THEME === 'tac' ? ['TYPE !CARD TO SEE YOUR OFFICER FILE', 'SAY HI IN CHAT TO JOIN THE TEAM', 'ALL UNITS: CHECK YOUR CORNERS'] : THEME === 'spy' ? ['TYPE !CARD TO SEE YOUR AGENT FILE', 'SAY HI IN CHAT TO REPORT IN', 'THIS CHANNEL IS SECURE'] : THEME === 'bday' ? ['HAPPY BIRTHDAY ' + BDAY + '!', 'SAY HAPPY BIRTHDAY IN CHAT', 'TYPE !CARD TO SEE YOUR CARD', 'THERE IS CAKE'] : ['TYPE !CARD TO SEE YOUR CARD', 'SAY HI IN CHAT TO JOIN THE CONVOY', 'SHOOTOUT: TYPE !JOIN WHEN IT OPENS']);
+    const L = etsNews.slice(-5).reverse().concat(THEME === 'heist' ? ['BREAKING: TYPE !CARD TO SEE YOUR CREW FILE', 'POLICE BAFFLED AS CHAT KEEPS GROWING', 'SAY HI IN CHAT TO JOIN THE CREW'] : THEME === 'quest' ? ['TYPE !CARD TO SEE YOUR ADVENTURER CARD', 'SAY HI IN CHAT TO JOIN THE PARTY', 'A TRAVELLER NEVER QUESTS ALONE'] : THEME === 'tac' ? ['TYPE !CARD TO SEE YOUR OFFICER FILE', 'SAY HI IN CHAT TO JOIN THE TEAM', 'ALL UNITS: CHECK YOUR CORNERS'] : THEME === 'spy' ? ['TYPE !CARD TO SEE YOUR AGENT FILE', 'SAY HI IN CHAT TO REPORT IN', 'THIS CHANNEL IS SECURE'] : THEME === 'elden' ? ['TYPE !CARD TO SEE YOUR CARD', 'SPEAK IN CHAT TO JOIN THE CANDLELIGHT', 'A FOUL OMEN: THE NEXT BOSS HAS A SECOND PHASE', 'REST WHILE YOU CAN'] : THEME === 'bday' ? ['HAPPY BIRTHDAY ' + BDAY + '!', 'SAY HAPPY BIRTHDAY IN CHAT', 'TYPE !CARD TO SEE YOUR CARD', 'THERE IS CAKE'] : ['TYPE !CARD TO SEE YOUR CARD', 'SAY HI IN CHAT TO JOIN THE CONVOY', 'SHOOTOUT: TYPE !JOIN WHEN IT OPENS']);
     const s = L.join('  ·  ') + '  ·  ', run = el.querySelector('.run');
     if (run.dataset.s !== s) { run.dataset.s = s; run.textContent = s + s; }
   }
@@ -617,13 +633,13 @@ html,body{margin:0;background:transparent;overflow:hidden}
     if (THEME === 'football') return;
     const c = a.card || (a.cards && a.cards[0]) || {}, who = String(c.display || '').toUpperCase(); if (!who) return;
     const k = a.kind || a.type, n = a.amount;
-    const line = k === 'giftbomb' || k === 'gift' ? who + ' JUST GIFTED ' + (n || '') : k === 'sub' || k === 'resub' ? who + ' SUBSCRIBED' : k === 'bits' ? who + ' SENT ' + (n || '') + ' BITS' : k === 'kicks' ? who + ' SENT ' + (n || '') + ' KICKS' : k === 'raid' ? who + ' RAIDED WITH ' + (n || '') : k === 'follow' ? who + (THEME === 'heist' ? ' JOINED THE CREW' : THEME === 'quest' ? ' JOINED THE PARTY' : THEME === 'tac' ? ' JOINED THE TEAM' : THEME === 'spy' ? ' REPORTED IN' : THEME === 'bday' ? ' JOINED THE PARTY' : ' JOINED THE CONVOY') : null;
+    const line = k === 'giftbomb' || k === 'gift' ? who + ' JUST GIFTED ' + (n || '') : k === 'sub' || k === 'resub' ? who + ' SUBSCRIBED' : k === 'bits' ? who + ' SENT ' + (n || '') + ' BITS' : k === 'kicks' ? who + ' SENT ' + (n || '') + ' KICKS' : k === 'raid' ? who + ' RAIDED WITH ' + (n || '') : k === 'follow' ? who + (THEME === 'heist' ? ' JOINED THE CREW' : THEME === 'quest' ? ' JOINED THE PARTY' : THEME === 'tac' ? ' JOINED THE TEAM' : THEME === 'spy' ? ' REPORTED IN' : THEME === 'bday' ? ' JOINED THE PARTY' : THEME === 'elden' ? ' ARRIVED FROM THE FOG' : ' JOINED THE CONVOY') : null;
     if (line) { etsNews.push(line); while (etsNews.length > 10) etsNews.shift(); etsTick(); }
   }
   // v43: 'elite' = football in black & gold (THEME stays 'football' for everything football does)
   let ELITE = false;
   let BDAY = 'BOSS';
-  function setTheme(th) { const was = THEME, wasE = ELITE; ELITE = th === 'elite'; THEME = /^(ets|heist|chat|quest|tac|spy|bday)$/.test(th) ? th : 'football'; stage.classList.toggle('theme-ets', THEME === 'ets'); stage.classList.toggle('theme-heist', THEME === 'heist'); stage.classList.toggle('theme-chat', THEME === 'chat'); stage.classList.toggle('theme-quest', THEME === 'quest'); stage.classList.toggle('theme-tac', THEME === 'tac'); stage.classList.toggle('theme-spy', THEME === 'spy'); stage.classList.toggle('theme-bday', THEME === 'bday'); stage.classList.toggle('theme-elite', ELITE); window.BBR_ELITE = ELITE; if (was !== THEME) { etsNews.length = 0; if (THEME === 'heist' && themeSeen) hxBanner('SUNSET HEIST', 'THEME ON'); } if (ELITE && !wasE && themeSeen) elBanner(); themeSeen = true; etsTick(); }
+  function setTheme(th) { const was = THEME, wasE = ELITE; ELITE = th === 'elite'; THEME = /^(ets|heist|chat|quest|tac|spy|bday|elden)$/.test(th) ? th : 'football'; stage.classList.toggle('theme-ets', THEME === 'ets'); stage.classList.toggle('theme-heist', THEME === 'heist'); stage.classList.toggle('theme-chat', THEME === 'chat'); stage.classList.toggle('theme-quest', THEME === 'quest'); stage.classList.toggle('theme-tac', THEME === 'tac'); stage.classList.toggle('theme-spy', THEME === 'spy'); stage.classList.toggle('theme-bday', THEME === 'bday'); stage.classList.toggle('theme-elden', THEME === 'elden'); stage.classList.toggle('theme-elite', ELITE); window.BBR_ELITE = ELITE; if (was !== THEME) { etsNews.length = 0; if (THEME === 'heist' && themeSeen) hxBanner('SUNSET HEIST', 'THEME ON'); } if (ELITE && !wasE && themeSeen) elBanner(); themeSeen = true; etsTick(); }
   // v43: the playoff tracker plate (top right, where the team results bar is: it takes its place while it's on)
   let poEl = null;
   function drawPlayoffs(a) {

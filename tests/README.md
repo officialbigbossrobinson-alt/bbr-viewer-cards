@@ -4,3 +4,4 @@ Start a test copy (never the real app): `bash tests/run.sh fresh`, then `node te
 Run both before every release. `tests/lib.js` has the helpers.
 `node tests/v52-pages.js`: opens every OBS page at once (more than the 6 connections a browser allows) and checks they all load and react.
 `node tests/v53-look.js`: the Birthday theme on every screen, one alert in every theme, and nothing cut off or overlapping on the penalty screen.
+`node tests/v54-theme.js`: the Ashen King theme, the theme button and dock list, and the Starting Soon background choices.

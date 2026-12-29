@@ -651,8 +651,9 @@
   // and, as a standalone OBS source (in front of / behind the camera), the app's show / hide
   (function () {
     const set = (t) => document.body.classList.toggle('elite', t === 'elite'), alone = /standalone=1/.test(location.search);
-    fetch('/api/theme').then((r) => r.json()).then((t) => set(t.theme)).catch(() => {});
-    try { const es = new BBREvents('/events?page=' + (alone ? 'ticker' : 'embed')); es.onmessage = (m) => { try { const a = JSON.parse(m.data); if (a.type === 'theme') set(a.theme); if (alone && a.type === 'bsnTicker') { document.body.classList.toggle('bsn-hide-ticker', !!a.hide || !a.on || !a.separate); } } catch (e) { /* ignore */ } }; } catch (e) { /* ignore */ }
+    const foot = (t) => { if (alone) document.body.style.visibility = /^(football|elite)$/.test(t) ? '' : 'hidden'; };   // v54: other themes have their own news strip in the overlay
+    fetch('/api/theme').then((r) => r.json()).then((t) => { set(t.theme); foot(t.theme); }).catch(() => {});
+    try { const es = new BBREvents('/events?page=' + (alone ? 'ticker' : 'embed')); es.onmessage = (m) => { try { const a = JSON.parse(m.data); if (a.type === 'theme') { set(a.theme); foot(a.theme); } if (alone && a.type === 'bsnTicker') { document.body.classList.toggle('bsn-hide-ticker', !!a.hide || !a.on || !a.separate); } } catch (e) { /* ignore */ } }; } catch (e) { /* ignore */ }
   })();
 </script>
 </body>

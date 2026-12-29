@@ -638,18 +638,37 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
 .glance .g{background:#121839;border-color:var(--line);border-radius:14px}
 .th-card,.mu-box,.md-row,.md-it{background:#121839;border-color:var(--line)}.th-card.on{border-color:#FFD166}
 .ds-out{background:#1A2148;border-color:var(--line2)}.ds-out button:hover,.ds-out button.on{background:#2B3569}
+
+/* v54: theme picker at the top of every page, and picture tiles */
+.tb-th{display:inline-flex;align-items:center;gap:10px;min-height:38px;padding:4px 14px 4px 6px;font-weight:600;background:linear-gradient(135deg,rgba(108,140,255,.35),rgba(155,108,255,.35));border-color:#8A7BFF;color:#fff;white-space:nowrap}
+.tb-th i,.thp-g i{display:block;border-radius:6px;background:linear-gradient(120deg,var(--a) 0 45%,var(--b) 45% 72%,var(--c) 72%)}.tb-th i{width:38px;height:26px}
+.thp{position:fixed;z-index:80;left:50%;top:64px;transform:translateX(-50%);width:min(1120px,94vw);max-height:calc(100vh - 90px);overflow:auto;background:#151B3B;border:2px solid #6C7BE0;border-radius:18px;padding:18px;box-shadow:0 30px 90px rgba(2,4,20,.75)}.thp[hidden]{display:none}
+.thp-h{display:flex;gap:14px;align-items:center;margin-bottom:12px}.thp-h b{font-size:20px;white-space:nowrap}.thp-h span{color:var(--muted);flex:1;font-size:14px}
+.thp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.thp-g button{display:flex;flex-direction:column;gap:8px;padding:8px;text-align:left;font-weight:600;font-size:14px}.thp-g i{height:62px;width:100%}
+.thp-g button.on{border-color:#FFD166;box-shadow:0 0 0 2px #FFD166}.thp-s{margin-top:18px;font-size:16px}.thp-s span{color:var(--muted);font-size:14px}
+.ss-t{display:block;width:100%;padding:0;border:0;background:none;text-align:left;border-radius:0}.ss-t .im{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;font-weight:700;font-size:15px;color:#E6EAFF;text-align:center}.ss-t img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.ss-t .cp{display:block;padding:8px 10px;font-size:13px;font-weight:600}
+.ss-pic{position:relative}.ss-pic.on .cp::before{content:"✓ ";color:#8EEBBF}.ss-pic .rm{position:absolute;right:6px;top:6px;min-height:28px;padding:2px 9px;background:rgba(8,10,30,.85)}
+.th-pv.th-elden{background:radial-gradient(circle at 74% 34%,#14120f 0 26px,#FFF1C4 27px 29px,#a87a30 30px,transparent 110px),linear-gradient(180deg,#15161a,#3a3324 45%,#8a6a2e 80%,#17130d 81%)}.th-pv.th-elden b{position:absolute;left:14px;top:46px;font:700 22px/1.1 Cinzel,Georgia,serif;color:#F1DDA0;text-shadow:0 2px 8px #000}.th-pv.th-elden em{position:absolute;left:14px;top:22px;font:700 12px Cinzel,Georgia,serif;letter-spacing:2px;color:#D9BC74}
 </style>
 </head>
 <body>
 <header class="topbar" id="top">
   <div class="tb-brand"><span class="tb-mark" aria-hidden="true">BBR</span><span>Viewer Cards</span></div>
   <div class="ds-box"><input id="dsQ" type="search" placeholder="Search everything…" autocomplete="off" aria-label="Search the dashboard"><div id="dsOut" class="ds-out" hidden></div></div>
+  <button type="button" class="tb-th" id="tbTh" aria-haspopup="dialog" aria-expanded="false"><i id="tbThS" aria-hidden="true"></i><span>Theme: <b id="tbThN">…</b></span></button>
   <div class="pills" id="pills" aria-label="Connections"></div>
   <button type="button" class="tb-arr" id="tbArr" aria-pressed="false" data-tip="Drag the sidebar sections, pages and cards into your own order, pick how many columns each page has, hide cards you don't use.">Rearrange</button>
   <button type="button" class="tb-upd" id="tbUpd" data-tip="Looks for a new version of BBR now (it also checks by itself). While you're live, a new version waits until you end the stream.">Check for updates</button>
   <button type="button" class="tb-panic" id="tbPanic" data-tip="Hides every BBR thing on stream at once (cards, alerts, ticker, meters). Press again to bring it all back.">Panic: hide all</button>
   <label class="advsw" data-tip="Shows every setting: all the tuning numbers, OBS details, setup steps and Stream Deck links. Off = just the everyday controls."><input type="checkbox" id="advOn"><span>Advanced</span></label>
 </header>
+<div class="thp" id="thp" role="dialog" aria-label="Pick a theme" hidden>
+  <div class="thp-h"><b>Pick a theme</b><span>One tap changes everything: Starting Soon, Be Right Back, Big Cam, alerts, chat, news strip, giveaway meter, replays and credits.</span><button type="button" id="thpX" aria-label="Close">✕</button></div>
+  <div class="thp-g" id="thpG"></div>
+  <div class="thp-s"><b>Starting Soon background</b> <span id="thpFor"></span></div>
+  <div class="ss-pics" id="thpP"></div>
+  <p class="help" id="thpM" role="status"></p>
+</div>
 <aside class="sidenav" id="sidenav">
   <nav class="groups" id="groups" aria-label="Sections">
       <button data-group="live" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/></svg><span>Live</span><em class="n"></em></button>
@@ -1697,7 +1716,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
       <label class="tog"><input type="checkbox" id="rpOn"> Replays on</label>
       <div class="row">
         <div><label for="rpLayout">Look</label><select id="rpLayout"><option value="quick">Sky-style: clip full screen, game + camera in boxes</option><option value="studio">Studio: clip left, game + camera on the right</option></select></div>
-        <div><label for="rpStyle">Style</label><select id="rpStyle"><option value="auto">Matches the game I'm playing</option><option value="football">Boss Sports News (football)</option><option value="ets">Euro Truck dashcam</option><option value="ats">American Truck dashcam</option><option value="heist">Sunset Heist CCTV (GTA)</option><option value="arc">Raider cam (Arc Raiders)</option><option value="mgs">Mission log (Metal Gear)</option><option value="quest">Quest log (Zelda)</option><option value="tac">Bodycam (Ready or Not)</option><option value="spy">Surveillance (007 First Light)</option><option value="bday">Birthday party</option><option value="neon">Neon (anything)</option></select></div>
+        <div><label for="rpStyle">Style</label><select id="rpStyle"><option value="auto">Matches the game I'm playing</option><option value="football">Boss Sports News (football)</option><option value="ets">Euro Truck dashcam</option><option value="ats">American Truck dashcam</option><option value="heist">Sunset Heist CCTV (GTA)</option><option value="arc">Raider cam (Arc Raiders)</option><option value="mgs">Mission log (Metal Gear)</option><option value="quest">Quest log (Zelda)</option><option value="tac">Bodycam (Ready or Not)</option><option value="spy">Surveillance (007 First Light)</option><option value="bday">Birthday party</option><option value="elden">Ashen King (for Elden Ring)</option><option value="neon">Neon (anything)</option></select></div>
         <div><label for="rpCorner">Boxes go</label><select id="rpCorner"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option></select></div>
         <div><label for="rpBox">Box size</label><select id="rpBox"><option value="medium">Medium</option><option value="small">Small</option></select></div>
         <div><label for="rpTimes">Play it</label><select id="rpTimes"><option value="1">once</option><option value="2">twice</option><option value="3">three times</option></select></div>
@@ -2041,10 +2060,11 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
         <div class="th-card" id="thQuest"><div class="th-pv th-quest"><i class="moon"></i><i class="mtn"></i><i class="trees"></i><b>THE QUEST BEGINS SOON</b><em>QUEST LOG</em></div><div class="th-row"><span><b>Hero's Quest (for Zelda)</b><br><small>Fantasy adventure · parchment &amp; gold · hearts countdown</small></span><button data-theme="quest">Use</button></div></div>
         <div class="th-card" id="thTac"><div class="th-pv th-tac"><i class="grid"></i><i class="bld"></i><i class="str"></i><i class="tape"></i><b>BREACHING SOON</b><em>DISPATCH</em></div><div class="th-row"><span><b>Breach &amp; Clear (for Ready or Not)</b><br><small>Tactical SWAT · night ops &amp; hi-vis amber · strobe lights · mag countdown</small></span><button data-theme="tac">Use</button></div></div>
         <div class="th-card" id="thSpy"><div class="th-pv th-spy"><i class="sun"></i><i class="sky"></i><i class="gl"></i><b>MISSION STARTS SOON</b><em>CLASSIFIED</em></div><div class="th-row"><span><b>Secret Agent (for 007 First Light)</b><br><small>Tuxedo black, ivory &amp; gold · spy dossier · decrypting countdown</small></span><button data-theme="spy">Use</button></div></div>
+        <div class="th-card" id="thElden"><div class="th-pv th-elden"><em>OMENS</em><b>RISE AGAIN<br>SOON</b></div><div class="th-row"><span><b>Ashen King (for Elden Ring)</b><br><small>Dark fantasy · ruined cathedral under an eclipse · candles light with the countdown</small></span><button data-theme="elden">Use</button></div></div>
         <div class="th-card" id="thBday"><div class="th-pv th-bday"><em>HAPPY BIRTHDAY!</em><b>PARTY STARTS<br>SOON</b><svg viewBox="0 0 180 134" aria-hidden="true"><path d="M30 60h120v30H30z" fill="#FF5CA8"/><path d="M26 54q64 -10 128 0v14q-8 12 -16 0t-16 0t-16 0t-16 0t-16 0t-16 0t-16 0t-16 0z" fill="#FFF6E9"/><path d="M14 90h152v44H14z" fill="#8C6CFF"/><path d="M14 88h152v10q-10 12 -19 0t-19 0t-19 0t-19 0t-19 0t-19 0t-19 0t-19 0z" fill="#FFD166"/><path d="M60 26v28M80 24v28M100 24v28M120 26v28" stroke="#4DE1D2" stroke-width="6"/><circle cx="60" cy="18" r="5" fill="#FFD166"/><circle cx="80" cy="16" r="5" fill="#FFD166"/><circle cx="100" cy="16" r="5" fill="#FFD166"/><circle cx="120" cy="18" r="5" fill="#FFD166"/></svg></div><div class="th-row"><span><b>Birthday party</b><br><small>Balloons, bunting &amp; confetti · the cake's candles light up with the countdown</small></span><button data-theme="bday">Use</button></div></div>
       </div>
       <label for="thBdayN">Whose birthday is it? (for the Birthday theme: you or a viewer)</label><div class="actions" style="margin-top:0"><input id="thBdayN" maxlength="24" placeholder="BOSS" style="max-width:280px"><button id="thBdayS">Save name</button><span class="state" id="thBdayM"></span></div>
-      <label class="tog"><input type="checkbox" id="thAuto"> <span>Switch by itself: a truck game on Twitch / Kick (Euro Truck Simulator 2, American Truck Simulator) picks the ETS theme, Grand Theft Auto picks Sunset Heist, Just Chatting picks Just Chatting, a Zelda game picks Hero's Quest, Ready or Not (or another SWAT game) picks Breach &amp; Clear, 007 First Light (or Hitman) picks Secret Agent, a football game picks Football</span></label>
+      <label class="tog"><input type="checkbox" id="thAuto"> <span>Switch by itself: a truck game on Twitch / Kick (Euro Truck Simulator 2, American Truck Simulator) picks the ETS theme, Grand Theft Auto picks Sunset Heist, Just Chatting picks Just Chatting, a Zelda game picks Hero's Quest, Ready or Not (or another SWAT game) picks Breach &amp; Clear, 007 First Light (or Hitman) picks Secret Agent, Elden Ring (or another Souls game) picks Ashen King, a football game picks Football</span></label>
       <p class="help" id="thNow"></p>
     </section>
     <section data-tab="theme" class="card">
@@ -2122,13 +2142,11 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
       <div class="actions"><button class="primary" id="swSave">Save words</button><button id="swReset">Back to the defaults for this game</button><span class="state" id="swMsg"></span></div>
     </section>
     <section data-tab="starting" class="card" style="grid-column:1/-1">
-      <h2>Background pictures</h2>
-      <p class="help">Upload up to 12 (PNG, JPG or WEBP, ideally 1920 × 1080). Pick one, rotate through them all, use the built-in set for the screen look, or choose <b>No picture</b> for a plain background.</p>
-      <div class="actions"><label style="margin:0">Add a picture <input type="file" id="ssFile" accept="image/png,image/jpeg,image/webp"></label>
-        <label>Show <select id="ssPic"></select></label><label>Change every (seconds) <input type="number" id="ssRot" min="5" max="300" style="width:90px"></label>
-        <label class="tog" style="margin:0"><input type="checkbox" id="ssZoom"> <span>Slow zoom</span></label></div>
-      <div class="actions"><button class="primary" id="ssPicSave">Save</button><span class="state" id="ssPicMsg" role="status"></span></div>
+      <h2>Background</h2>
+      <p class="help">Tap one: <b>No picture</b>, the theme's own background, or your own pictures (up to 12: PNG, JPG or WEBP, ideally 1920 × 1080). <span id="ssPicFor"></span></p>
       <div id="ssPics" class="ss-pics"></div>
+      <div class="actions"><label class="tog" style="margin:0"><input type="checkbox" id="ssZoom"> <span>Slow zoom</span></label><label>Rotating: change every (seconds) <input type="number" id="ssRot" min="5" max="300" style="width:90px"></label><span class="state" id="ssPicMsg" role="status"></span></div>
+      <input type="file" id="ssFile" accept="image/png,image/jpeg,image/webp" hidden>
     </section>
     <section data-tab="bp" class="card">
       <h2>Boss blood pressure</h2>
@@ -2608,7 +2626,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
       <p class="help">A frame around Tangia while it plays, in the look of the game on stream. BBR hears Tangia through OBS (turn on "Control audio via OBS" on the Tangia browser source).</p>
       <label class="tog"><input type="checkbox" id="tfOn"> Frame around Tangia</label>
       <label for="tfLook">Look</label>
-      <select id="tfLook"><option value="auto">Follow the game</option><option value="football">Football</option><option value="elite">Elite Playoffs (black &amp; gold)</option><option value="ets">Trucking (dashcam)</option><option value="heist">Sunset Heist (neon)</option><option value="chat">Just Chatting</option><option value="quest">Hero's Quest</option><option value="tac">Breach &amp; Clear (SWAT)</option><option value="spy">Secret Agent</option><option value="bday">Birthday party</option></select>
+      <select id="tfLook"><option value="auto">Follow the game</option><option value="football">Football</option><option value="elite">Elite Playoffs (black &amp; gold)</option><option value="ets">Trucking (dashcam)</option><option value="heist">Sunset Heist (neon)</option><option value="chat">Just Chatting</option><option value="quest">Hero's Quest</option><option value="tac">Breach &amp; Clear (SWAT)</option><option value="spy">Secret Agent</option><option value="bday">Birthday party</option><option value="elden">Ashen King (for Elden Ring)</option></select>
       <h3 class="sub">Where Tangia plays on screen</h3>
       <div class="row4"><div><label for="tfX">Left</label><input id="tfX" type="number"></div><div><label for="tfY">Top</label><input id="tfY" type="number"></div><div><label for="tfW">Width</label><input id="tfW" type="number"></div><div><label for="tfH">Height</label><input id="tfH" type="number"></div></div>
       <p class="help" id="tfFound"></p>
@@ -3177,11 +3195,7 @@ async function loadSs(d) {
   $('ssFound').innerHTML = !F.obs ? '<b>OBS isn\'t connected</b>, so the app can\'t see your scenes. The countdown still starts by itself when OBS shows the Starting Soon screen, or press START.'
     : F.scenes && F.scenes.length ? '<span style="color:#8EEBBF">✓</span> Found the Starting Soon screen in OBS scene' + (F.scenes.length > 1 ? 's' : '') + ' <b>' + F.scenes.map(esc).join('</b>, <b>') + '</b>: switching to ' + (F.scenes.length > 1 ? 'any of them' : 'it') + ' starts the countdown and the music.' + (S.scene && !inObs(S.scene) ? ' <span style="color:#F7CF86">At 0:00 it should switch to <b>' + esc(S.scene) + '</b>, but OBS has no scene called that: pick one below.</span>' : '')
     : '<span style="color:#F7CF86">No OBS scene has the Starting Soon screen yet.</span> Add a Browser Source with <code>http://localhost:' + location.port + '/starting</code> (1920 × 1080) to your Starting Soon scene' + (S.startScene && !inObs(S.startScene) ? ', or pick your scene below (OBS has no scene called <b>' + esc(S.startScene) + '</b>)' : '') + '.';
-  $('ssPic').innerHTML = '<option value="none">No picture (plain background)</option><option value="bsn">Built-in pictures for the screen look</option>' + (S.pics.length > 1 ? '<option value="rotate">Rotate through all my pictures</option>' : '') + S.pics.map((p, i) => '<option value="' + p.id + '">My picture ' + (i + 1) + '</option>').join('');
-  $('ssPic').value = S.pic;
-  $('ssPics').innerHTML = d.S.pics.map((u, i) => '<div class="ss-pic' + (d.S.picIds[i] === S.pic ? ' on' : '') + '"><img src="' + esc(u) + '" alt="Background picture ' + (i + 1) + '"><div><button data-ssuse="' + d.S.picIds[i] + '">Use</button><button data-ssdel="' + d.S.picIds[i] + '">Remove</button></div></div>').join('') || '<p class="help">No pictures yet: the Boss Sports News set shows.</p>';
-  document.querySelectorAll('[data-ssuse]').forEach((b) => { b.onclick = () => ssPost({ settings: { pic: b.dataset.ssuse } }); });
-  document.querySelectorAll('[data-ssdel]').forEach((b) => { b.onclick = async () => { if (await ask('Remove this picture?')) ssPost({ removePic: b.dataset.ssdel }); }; });
+  picTiles(d);
   $('ssGo').textContent = d.running ? 'RUNNING' : d.left < d.dur && d.left > 0 ? 'START (carry on)' : 'START';
   $('ssHere').textContent = d.on ? d.here + ' checked in' + (d.held ? ' · ' + d.held + ' alerts waiting for kick-off' : '') : '';
   ssTick();
@@ -3372,13 +3386,28 @@ $('dpZip').onclick = async () => {
   $('dpMsg').textContent = files.length - 1 + ' key pictures + links.txt';
 };
 $('dpTxt').onclick = async () => { if (!DP.list) await loadDeckPack(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([DP.list.map((k) => k.page + ' | ' + k.label + ' | ' + location.origin + k.u).join('\r\n')], { type: 'text/plain' })); a.download = 'BBR-Stream-Deck-links.txt'; a.click(); };
+// ===== v54: theme picker, on top of every page =====
+const THP = { list: [], sig: '' }, THP_SW = { football: ['#0f2a78', '#e3132c', '#ffd23f'], elite: ['#0b0b0c', '#D9B45A', '#F3E7C9'], ets: ['#0b57a4', '#ffd400', '#ffffff'], heist: ['#3b1466', '#ff3d8b', '#ffb03a'], chat: ['#F4F1EC', '#F1C9A8', '#C9D8C5'], quest: ['#173A4A', '#4f9a5a', '#E8D9A8'], tac: ['#14181c', '#f2b200', '#3f6fd0'], spy: ['#0A0A0B', '#C9A24B', '#F2ECDD'], bday: ['#451a63', '#FF5CA8', '#FFD166'], elden: ['#17130d', '#8a6a2e', '#FFE7A6'] };
+const thpVars = (id) => { const c = THP_SW[id] || THP_SW.football; return '--a:' + c[0] + ';--b:' + c[1] + ';--c:' + c[2]; };
+function thpFill(r) {
+  if (!r || !r.list) return; THP.list = r.list; const n = (r.list.find((x) => x.id === r.theme) || {}).name || r.theme;
+  $('tbThN').textContent = n; $('tbThS').style.cssText = thpVars(r.theme);
+  const h = r.list.map((x) => '<button type="button" data-thp="' + x.id + '" class="' + (x.id === r.theme ? 'on' : '') + '" aria-pressed="' + (x.id === r.theme) + '"><i style="' + thpVars(x.id) + '"></i>' + esc(x.name) + '</button>').join(''); if ($('thpG').dataset.h !== h) { $('thpG').dataset.h = h; $('thpG').innerHTML = h; }
+}
+function thpOpen(on) { $('thp').hidden = !on; $('tbTh').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { loadTheme(); setTimeout(() => { const b = document.querySelector('#thpG .on'); if (b) b.focus(); }, 60); } else $('tbTh').focus(); }
+$('tbTh').onclick = () => thpOpen($('thp').hidden); $('thpX').onclick = () => thpOpen(false);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('thp').hidden) thpOpen(false); });
+document.addEventListener('mousedown', (e) => { if (!$('thp').hidden && !e.target.closest('#thp,#tbTh,#askDlg')) { $('thp').hidden = true; $('tbTh').setAttribute('aria-expanded', 'false'); } });
+$('thpG').addEventListener('click', async (e) => { const b = e.target.closest('[data-thp]'); if (!b) return; const r = await post('/api/theme', { theme: b.dataset.thp, auto: false }); await loadTheme(r); $('thpM').textContent = r.error || 'Every screen is now ' + ((r.list || []).find((x) => x.id === r.theme) || {}).name; });
+fetch('/api/theme').then((x) => x.json()).then(thpFill).catch(() => {});
+setInterval(() => fetch('/api/theme').then((x) => x.json()).then(thpFill).catch(() => {}), 5000);
 // ===== v29: Theme tab =====
 async function loadTheme(r) {
   r = r || await fetch('/api/theme').then((x) => x.json()).catch(() => null); if (!r) return;
-  $('thFoot').classList.toggle('on', r.theme === 'football'); $('thEts').classList.toggle('on', r.theme === 'ets'); $('thHeist').classList.toggle('on', r.theme === 'heist'); $('thElite').classList.toggle('on', r.theme === 'elite'); $('thChat').classList.toggle('on', r.theme === 'chat'); $('thQuest').classList.toggle('on', r.theme === 'quest'); $('thTac').classList.toggle('on', r.theme === 'tac'); $('thSpy').classList.toggle('on', r.theme === 'spy'); $('thBday').classList.toggle('on', r.theme === 'bday'); if (document.activeElement !== $('thBdayN')) $('thBdayN').value = r.bdayName || '';
+  $('thFoot').classList.toggle('on', r.theme === 'football'); $('thEts').classList.toggle('on', r.theme === 'ets'); $('thHeist').classList.toggle('on', r.theme === 'heist'); $('thElite').classList.toggle('on', r.theme === 'elite'); $('thChat').classList.toggle('on', r.theme === 'chat'); $('thQuest').classList.toggle('on', r.theme === 'quest'); $('thTac').classList.toggle('on', r.theme === 'tac'); $('thSpy').classList.toggle('on', r.theme === 'spy'); $('thBday').classList.toggle('on', r.theme === 'bday'); $('thElden').classList.toggle('on', r.theme === 'elden'); thpFill(r); if (document.activeElement !== $('thBdayN')) $('thBdayN').value = r.bdayName || '';
   document.querySelectorAll('[data-theme]').forEach((b) => { b.textContent = b.dataset.theme === r.theme ? 'IN USE' : 'Use'; });
   $('thAuto').checked = r.auto;
-  $('thNow').textContent = 'On stream now: ' + (r.theme === 'chat' ? 'Just Chatting' : r.theme === 'quest' ? 'Hero\'s Quest' : r.theme === 'tac' ? 'Breach & Clear' : r.theme === 'bday' ? 'Birthday party' : r.theme === 'spy' ? 'Secret Agent' : r.theme === 'ets' ? 'Euro Truck Simulator' : r.theme === 'heist' ? 'Sunset Heist (GTA-style)' : r.theme === 'elite' ? 'Elite Playoffs' + (r.playoffs ? ' (Playoff night)' : '') : 'Football') + (r.auto ? ' (switching by itself' + (r.game ? ': the game is ' + r.game : '') + ')' : ' (chosen by you)');
+  $('thNow').textContent = 'On stream now: ' + (r.theme === 'chat' ? 'Just Chatting' : r.theme === 'quest' ? 'Hero\'s Quest' : r.theme === 'tac' ? 'Breach & Clear' : r.theme === 'bday' ? 'Birthday party' : r.theme === 'elden' ? 'Ashen King (for Elden Ring)' : r.theme === 'spy' ? 'Secret Agent' : r.theme === 'ets' ? 'Euro Truck Simulator' : r.theme === 'heist' ? 'Sunset Heist (GTA-style)' : r.theme === 'elite' ? 'Elite Playoffs' + (r.playoffs ? ' (Playoff night)' : '') : 'Football') + (r.auto ? ' (switching by itself' + (r.game ? ': the game is ' + r.game : '') + ')' : ' (chosen by you)');
   loadSs();
 }
 document.querySelectorAll('[data-theme]').forEach((b) => { b.onclick = async () => loadTheme(await post('/api/theme', { theme: b.dataset.theme, auto: false })); });
@@ -3472,8 +3501,23 @@ $('ssTest').onclick = () => ssPost({ action: 'test' }, 'Watch the screen: a few 
 $('ssSave').onclick = async () => { await ssPost({ settings: { mins: $('ssMins').value, secs: $('ssSecs').value, title: $('ssTitle').value, tonight: $('ssTonight').value, startScene: $('ssStartScene').value, scene: $('ssScene').value, switchDelay: $('ssDelay').value, alerts: $('ssAlerts').value,
   autoStart: $('ssAutoStart').checked, autoSwitch: $('ssAuto').checked, chatCountdown: $('ssChatCd').checked, chat: $('ssChat').checked, arrivals: $('ssArr').checked, spotlight: $('ssSpot').checked, cardsStat: $('ssStat').checked, socials: $('ssSoc').checked, ticker: $('ssTick').checked } }); $('ssSaved').textContent = 'Saved'; };
 // v46: the background saves as soon as you change it, and the Save button saves all three and says so
-async function ssPicSave() { await ssPost({ settings: { pic: $('ssPic').value, rotateSecs: $('ssRot').value, zoom: $('ssZoom').checked } }); $('ssPicMsg').textContent = 'Saved ' + new Date().toLocaleTimeString().slice(0, 5); }
-$('ssPic').onchange = ssPicSave; $('ssRot').onchange = ssPicSave; $('ssZoom').onchange = ssPicSave; $('ssPicSave').onclick = ssPicSave;
+async function ssPicSave() { await ssPost({ settings: { rotateSecs: $('ssRot').value, zoom: $('ssZoom').checked } }); $('ssPicMsg').textContent = 'Saved'; }
+$('ssRot').onchange = ssPicSave; $('ssZoom').onchange = ssPicSave;
+// v54: the Starting Soon background as tiles, on the Starting Soon page and in the theme picker. Each theme remembers its own choice.
+function picTiles(d) {
+  const S = d.S, name = (THP.list.find((x) => x.id === d.look) || {}).name || d.look, sw = THP_SW[d.look] || THP_SW.football, T = (id, im, cap, rm) => '<div class="ss-pic' + (S.pic === id ? ' on' : '') + '"><button type="button" class="ss-t" data-sspic="' + esc(id) + '" aria-pressed="' + (S.pic === id) + '">' + im + '<span class="cp">' + cap + '</span></button>' + (rm ? '<button type="button" class="rm" data-ssdel="' + esc(id) + '" aria-label="Remove this picture">Remove</button>' : '') + '</div>';
+  const h = T('none', '<span class="im" style="background:linear-gradient(150deg,' + sw[0] + ',#0b0f26)">No picture</span>', 'No picture') + T('bsn', '<span class="im" style="background:linear-gradient(120deg,' + sw[0] + ' 0 45%,' + sw[1] + ' 45% 72%,' + sw[2] + ' 72%)"></span>', 'The theme\'s own background') +
+    S.pics.map((u, i) => T(S.picIds[i], '<img src="' + esc(u) + '" alt="">', 'My picture ' + (i + 1), true)).join('') + (S.pics.length > 1 ? T('rotate', '<span class="im" style="background:#212953">↻ ' + S.pics.length + ' pictures</span>', 'Rotate all my pictures') : '') +
+    (S.pics.length < 12 ? '<div class="ss-pic"><button type="button" class="ss-t" data-ssadd><span class="im" style="background:#1A2148">+ Add a picture</span><span class="cp">From your computer</span></button></div>' : '');
+  if (h !== THP.sig) { THP.sig = h; $('ssPics').innerHTML = h; $('thpP').innerHTML = h; }
+  $('ssPicFor').innerHTML = 'You\'re choosing for the <b>' + esc(name) + '</b> theme; every theme remembers its own.'; $('thpFor').textContent = 'for ' + name;
+}
+for (const id of ['ssPics', 'thpP']) $(id).addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.ssadd != null) return $('ssFile').click();
+  if (b.dataset.ssdel) { if (await ask('Remove this picture?')) await ssPost({ removePic: b.dataset.ssdel }); return; }
+  if (b.dataset.sspic) { await ssPost({ settings: { pic: b.dataset.sspic } }); $('ssPicMsg').textContent = $('thpM').textContent = 'Background saved'; setTimeout(() => { $('ssPicMsg').textContent = $('thpM').textContent = ''; }, 3000); }
+});
 $('ssFile').onchange = () => { const f = $('ssFile').files[0]; if (!f) return; if (f.size > 15e6) { $('ssMsg').textContent = 'Too big (max 15 MB)'; return; } const r = new FileReader(); r.onload = () => ssPost({ upload: r.result }, 'Picture added'); r.readAsDataURL(f); $('ssFile').value = ''; };
 setInterval(() => { if (document.querySelector('[data-tab="starting"]:not(.hide)')) loadSs(); }, 2000);
 // ===== v35: Giveaway list (!giveaway) =====
@@ -3637,7 +3681,7 @@ async function gmLoad(r) {
   if (!GM.form) {
     GM.form = 1;
     $('gmPreset').innerHTML = Object.entries(r.presets).map(([k, n]) => '<option value="' + k + '">' + esc(n) + '</option>').join('');
-    $('gmLook').innerHTML = '<option value="auto">Match the game (now: ' + esc(r.look) + ')</option>' + ['football', 'elite', 'ets', 'ats', 'heist', 'arc', 'mgs', 'chat', 'quest', 'tac', 'spy', 'bday', 'neon'].map((k) => '<option value="' + k + '">' + ({ football: 'Football (Boss Sports News)', elite: 'Elite Playoffs (black & gold)', ets: 'Euro Truck Simulator', ats: 'American Truck Simulator', heist: 'Sunset Heist (GTA)', arc: 'Arc Raiders', mgs: 'Metal Gear', chat: 'Just Chatting (clean)', quest: 'Hero\'s Quest (Zelda)', tac: 'Breach & Clear (Ready or Not)', spy: 'Secret Agent (007 First Light)', bday: 'Birthday party', neon: 'Neon (anything)' }[k]) + '</option>').join('');
+    $('gmLook').innerHTML = '<option value="auto">Match the game (now: ' + esc(r.look) + ')</option>' + ['football', 'elite', 'ets', 'ats', 'heist', 'arc', 'mgs', 'chat', 'quest', 'tac', 'spy', 'bday', 'elden', 'neon'].map((k) => '<option value="' + k + '">' + ({ football: 'Football (Boss Sports News)', elite: 'Elite Playoffs (black & gold)', ets: 'Euro Truck Simulator', ats: 'American Truck Simulator', heist: 'Sunset Heist (GTA)', arc: 'Arc Raiders', mgs: 'Metal Gear', chat: 'Just Chatting (clean)', quest: 'Hero\'s Quest (Zelda)', tac: 'Breach & Clear (Ready or Not)', spy: 'Secret Agent (007 First Light)', bday: 'Birthday party', elden: 'Ashen King (for Elden Ring)', neon: 'Neon (anything)' }[k]) + '</option>').join('');
     $('gmPreset').value = S.preset; $('gmGoal').value = S.goal; $('gmHours').value = S.hours; $('gmMins').value = S.mins; $('gmSecs').value = S.secs; $('gmKey').value = S.keyword; $('gmLook').value = S.look;
     $('gmPos').value = S.pos; $('gmScale').value = S.scale; $('gmX').value = S.x; $('gmY').value = S.y; $('gmWhere').value = S.where; $('gmHide').value = S.hideAfter;
     document.querySelectorAll('[data-gmw]').forEach((i) => { i.value = S.weights[i.dataset.gmw]; }); $('gmWeights').style.display = S.preset === 'mixed' ? '' : 'none';

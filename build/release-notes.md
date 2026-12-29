@@ -1,9 +1,7 @@
-Version 53: a birthday theme and a brighter, prettier look.
+Version 54: Elden Ring theme and one theme button for everything.
 
-- NEW: Birthday theme, on every scene: Starting Soon (the cake's candles light up as the countdown runs), Be Right Back, Big Cam, alerts, cards, chat, the giveaway meter, replays and stingers. Pick it in Scenes > Theme, on the dock or with the Stream Deck.
-- NEW: "Whose birthday is it?" box, so you can put a viewer's name on it.
-- NEW LOOK for the penalty games: brighter grass, skies and kits, blue glass panels, a clearer score.
-- FIXED on that screen: the name strip no longer covers a player's card, "Locked in" no longer covers the score, How to play is never cut off, and the red squares behind the cards are gone.
-- NEW LOOK for the football Starting Soon and Half-time screens. "No picture" now has a floodlit background instead of a flat one.
-- NEW LOOK for the dashboard and the OBS dock: midnight blue with brighter buttons. Everything is where it was.
-- FIXED: changing two Penalty cup settings quickly could lose the second one.
+- NEW: Ashen King theme, made for Elden Ring, on every screen: a ruined cathedral under an eclipse, and ten candles that light up as the Starting Soon countdown runs. It can switch on by itself when you play Elden Ring.
+- NEW: one theme button at the top of every dashboard page (and a theme list at the top of the OBS dock). One tap changes everything: Starting Soon, Be Right Back, Big Cam, alerts, chat, news strip, giveaway meter and replays.
+- FIXED: your own Starting Soon picture used to stay behind when you changed theme. Every theme now remembers its own background. Football keeps the picture you had; the other themes start with their own art.
+- NEW: Starting Soon background as pictures you tap: No picture, the theme's own, one of yours, rotate them all, or add a new one. In the theme button and on the Starting Soon page.
+- The separate Sports News ticker hides itself outside the football themes, which have their own news strip.
