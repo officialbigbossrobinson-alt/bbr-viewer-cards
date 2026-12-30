@@ -18,7 +18,7 @@ const TU = require('./lib/tuning');
 const { OBS } = require('./lib/obs');
 const { Diag } = require('./lib/diag');
 const { BSN, BSN_IMAGES, normTokens, fillStory, LEFTOVER_RE } = require('./lib/bsn');
-const APP_VERSION = '58';
+const APP_VERSION = '59';
 const ARCX = require('./lib/arc');
 const RLX = require('./lib/race');
 const BTX = require('./lib/battle');
@@ -1292,7 +1292,7 @@ function bsnTicker() { push(bsnTickerEv()); }
 // ======================= v19: on-screen switches, layout, results, scores, stories, extras =======================
 // every thing the app puts on screen can be switched off (Battle screen > On screen)
 var SHOW_DEF = { bp: 1, bossRecord: 1, chat: 0, mvpReveal: 1, mvpRace: 0, redCard: 1, squadSheet: 1, counters: 1, checkinCards: 1, cardFacts: 1, cardFlip: 1, cardProfile: 1, rewardNames: 0, rnPill: 1, results: 1, resultsCard: 1, scores: 1, scoresPanel: 0, subGoal: 0,
-  hype: 1, crown: 1, gameBanner: 1, featured: 1, camFrames: 1, giftAllTime: 1, subBand: 1, breaking: 1, predictions: 0, raidTaunt: 1, drones: 1 };
+  hype: 1, crown: 1, gameBanner: 1, featured: 1, camFrames: 1, timed: 1, giftAllTime: 1, subBand: 1, breaking: 1, predictions: 0, raidTaunt: 1, drones: 1 };
 function showOn(k) { const s = cfg.show || {}; return s[k] != null ? !!s[k] : !!(SHOW_DEF || {})[k]; }
 function showState() { return { type: 'showcfg', show: Object.fromEntries(Object.keys(SHOW_DEF).map((k) => [k, showOn(k)])), panic: !!cfg.panic }; }
 function pushShow() { push(showState()); }
@@ -1320,6 +1320,7 @@ const SWITCHES = [
   showSw('nextTimer', 'top', 'Next battle countdown', 'The little pill at the very top'),
   showSw('subGoal', 'top', 'Sub goal bar', 'Progress bar to your sub goal'),
   showSw('challenges', 'topleft', 'Challenge tracker', 'Tonight\'s challenges, top left'),
+  showSw('timed', 'topright', 'Timed power-up', 'The countdown while one is running'),
   showSw('results', 'topright', 'Team results', 'W / D / L for tonight (football)'),
   sw('playoffs', 'topright', 'Playoff tracker', 'The Elite Playoffs plate', { get: () => { const P = playoffs.S(); return P.on && P.show; }, set: (on) => { if (on && !playoffs.S().on) return; playoffs.set({ show: !!on }); } }),
   showSw('scores', 'topright', 'Live football scores', 'Real-life score bug'),
@@ -1370,6 +1371,7 @@ function presetApply(id) {
 // ---------- layout: drag widgets anywhere (saved per game) ----------
 const WIDGETS = {
   bp: { label: 'Blood pressure meter', w: 340, h: 170, x: 1540, y: 500 },
+  timed: { label: 'Timed power-up', w: 400, h: 210, x: 1480, y: 40 },
   challenges: { label: 'Challenge tracker', w: 330, h: 120, x: 40, y: 40 }, rnPill: { label: 'Raid Night pill', w: 640, h: 46, x: 640, y: 64 },
   results: { label: 'Team results', w: 560, h: 84, x: 1320, y: 40 }, chat: { label: 'Chat', w: 440, h: 330, x: 40, y: 660 }, mvpRace: { label: 'Race for MVP', w: 300, h: 130, x: 40, y: 230 }, redCard: { label: 'Red card reminder', w: 300, h: 86, x: 40, y: 380 }, squadSheet: { label: 'Team sheet / squad', w: 420, h: 150, x: 1460, y: 660 }, scores: { label: 'Live score', w: 560, h: 50, x: 1320, y: 140 },
   subGoal: { label: 'Sub goal bar', w: 620, h: 46, x: 650, y: 120 }, nextTimer: { label: 'Next battle timer', w: 420, h: 44, x: 750, y: 18 }
@@ -1451,6 +1453,8 @@ function actionList() {
   add('Giveaway', 'gmeter-mode-timer', 'Giveaway: countdown only', '/control/gmeter-mode?m=timer', '#ffd23f'); add('Giveaway', 'gmeter-mode-meter', 'Giveaway: meter + countdown', '/control/gmeter-mode?m=meter', '#ffd23f'); add('Giveaway', 'gmeter-pick', 'Giveaway: pick a winner', '/control/gmeter-pick', '#ffd23f');
   for (const [i, n, c] of [['tdraw-open-bronze', 'Tier giveaway: open Bronze', '#e0a26a'], ['tdraw-open-silver', 'Tier giveaway: open Silver', '#d5dbe3'], ['tdraw-open-gold', 'Tier giveaway: open Gold', '#f6d77a'], ['tdraw-open-diamond', 'Tier giveaway: open Diamond', '#8be9ff'], ['tdraw-open-legend', 'Tier giveaway: open Legend', '#3dff9a'], ['tdraw-draw', 'Tier giveaway: close and draw', '#3dff9a'], ['tdraw-how', 'Tier giveaway: show how it works', '#4dc3ff'], ['tdraw-cancel', 'Tier giveaway: cancel (tickets back)', '#ff6b7d']]) add('Giveaway', i, n, '/control/' + i, c);
   for (const [i, n, u, c] of [['cup-open', 'Cup: open entries', 'cup-open', '#f6d77a'], ['cup-draw', 'Cup: make the draw now', 'cup-draw', '#f6d77a'], ['cup-next', 'Cup: play the next tie now', 'cup-next', '#3dff9a'], ['cup-show', 'Cup: show the bracket', 'cup-show', '#f6d77a'], ['cup-hide', 'Cup: hide the cup screens', 'cup-hide', '#a7b0ba'], ['cup-pause', 'Cup: pause / carry on', 'cup-pause', '#f5c400'], ['cup-delay', 'Cup: next tie 5 minutes later', 'cup-delay?min=5', '#4dc3ff'], ['cup-cancel', 'Cup: cancel', 'cup-cancel', '#ff6b7d']]) add('Cup', i, n, '/control/' + u, c);
+  for (const d of timed.defs()) if (d.kind === 'timer') add('Timed power-ups', 'timed-start-' + d.id, 'Timed: ' + d.name, '/control/timed-start-' + d.id, d.color);
+  for (const [i, n, c] of [['go', 'start it now', '#3dff9a'], ['pause', 'pause / carry on', '#ffd23f'], ['plus', '+1 minute', '#3dff9a'], ['minus', '-1 minute', '#ff6b7d'], ['done', 'finish', '#3dff9a'], ['stop', 'take it off', '#ff6b7d'], ['mercy', 'Mercy', '#3dff9a'], ['double', 'Double it', '#ff6b7d'], ['monitor-back', 'bring my monitor back', '#ff6b7d']]) add('Timed power-ups', 'timed-' + i, 'Timed: ' + n, '/control/timed-' + i, c);
   for (const [i, n, c] of [['gspin-formation', 'Formation spin', '#7ee0ff'], ['gspin-position', 'Position spin', '#7ee0ff'], ['gspin-respin-formation', 'Formation: spin again', '#ffd23f'], ['gspin-respin-position', 'Position: spin again', '#ffd23f'], ['gspin-stop', 'Stop the spin', '#ff6b7d']]) add('FC spins', i, n, '/control/' + i, c);
   add('Battles', 'battles-switch', 'Battles: ON / OFF completely', '/control/battles-switch', '#ff6b7d'); add('Battles', 'battles-off', 'Battles: OFF completely', '/control/battles-off', '#ff6b7d'); add('Battles', 'battles-on', 'Battles: back ON', '/control/battles-on', '#3dff9a');
   add('Replay', 'replay-pause', 'Pause / play the replay', '/control/replay-pause', '#f5c400'); add('Replay', 'replay-back', 'Replay: back 2 seconds', '/control/replay-back', '#f5c400'); add('Replay', 'replay-fwd', 'Replay: forward 2 seconds', '/control/replay-fwd', '#f5c400');
@@ -1550,6 +1554,8 @@ function deckPack() {
   k('Tier giveaway', 'CLOSE + DRAW', 'DRAW', '#3dff9a', '/control/tdraw-draw'); k('Tier giveaway', 'HOW IT WORKS', '?', '#4dc3ff', '/control/tdraw-how'); k('Tier giveaway', 'CANCEL GIVEAWAY', '✕', '#ff6b7d', '/control/tdraw-cancel');
   k('Cup', 'OPEN CUP', 'CUP', '#f6d77a', '/control/cup-open'); k('Cup', 'MAKE THE DRAW', 'DRAW', '#f6d77a', '/control/cup-draw'); k('Cup', 'NEXT TIE NOW', 'NEXT', '#3dff9a', '/control/cup-next'); k('Cup', 'SHOW BRACKET', '╟', '#f6d77a', '/control/cup-show');
   k('Cup', 'PAUSE CUP', '❚❚', '#f5c400', '/control/cup-pause'); k('Cup', 'CUP +5 MIN', '+5', '#4dc3ff', '/control/cup-delay?min=5'); k('Cup', 'HIDE CUP', '—', '#a7b0ba', '/control/cup-hide'); k('Cup', 'CANCEL CUP', '✕', '#ff6b7d', '/control/cup-cancel');
+  for (const d of timed.defs()) if (d.kind === 'timer') k('Timed power-ups', d.name.toUpperCase().slice(0, 22), 'T', d.color, '/control/timed-start-' + d.id);
+  k('Timed power-ups', 'START NOW', 'GO', '#3dff9a', '/control/timed-go'); k('Timed power-ups', 'PAUSE', '❚❚', '#ffd23f', '/control/timed-pause'); k('Timed power-ups', '+1 MIN', '+1', '#3dff9a', '/control/timed-plus'); k('Timed power-ups', '-1 MIN', '-1', '#ff6b7d', '/control/timed-minus'); k('Timed power-ups', 'FINISH', '✓', '#3dff9a', '/control/timed-done'); k('Timed power-ups', 'TAKE IT OFF', '✕', '#ff6b7d', '/control/timed-stop'); k('Timed power-ups', 'MONITOR BACK', '!', '#ff6b7d', '/control/timed-monitor-back');
   k('FC spins', 'FORMATION SPIN', '4-3-3', '#7ee0ff', '/control/gspin-formation'); k('FC spins', 'POSITION SPIN', 'CAM', '#7ee0ff', '/control/gspin-position'); k('FC spins', 'RESPIN FORMATION', '↻ F', '#ffd23f', '/control/gspin-respin-formation'); k('FC spins', 'RESPIN POSITION', '↻ P', '#ffd23f', '/control/gspin-respin-position'); k('FC spins', 'STOP SPIN', '■', '#ff6b7d', '/control/gspin-stop');
   k('Games', 'GAME +5 MIN', '+5', '#3dff9a', '/control/delay?min=5'); k('Games', 'TEAM 3v3', '3v3', '#f5c400', '/control/teampens-3');
   // Boss kick (number-pad layout)
@@ -1609,6 +1615,7 @@ function dockState() {
   try { st.counters = counters.all().list.map((c) => ({ name: c.name, tonight: c.tonight })); } catch (e) { /* ignore */ }
   try { st.squad = squadDock(); } catch (e) { /* ignore */ }
   try { const R = replay.state(); st.replay = { err: R.lastCapture && !R.lastCapture.ok && Date.now() - R.lastCapture.at < 120000 ? R.lastCapture.error : null, wanted: replayWanted && Date.now() - replayWanted.at < 45000 && !R.playing ? replayWanted.n : 0, look: R.settings.look, on: R.settings.on, playing: R.playing, jobs: (R.jobs || []).filter((j) => /^(waiting|clipping|processing|downloading|saved)$/.test(j.status) || Date.now() - j.at < 120000).slice(0, 5), clipsReady: R.clipsReady, recent: R.clips.slice(0, 12).map((c) => ({ id: c.id, n: c.n, label: c.label, thumb: c.thumb, secs: c.secs, star: c.star, tonight: c.tonight, by: c.by, auto: c.auto, ok: c.ok })), pos: R.playing ? { cursor: R.playing.cursor || 0, duration: R.playing.duration || 0, frozen: !!R.playing.frozen } : null, style: replay.style(), secs: R.settings.secs, speed: R.settings.speed, labels: R.settings.labels, error: R.error, last: R.clips[0] || null }; } catch (e) { /* ignore */ }
+  try { const T = timed.payload(); st.timed = { on: timed.S().on, now: T.now, cur: T.cur, next: T.next.length, first: (T.next[0] || {}).name || '', defs: timed.defs().filter((d) => d.on && (!d.monitor || monitor.ready())).map((d) => ({ id: d.id, name: d.name, kind: d.kind, secs: d.secs })), monitor: monitor.ready() ? monitor.is : null }; } catch (e) { /* ignore */ }
   try { const c = challenges.data().list[0]; if (c) st.challenge = { id: c.id, name: c.name, left: c.left, total: c.total, unit: c.unit, paused: !!c.paused }; } catch (e) { /* ignore */ }
   // v29: the simple dock (Live / Replay / Games / Fix it)
   st.botMuted = !!cfg.botMuted; st.botFlood = !!(sayRate.warned && Date.now() - sayRate.warned < 120000); st.panic = !!cfg.panic;
@@ -1755,6 +1762,12 @@ const gameSpin = new GSX.GameSpin({ cfg: () => cfg, saveCfg: () => saveCfg(), da
   unchallenge: (id) => challenges.remove(id) });
 connectHooks.push(() => gameSpin.payload());
 rewards.gameSpin = (kind, o) => { const r = gameSpin.start(kind, o); if (r.error) feedAdd(kind + ' spin: ' + r.error, '#ff6b7d'); return { action: kind, msg: r.error || r.msg }; };
+
+// ---------- v59 timed power-ups + the gaming monitor (lib/timed.js, lib/monitor.js) ----------
+const monitor = new (require('./lib/monitor').Monitor)({ cfg: () => cfg, saveCfg: () => saveCfg(), dir: DATA, script: path.join(__dirname, 'tools', 'monitor.ps1'), feed: (a, b) => feedAdd(a, b) });
+const timed = new (require('./lib/timed').Timed)({ cfg: () => cfg, saveCfg: () => saveCfg(), file: path.join(DATA, 'timed.json'), push: (a) => push(a), sayAll: (m) => sayAll(m), feed: (a, b) => feedAdd(a, b), monitor, away: () => sceneHeld });
+rewards.timed = timed; connectHooks.push(() => timed.payload());
+if (monitor.leftover()) setTimeout(() => monitor.rescue(), 4000).unref();   // the PC went off while the monitor was dark
 
 // ---------- v49 the cup: a 1 v 1 penalty shootout knockout (lib/cup.js) ----------
 const cupQ = {};
@@ -2250,6 +2263,7 @@ async function systemCheck(o) {
       }
       BT.MODES.shootout.timing = saveT;
       try { const r = BT.simulateRace([{ display: 'a', ovr: 60, stats: {} }, { display: 'b', ovr: 50, stats: {} }, { display: 'c', ovr: 70, stats: {} }], [0, 2, 0], BT.raceSetup({ game: 'ATS' })); B(r && r.order ? 'ok' : 'bad', 'Truck race', r && r.order ? 'finished, winner #' + (r.order[0] + 1) : 'no result'); } catch (e) { B('bad', 'Truck race', 'crashed: ' + e.message); }
+      try { const s = timed.state(); B(monitor.is === 'stuck' ? 'bad' : 'ok', 'Timed power-ups', s.settings.on ? s.defs.filter((d) => d.on).length + ' ready' + (monitor.ready() ? ', monitor chosen' : ', no monitor chosen') : 'off'); } catch (e) { B('bad', 'Timed power-ups', e.message); }
       try { const G = require('./lib/gamespin'); B(G.FORMATIONS.length === 29 && G.FORMATIONS.every((f) => G.dots(f).length === 11) && ['formation', 'position'].every((k) => gameSpin.pool(k, 'x').on.length > 0) ? 'ok' : 'bad', 'Formation and position spin', G.FORMATIONS.length + ' formations, ' + G.POSITIONS.length + ' positions'); } catch (e) { B('bad', 'Formation and position spin', e.message); }
       try { const x = tdraw.state(); B(x && x.explain.steps.length === 3 ? 'ok' : 'bad', 'Tier giveaways', x.settings.on ? !x.settings.needTicket ? 'on: card level only, no tickets' : 'on: ' + x.holders.filter((h) => h.t > 0).length + ' people hold a ticket' : 'off'); } catch (e) { B('bad', 'Tier giveaways', e.message); }
       try { const v = cup.view(); B(v && v.phase ? 'ok' : 'bad', 'Penalty cup', v.phase === 'idle' ? 'ready to open' : v.phase); } catch (e) { B('bad', 'Penalty cup', e.message); }
@@ -2570,7 +2584,7 @@ async function precheck() {
 function liveFromReward(key) { const RW = require('./lib/rewards'); return challenges.data().list.filter((c) => c.source && RW.keyOf(c.source) === key); }
 function rewardsPayload() {
   const list = rewards.list().map((x) => { const L = liveFromReward(x.key); return Object.assign(x, { live: L.length, liveLeft: L.map((c) => (c.unit === 'minutes' && c.endsAt ? Math.max(0, Math.ceil((c.endsAt - Date.now()) / 60000)) : c.left) + ' ' + (c.left === 1 && c.unit !== 'minutes' ? c.unit.replace(/ies$/, 'y').replace(/es$/, '').replace(/s$/, '') : c.unit) + ' left' + (c.hidden ? ' (hidden)' : '')).join(', ') }); });
-  return { list, camFx: CAMX.CHAT_FX.map((k) => ({ id: k, label: CAMX.FX[k].label, secs: cam.secsFor(k) })), units: ['games', 'matches', 'deliveries', 'raids', 'minutes'], twitch: !!twitch.user };
+  return { list, camFx: CAMX.CHAT_FX.map((k) => ({ id: k, label: CAMX.FX[k].label, secs: cam.secsFor(k) })), units: ['games', 'matches', 'deliveries', 'raids', 'minutes'], timed: timed.defs().map((d) => ({ id: d.id, name: d.name })), twitch: !!twitch.user };
 }
 function profileOf(v) {
   const c = card(v), all = store.all().filter((x) => !x.test && !x.isBroadcaster).map((x) => card(x).ovr).sort((a, b) => b - a);
@@ -3479,7 +3493,7 @@ function importList(platform, text, kind) {
 // ---------- web server ----------
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
 const PAGES = { '/ashen.js': 'ashen.js', '/party.js': 'party.js', '/live.js': 'live.js', '/gmeter': 'gmeter.html', '/gmeter.js': 'gmeter.js', '/brb': 'brb.html', '/bigcam': 'bigcam.html', '/music.js': 'music.js', '/links.js': 'links.js', '/stinger.js': 'stinger.js', '/': 'dashboard.html', '/overlay': 'overlay.html', '/credits': 'credits.html', '/card.js': 'card.js', '/card.css': 'card.css', '/sfx.js': 'sfx.js',
-  '/race.js': 'race.js', '/scene3d.js': 'scene3d.js', '/penalty.js': 'penalty.js', '/teampens.js': 'teampens.js', '/bp.js': 'bp.js', '/starting': 'starting.html', '/ballon': 'ballon.html', '/spin': 'spin.html', '/spin.js': 'spin.js', '/elite.js': 'elite.js', '/arc.js': 'arc.js', '/alerts.js': 'alerts.js', '/ealerts.js': 'ealerts.js', '/tframe.js': 'tframe.js', '/textures.js': 'textures.js', '/giveaway.js': 'giveaway.js', '/hud.js': 'hud.js', '/challenges.js': 'challenges.js', '/camfx.js': 'camfx.js', '/boards.js': 'boards.js', '/raidnight.js': 'raidnight.js', '/landmarks.js': 'landmarks.js', '/screen.js': 'screen.js', '/extras.js': 'extras.js', '/broadcast.js': 'broadcast.js', '/scenes': 'scenes.html', '/teeth-tracker': 'teeth.html', '/dock': 'dock.html', '/analysis': 'analysis.html', '/draw.js': 'draw.js', '/stadium3d.js': 'stadium3d.js', '/kits.js': 'kits.js', '/pen3d.js': 'pen3d.js', '/cup.js': 'cup.js', '/tierdraw.js': 'tierdraw.js', '/cup': 'cup.html', '/gamespin.js': 'gamespin.js' };
+  '/race.js': 'race.js', '/scene3d.js': 'scene3d.js', '/penalty.js': 'penalty.js', '/teampens.js': 'teampens.js', '/bp.js': 'bp.js', '/starting': 'starting.html', '/ballon': 'ballon.html', '/spin': 'spin.html', '/spin.js': 'spin.js', '/elite.js': 'elite.js', '/arc.js': 'arc.js', '/alerts.js': 'alerts.js', '/ealerts.js': 'ealerts.js', '/tframe.js': 'tframe.js', '/timed.js': 'timed.js', '/textures.js': 'textures.js', '/giveaway.js': 'giveaway.js', '/hud.js': 'hud.js', '/challenges.js': 'challenges.js', '/camfx.js': 'camfx.js', '/boards.js': 'boards.js', '/raidnight.js': 'raidnight.js', '/landmarks.js': 'landmarks.js', '/screen.js': 'screen.js', '/extras.js': 'extras.js', '/broadcast.js': 'broadcast.js', '/scenes': 'scenes.html', '/teeth-tracker': 'teeth.html', '/dock': 'dock.html', '/analysis': 'analysis.html', '/draw.js': 'draw.js', '/stadium3d.js': 'stadium3d.js', '/kits.js': 'kits.js', '/pen3d.js': 'pen3d.js', '/cup.js': 'cup.js', '/tierdraw.js': 'tierdraw.js', '/cup': 'cup.html', '/gamespin.js': 'gamespin.js' };
 // your own textures / sounds: the user folder first, then the ones that come with the app
 const TEX_DIRS = [...new Set([path.join(HOME, 'textures'), path.join(ROOT, 'textures')])];
 const IMG = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
@@ -3811,6 +3825,10 @@ const server = http.createServer(async (req, res) => {
         msg = G[k] ? G[k]() : 'Unknown giveaway meter button';
       }
       else if (a === 'showcard') { const v0 = store.data.viewers[url.searchParams.get('key') || '']; const v = v0 && (store.primary(v0) || v0); if (!v) msg = 'No such viewer'; else { await withAvatar(v).catch(() => {}); push({ type: 'show', card: card(v), profile: showOn('cardProfile') || showOn('cardFlip') ? profileOf(v) : null, flip: showOn('cardFlip'), wide: showOn('cardProfile') }); msg = 'Showing ' + v.display + '\'s card'; } }
+      else if (/^timed-/.test(a)) {
+        const k = a.slice(6), q = url.searchParams, G = { go: () => timed.go(), pause: () => timed.pause(), plus: () => timed.add(+q.get('secs') || 60), minus: () => timed.add(-(+q.get('secs') || 60)), done: () => timed.finish(), stop: () => timed.stop(), clear: () => timed.clear(), mercy: () => timed.mercy({}), double: () => timed.double({}), 'monitor-back': () => monitor.rescue() };
+        const id = /^start-(.+)$/.exec(k), r = id ? timed.buy(id[1], { secs: q.get('secs'), by: q.get('by') || undefined, now: true }) : G[k] ? G[k]() : { error: 'Unknown timed power-up button' }; msg = r.error || r.msg;
+      }
       else if (/^gspin-/.test(a)) {
         const k = a.slice(6), G = { formation: () => gameSpin.start('formation'), position: () => gameSpin.start('position'), 'respin-formation': () => gameSpin.respin('formation'), 'respin-position': () => gameSpin.respin('position'), stop: () => gameSpin.stop(), 'test-formation': () => gameSpin.start('formation', { test: true, by: 'TestViewer' }), 'test-position': () => gameSpin.start('position', { test: true, by: 'TestViewer' }) };
         const r = G[k] ? G[k]() : { error: 'Unknown spin button' }; msg = r.error || r.msg;
@@ -4157,6 +4175,19 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, Object.assign(await ealState(), r));
       }
       return send(res, 200, await ealState());
+    }
+    if (p === '/api/timed') {
+      if (req.method === 'POST') {
+        const b = await readBody(req); let r = {};
+        if (b.settings && typeof b.settings === 'object') { timed.set(b.settings); r = { msg: 'Saved' }; }
+        if (b.monitor && typeof b.monitor === 'object') { monitor.set(b.monitor); r = { msg: 'Saved' }; }
+        if (b.def) r = timed.put(b.def);
+        const A = { start: () => timed.buy(String(b.id || ''), { secs: b.secs, now: true }), go: () => timed.go(), pause: () => timed.pause(), add: () => timed.add(b.secs), done: () => timed.finish(), stop: () => timed.stop(), clear: () => timed.clear(), drop: () => timed.drop(String(b.id || '')), del: () => timed.del(String(b.id || '')), reset: () => timed.reset(),
+          mercy: () => timed.mercy({}), double: () => timed.double({}), 'mon-list': async () => { const x = await monitor.list(); return x.error ? x : { monitors: x.list, msg: x.list.length + ' monitor' + (x.list.length === 1 ? '' : 's') + ' found' }; }, 'mon-test': () => { const x = timed.st.cur && timed.st.cur.monitor ? { error: 'It\'s in use right now' } : monitor.off(8); return x.error ? x : { msg: 'It goes off for a few seconds, then comes back by itself' }; }, 'mon-back': () => monitor.rescue() };
+        if (b.action) r = A[b.action] ? await A[b.action]() : { error: 'Unknown action' };
+        return send(res, 200, Object.assign(timed.state(), r));
+      }
+      return send(res, 200, timed.state());
     }
     if (p === '/api/gamespin') {
       if (req.method === 'POST') {

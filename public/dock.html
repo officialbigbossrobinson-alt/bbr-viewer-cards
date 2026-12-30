@@ -146,6 +146,14 @@
     else h += '<div class="g2">' + B('/control/cancel', 'Stop this game') + '</div>';
     return h + '</div>';
   }
+  // v59 timed power-ups: the one running, with its buttons
+  function timedCard(d) {
+    const T = d.timed; if (!T || !T.on) return ''; const c = T.cur; let h = '';
+    if (c && c.phase !== 'done') { const s = Math.max(0, Math.ceil(c.paused ? c.left : (c.endsAt - T.now) / 1000)); h = '<div class="card g"><div class="hd"><span class="t">' + esc(c.name) + '</span><b>' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '</b></div><span>' + (c.paused ? 'Paused' : c.phase === 'ready' ? 'Get ready' : 'Running') + (c.by.length ? ' · from ' + esc(c.by.join(', ')) : '') + (T.next ? ' · ' + T.next + ' waiting' : '') + '</span><div class="g3">' + (c.phase === 'ready' ? B('/control/timed-go', 'START NOW') : B('/control/timed-done', 'FINISH')) + B('/control/timed-pause', c.paused ? 'CARRY ON' : 'PAUSE') + B('/control/timed-plus', '+1 MIN') + '</div>' + B('/control/timed-stop', 'Take it off') + '</div>'; }
+    else if (T.next) h = '<div class="card"><span class="t">' + esc(T.first) + ' is waiting</span>' + B('/control/timed-go', 'START IT') + '</div>';
+    if (T.monitor && T.monitor !== 'on') h += B('/control/timed-monitor-back', 'BRING MY MONITOR BACK', '', ' style="width:100%;min-height:52px;border-color:#ff6b7d;color:#ffb3bc"');
+    return h;
+  }
   function guardCard(d) {
     const S = d.safety; if (!S || !S.frozen) return '';
     const g = S.frozen.by === 'guard';
@@ -181,7 +189,7 @@
   // ---------- tabs ----------
   const QUICK_SKIP = /^(result-|start$|replay$|clip$|cards-|starting-)/;
   function live(d) {
-    let h = guardCard(d) + (d.playoffs && d.playoffs.on ? poCard(d) : '') + brbCard(d) + lobbyCard(d) + bossKick(d) + gameCard(d) + startingCard(d) + smallBars(d);
+    let h = guardCard(d) + timedCard(d) + (d.playoffs && d.playoffs.on ? poCard(d) : '') + brbCard(d) + lobbyCard(d) + bossKick(d) + gameCard(d) + startingCard(d) + smallBars(d);
     h += giveCard(d);
     // v33: giveaway meter (v48: only while one is running; start one from the Giveaway tab)
     const G = d.gmeter;
@@ -378,6 +386,7 @@
       B('/control/toggle', d.gamesOpts && d.gamesOpts.battlesPaused ? 'AUTO GAMES: OFF' : 'AUTO GAMES: ON', 'bc', ' style="min-height:60px"') + B('/control/battles-off', 'BATTLES OFF COMPLETELY', 'bc', ' style="min-height:60px;border-color:#ff6b7d;color:#ffb3bc" data-ask="Switch battles off completely? Nothing can start and !join is ignored until you turn them back on."') + '</div>';
     // v49 the cup, and the FC 27 spins
     const C = d.cup; if (C) h += '<h3>PENALTY CUP</h3>' + (C.line ? '<div class="card"><span class="t">' + esc(C.name) + '</span><span>' + esc(C.line) + '</span></div>' : '') + (C.phase === 'idle' || C.phase === 'done' ? '<div class="g2">' + B('/control/cup-open', 'OPEN A CUP', 'bc') + (C.phase === 'done' ? B('/control/cup-show', 'SHOW BRACKET', 'bc') : B('/control/cup-test', 'TEST CUP', 'bc')) + '</div>' : C.phase === 'join' ? '<div class="g2">' + B('/control/cup-draw', 'MAKE THE DRAW', 'bc') + B('/control/cup-cancel', 'CANCEL CUP', 'bc', ' data-ask="Cancel the cup?"') + '</div>' : '<div class="g2">' + B('/control/cup-next', 'NEXT TIE NOW', 'bc') + B('/control/cup-show', 'SHOW BRACKET', 'bc') + B('/control/cup-pause', C.phase === 'paused' ? 'CARRY ON' : 'PAUSE CUP', 'bc') + B('/control/cup-delay?min=5', '+5 MIN', 'bc') + '</div>');
+    if (d.timed && d.timed.on) h += '<h3>TIMED POWER-UPS</h3>' + timedCard(d) + '<div class="g2">' + d.timed.defs.filter((x) => x.kind === 'timer').map((x) => B('/control/timed-start-' + encodeURIComponent(x.id), esc(x.name.toUpperCase()), 'bc')).join('') + '</div>';
     if (d.gspin) h += '<h3>FC 27 SPINS</h3>' + (d.gspin.formation ? '<p class="muted" style="margin:0 0 6px;font-size:12px">Playing: ' + esc(d.gspin.formation) + '</p>' : '') + '<div class="g2">' + B('/control/gspin-formation', 'FORMATION', 'bc') + B('/control/gspin-respin-formation', 'SPIN AGAIN', 'bc') + B('/control/gspin-position', 'POSITION', 'bc') + B('/control/gspin-respin-position', 'SPIN AGAIN', 'bc') + '</div>';
     const o = d.gamesOpts || {};
     h += '<label class="tog"><input type="checkbox" id="goMe"' + (o.letMePlay ? ' checked' : '') + '><span><b>Let me play.</b> When you type !join you\'re always in (and first in the draw).</span></label>' +

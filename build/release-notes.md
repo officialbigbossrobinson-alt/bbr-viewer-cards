@@ -1,8 +1,10 @@
-Version 58: Silver, Gold and Diamond draws with no tickets.
+Version 59: timed power-ups and draws by card level.
 
-- NEW: Tier giveaways can run on card level only, and that's now how they start. A Silver draw takes Silver cards and up, Gold takes Gold and up, Diamond takes Diamond and up. Chat types !enter, and anyone below the level is told kindly why.
-- The ticket way is still there: pick "Tickets" at the top of Giveaways > Tier giveaways. Nobody's tickets are lost.
-- FIXED: the last winner's panel could cover the next giveaway's opening card when you ran two in a row.
+- NEW: Timed power-ups. A viewer buys one, you get a few seconds to get ready, then a big countdown runs on stream. It comes with an Elden Ring set: Eyepatch, Blind, Lights out, No healing, No dodging, No lock-on, Bare fists, No armour, No summons, Chat picks my weapon, Controller upside down, Mercy and Double it. Change them or add your own.
+- They link by themselves from the reward's name on Twitch, like "Eyepatch for 5 minutes". Your FC 27 ones that count in games work as before.
+- NEW: Lights out turns your gaming monitor off and brings it back when the time is up. Choose the monitor and test it first on Game night > Timed power-ups.
+- NEW: Silver, Gold and Diamond draws with no tickets, by card level only. That's how Tier giveaways start now. Tickets are still there if you want them.
+- FIXED: the last winner's panel could cover the next giveaway's opening card.
 
 Version 57: update while you're live.
 

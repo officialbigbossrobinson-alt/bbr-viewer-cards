@@ -259,6 +259,7 @@
   .xsq{position:absolute;left:1460px;top:660px;width:420px;z-index:4;border-radius:14px;overflow:hidden;background:rgba(10,12,15,.9);border:2px solid #c8102e;font-family:'Barlow Condensed',sans-serif;color:#f2f5f7;transform-origin:0 0}
   .xsq .h{display:flex;justify-content:space-between;padding:4px 12px;background:#c8102e;font-size:19px;font-weight:800;letter-spacing:2px}
   .xsq .l{padding:6px 12px;font-size:19px;line-height:1.25}.xsq .l b{color:#f6d77a;letter-spacing:1px}
+  #stage.no-timed .tpw{display:none}
   #stage.no-squadSheet .xsq,#stage.no-squadSheet .xts{display:none}
   #stage.xpanic>*{visibility:hidden!important}
   #stage.no-rnPill .rnp,#stage.no-drones .rnd,#stage.no-raidTaunt .rnt,#stage.no-camFrames .cfx,#stage.no-giftAllTime .al-gift,#stage.no-giftAllTime .al-gm{display:none!important}
@@ -266,7 +267,7 @@
   let stage, show = {}, layout = {}, layEl, res = null, resEl = null, scores = [], scEl = null, scI = 0, scT = null, sg = null, sgEl = null, lastN = null;
   const TYPES = /^(motm|shame|replay|squad|squadsheet|redcard|bossrecord|bossturn|mvp|mvprace|chat|chatcfg|counters|counterHit|showcfg|layout|results|fulltime|scores|scoresPanel|subgoal|hype|gamebanner|featured|breaking)$/;
   const on = (k) => show[k] !== false;
-  const SEL = { bp: '.xbp', squadSheet: '.xsq', redCard: '.xred', mvpRace: '.xmr', chat: '.xchat', challenges: '.chw', rnPill: '.rnp', results: '.xr', scores: '.xs', subGoal: '.xg', nextTimer: '.nbt' };
+  const SEL = { timed: '.tpw', bp: '.xbp', squadSheet: '.xsq', redCard: '.xred', mvpRace: '.xmr', chat: '.xchat', challenges: '.chw', rnPill: '.rnp', results: '.xr', scores: '.xs', subGoal: '.xg', nextTimer: '.nbt' };
   function init(o) {
     stage = o.stage;
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);

@@ -608,6 +608,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
 /* v50 tier giveaways */
 #tdNow{grid-column:1/-1!important}.td-pitch{font-size:22px;font-weight:700;line-height:1.35;margin:4px 0 14px}.td-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.td-t{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-top:4px solid;border-radius:10px;padding:12px 14px}.td-t>b{font-size:17px}.td-t small{opacity:.75}.td-t input{width:100%;min-width:0}
 /* v49 cup + spins */
+.tm-go{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.tm-go button{min-height:56px;border-left:5px solid var(--c);text-align:left;line-height:1.2}.tm-go small{display:block;color:var(--muted);font-weight:400}.tm-cl{font-size:52px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.tm-d{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(150px,1.6fr) 86px 86px minmax(150px,1.6fr) 64px auto;gap:8px;align-items:end;padding:10px 0;border-top:1px solid var(--line2)}.tm-d label{margin:0;font-size:12px}.tm-d .tog{align-self:center}@media(max-width:1100px){.tm-d{grid-template-columns:1fr 1fr}}
 .td-mode{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:0 0 14px}.td-mode label{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border:2px solid var(--line2);border-radius:12px;cursor:pointer}.td-mode label:has(input:checked){border-color:#8A7BFF;background:rgba(124,155,255,.16)}.td-mode input{margin-top:4px;width:auto;min-height:0}.td-mode b{display:block;font-size:16px;color:var(--text)}.td-mode small{display:block;color:var(--muted);font-weight:400;line-height:1.35;margin-top:2px}.td-free [data-tkt]{display:none!important}
 .tg-box{position:relative}.tg-box input{width:100%;font-size:17px;min-height:46px}.tg-l{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:330px;overflow:auto;background:#1A2148;border:1px solid var(--line2);border-radius:12px;box-shadow:0 18px 40px rgba(2,4,20,.6)}.tg-l[hidden]{display:none}.tg-o{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 14px;cursor:pointer}.tg-o.on,.tg-o:hover{background:#2B3569}.tg-o small{color:var(--muted)}.tg-o em{font-style:normal;white-space:nowrap;font-weight:600}
 .tg-sel{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;max-height:220px;overflow:auto}.tg-sel span{display:inline-flex;align-items:center;gap:6px;background:#2B3569;border-radius:999px;padding:4px 4px 4px 14px;font-weight:600}.tg-sel button{min-height:28px;min-width:28px;padding:0;border-radius:999px}.tg-n{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.tg-n button{min-width:46px}.tg-n button.on{background:var(--ui);color:var(--ui-ink)}.tg-n input{width:84px}.tg-g{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
@@ -718,6 +719,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
     <button data-go="squad" data-grp="game" type="button">Matchday squad</button>
     <button data-go="redcard" data-grp="game" type="button">Red card rule</button>
     <button data-go="challenges" data-grp="game" type="button">Challenges</button>
+    <button data-go="timed" data-grp="game" type="button">Timed power-ups</button>
     <button data-go="gspin" data-grp="game" type="button">Formation &amp; position spin</button>
     <button data-go="ballon" data-grp="game" type="button">Ballon d'Or</button>
     <button data-go="battles" data-grp="battles" type="button">Battles</button>
@@ -2420,6 +2422,40 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
       <div id="cpHist"></div>
     </section>
 
+    <section data-tab="timed" class="card" id="tmNow">
+      <h2>Timed power-ups</h2>
+      <p class="help">A viewer buys one, you get a few seconds to get ready, then the countdown runs on stream. If more are bought they wait their turn, and buying the same one again adds time.</p>
+      <div id="tmRun"></div>
+      <h3>Start one yourself</h3>
+      <div id="tmGo" class="tm-go"></div>
+      <p class="state" id="tmMsg" role="status" aria-live="polite"></p>
+    </section>
+    <section data-tab="timed" class="card" id="tmMon">
+      <h2>Turn my gaming monitor off</h2>
+      <p class="help">For "Lights out". Viewers still see the game; you don't. It always comes back when the time is up, even if this app closes. The monitor must be plugged into this PC, even if you're watching a console on it.</p>
+      <div class="actions"><button type="button" class="primary" id="tmFind">Find my monitors</button></div>
+      <div id="tmList"></div>
+      <label for="tmHow">How</label><select id="tmHow"></select>
+      <div class="actions"><button type="button" id="tmTest">Test it for 8 seconds</button><button type="button" id="tmBack">Bring it back now</button></div>
+      <p class="state" id="tmMonMsg" role="status" aria-live="polite"></p>
+      <p class="help"><b>Test it before you go live.</b> If standby doesn't work, try "Make it dark", which also works while the monitor shows a console. The black window only works if the monitor is showing this PC. If it ever stays off, press the monitor's own power button.</p>
+    </section>
+    <section data-tab="timed" class="card wide" id="tmEdit">
+      <h2>Your timed power-ups</h2>
+      <p class="help">On Twitch, make a custom Power-up or channel point reward with one of the words below in its name, for example <b>Eyepatch for 5 minutes</b>. It links by itself, and a time in the name beats the time here. Names with "game" or "match" in them stay with the challenge tracker.</p>
+      <div id="tmDefs"></div>
+      <div class="actions"><input id="tmNew" maxlength="40" placeholder="Name of a new one, e.g. No map" aria-label="Name of a new one" style="flex:1 1 220px"><button type="button" class="primary" id="tmAdd">Add</button><button type="button" id="tmReset">Back to the ones it came with</button></div>
+      <p class="state" id="tmEMsg" role="status" aria-live="polite"></p>
+    </section>
+    <section data-tab="timed" class="card" id="tmSet">
+      <h2>Settings</h2>
+      <label class="tog"><input type="checkbox" data-tm="on"> <span>Timed power-ups on</span></label>
+      <label class="tog"><input type="checkbox" data-tm="wait"> <span>Wait for me to press Start (handy in the middle of a boss)</span></label>
+      <label class="tog"><input type="checkbox" data-tm="away"> <span>Pause by itself on Starting Soon, Be Right Back and other scenes without the overlay</span></label>
+      <label class="tog"><input type="checkbox" data-tm="chat"> <span>Chat messages</span></label>
+      <label class="tog"><input type="checkbox" data-tm="sounds"> <span>Sounds (last 10 seconds, start and finish)</span></label>
+      <p class="state" id="tmSMsg" role="status" aria-live="polite"></p>
+    </section>
     <section data-tab="gspin" class="card">
       <h2>Formation and position spin</h2>
       <p class="help">A viewer buys the Power-up, the wheel lands on one of FC 27's formations or positions, and you have to play it.</p>
@@ -3950,10 +3986,11 @@ async function loadRewards(d) {
         '<small style="color:' + (r.edited ? '#ffb020' : '#7dffb8') + '">' + esc(r.why) + '</small></div>' +
         (x.live ? '<span class="rw-live">ON SCREEN NOW · ' + esc(x.liveLeft) + '</span>' : '') + '</div>' +
       '<div class="rw-g">' +
-        fld('What it does', sel('action', [['challenge', 'Challenge'], ['camera', 'Camera effect'], ['alert', 'Alert only'], ['formation', 'Formation spin'], ['position', 'Position spin'], ['none', 'Nothing (Tangia plays it)']], r.action)) +
+        fld('What it does', sel('action', [['challenge', 'Challenge'], ['camera', 'Camera effect'], ['alert', 'Alert only'], ['formation', 'Formation spin'], ['position', 'Position spin'], ['timed', 'Timed power-up'], ['none', 'Nothing (Tangia plays it)']], r.action)) +
         (cam ? fld('Effect', '<select data-f="fx">' + camOpts(r.fx) + '</select>') : '') +
         (r.action !== 'none' ? fld('Name on screen', '<input data-f="name" value="' + esc(r.name || '') + '">', 'wide') : '') +
         (ch ? fld('How many', '<input data-f="amount" type="number" min="1" max="99" value="' + (r.amount || 1) + '">', 'sm') + fld('Of what', '<select data-f="unit">' + unitOpts(r.unit) + '</select>') + fld('Bought again', sel('again', [['add', 'Adds more'], ['new', 'New challenge']], r.again === 'new' ? 'new' : 'add')) : '') +
+        (r.action === 'timed' ? fld('Which one', '<select data-f="timed">' + (d.timed || []).map((t) => '<option value="' + esc(t.id) + '"' + (t.id === r.timed ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('') + '</select>') : '') +
         (cam ? fld('Seconds', '<input data-f="secs" type="number" min="1" max="300" value="' + (r.secs || '') + '" placeholder="default">', 'sm') : '') +
         (r.action !== 'none' ? fld('Colour', '<input data-f="color" type="color" value="' + esc(r.color || '#ffb020') + '">', 'sm') : '') +
         (r.action !== 'none' ? '<label class="rw-tog"><input data-f="show" type="checkbox"' + (r.show !== false ? ' checked' : '') + '> Show on screen</label>' : '') +
@@ -4608,6 +4645,39 @@ document.addEventListener('click', async (e) => {
 $('cpForm').addEventListener('change', (e) => { const k = e.target.dataset.cp; if (k) cpSave({ [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }); else if (e.target.id === 'cpCol') cpSave({ colour: e.target.value }); });
 $('cpColOff').onclick = () => cpSave({ colour: '' });
 setInterval(() => { if (document.querySelector('[data-tab="cup"]:not(.hide)')) loadCup(); }, 1500);
+
+// ---------- v59 timed power-ups + the gaming monitor ----------
+const TM = { d: null, goSig: '', edSig: '', mons: null };
+const tmLen = (s) => (s >= 60 ? Math.floor(s / 60) + ' min' : '') + (s % 60 ? (s >= 60 ? ' ' : '') + (s % 60) + ' s' : '');
+async function tmDo(b, where) { const r = await post('/api/timed', b).catch(() => ({ error: 'The app is restarting. Try again.' })); $(where || 'tmMsg').innerHTML = r.error ? err(r.error) : esc(r.msg || ''); if (r.settings) loadTm(r); return r; }
+async function loadTm(d) {
+  d = d || await fetch('/api/timed').then((x) => x.json()).catch(() => null); if (!d || !d.settings) return; TM.d = d; const S = d.settings, c = d.cur, act = document.activeElement, M = d.monitor;
+  const left = c ? Math.max(0, Math.ceil(c.paused ? c.left : ((c.endsAt || d.now) - d.now) / 1000)) : 0;
+  let h = !S.on ? '<p class="help">Switched off. Turn it on in the settings.</p>' : c && c.phase !== 'done' ? '<p style="margin:0"><b>' + esc(c.name) + '</b>' + (c.by.length ? ' from ' + esc(c.by.join(', ')) : '') + (c.paused ? ' · paused' : c.phase === 'ready' ? ' · get ready' : '') + '</p><div class="tm-cl">' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + '</div><div class="actions">' + (c.phase === 'ready' ? '<button class="primary" data-tma="go">I\'m ready, start now</button>' : '<button class="primary" data-tma="done">Finish</button>') + '<button data-tma="pause">' + (c.paused ? 'Carry on' : 'Pause') + '</button><button data-tma="add" data-s="60">+1 min</button><button data-tma="add" data-s="-60">-1 min</button><button data-tma="stop">Take it off</button></div>' : d.next.length ? '<div class="actions"><button class="primary" data-tma="go">Start ' + esc(d.next[0].name) + '</button></div>' : '<p class="help">Nothing is running.</p>';
+  if (d.next.length) h += '<p style="margin-bottom:4px"><b>Waiting</b></p><div class="gs-list">' + d.next.map((x) => '<span class="gs-tag">' + esc(x.name) + ' <small>' + tmLen(x.total) + (x.by.length ? ' from ' + esc(x.by.join(', ')) : '') + '</small> <button data-tmq="' + esc(x.id) + '" aria-label="Take ' + esc(x.name) + ' off the list">✕</button></span>').join('') + '</div>';
+  if ($('tmRun').innerHTML !== h) $('tmRun').innerHTML = h;
+  const go = d.defs.filter((x) => x.on && x.kind === 'timer').map((x) => '<button type="button" data-tms="' + esc(x.id) + '" style="--c:' + esc(x.color) + '"' + (x.monitor && !M.id ? ' disabled' : '') + '>' + esc(x.name) + '<small>' + (x.monitor && !M.id ? 'Choose your monitor first' : tmLen(x.secs)) + '</small></button>').join(''); if (TM.goSig !== go) { TM.goSig = go; $('tmGo').innerHTML = go; }
+  document.querySelectorAll('[data-tm]').forEach((e) => { e.checked = !!S[e.dataset.tm]; });
+  // the monitor
+  if (d.monitors) TM.mons = d.monitors; const L = TM.mons || (M.id ? [{ id: M.id, name: M.name, saved: true }] : []);
+  const ml = L.map((x, i) => '<label class="tog"><input type="radio" name="tmM" value="' + i + '"' + (x.id === M.id ? ' checked' : '') + '> <span><b>' + esc(x.name || 'Monitor ' + (i + 1)) + '</b>' + (x.saved ? '' : ' · ' + x.w + ' x ' + x.h + (x.primary ? ' · main screen' : '') + (x.ddc ? '' : ' · doesn\'t answer, so only the black window will work')) + '</span></label>').join(''); if ($('tmList').dataset.s !== ml) { $('tmList').dataset.s = ml; $('tmList').innerHTML = ml; }
+  if (!$('tmHow').options.length) $('tmHow').innerHTML = Object.entries(M.hows).map(([k, n]) => '<option value="' + k + '">' + esc(n) + '</option>').join(''); if (act !== $('tmHow')) $('tmHow').value = M.how; $('tmTest').disabled = !M.id; if (M.err) $('tmMonMsg').innerHTML = err(M.err);
+  // the list
+  const inEd = act && act.closest && act.closest('#tmDefs'), ed = d.defs.map((x) => { const f = (l, k, e) => '<label>' + l + e.replace('>', ' data-k="' + k + '">') + '</label>', T = x.kind === 'timer';
+    return '<div class="tm-d" data-tmd="' + esc(x.id) + '">' + f('Name', 'name', '<input maxlength="40" value="' + esc(x.name) + '">') + f('What it says', 'tell', '<input maxlength="60" value="' + esc(x.tell) + '">') + (T ? f('Seconds', 'secs', '<input type="number" min="5" max="3600" value="' + x.secs + '">') + f('Get ready', 'prep', '<input type="number" min="0" max="300" value="' + x.prep + '">') : '<span></span><span></span>') + f('Words in the reward\'s name', 'words', '<input maxlength="200" value="' + esc(x.words) + '">') + f('Colour', 'color', '<input type="color" value="' + esc(x.color) + '">') + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="tog"><input type="checkbox" data-k="on"' + (x.on ? ' checked' : '') + '> <span>On</span></label><button type="button" data-tmx="' + esc(x.id) + '" aria-label="Delete ' + esc(x.name) + '">Delete</button></div>' + (x.price ? '<small class="help" style="grid-column:1/-1;margin:0">Price idea: ' + esc(x.price) + '</small>' : '') + '</div>'; }).join('');
+  if (!inEd && TM.edSig !== ed) { TM.edSig = ed; $('tmDefs').innerHTML = ed; }
+}
+$('tmNow').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.tms) return tmDo({ action: 'start', id: b.dataset.tms }); if (b.dataset.tmq) return tmDo({ action: 'drop', id: b.dataset.tmq }); if (b.dataset.tma) tmDo({ action: b.dataset.tma, secs: b.dataset.s }); });
+$('tmFind').onclick = () => { $('tmMonMsg').textContent = 'Looking...'; tmDo({ action: 'mon-list' }, 'tmMonMsg'); };
+$('tmList').addEventListener('change', (e) => { const x = (TM.mons || [])[+e.target.value]; if (x) { e.target.blur(); tmDo({ monitor: { id: x.id, name: x.name || 'Monitor ' + (+e.target.value + 1), how: x.ddc ? $('tmHow').value : 'cover' } }, 'tmMonMsg'); } });
+$('tmHow').onchange = (e) => { const v = e.target.value; e.target.blur(); tmDo({ monitor: { how: v } }, 'tmMonMsg'); };
+$('tmTest').onclick = () => tmDo({ action: 'mon-test' }, 'tmMonMsg'); $('tmBack').onclick = () => tmDo({ action: 'mon-back' }, 'tmMonMsg');
+$('tmDefs').addEventListener('change', (e) => { const k = e.target.dataset.k, r = e.target.closest('[data-tmd]'); if (!k || !r) return; const v = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'number' ? +e.target.value : e.target.value; tmDo({ def: { id: r.dataset.tmd, [k]: v } }, 'tmEMsg'); });
+$('tmDefs').addEventListener('click', async (e) => { const b = e.target.closest('[data-tmx]'); if (b && await ask('Delete this timed power-up?')) tmDo({ action: 'del', id: b.dataset.tmx }, 'tmEMsg'); });
+$('tmAdd').onclick = async () => { const r = await tmDo({ def: { name: $('tmNew').value } }, 'tmEMsg'); if (!r.error) $('tmNew').value = ''; };
+$('tmReset').onclick = async () => { if (await ask('Go back to the ones it came with? Your own ones and changes are removed.')) tmDo({ action: 'reset' }, 'tmEMsg'); };
+$('tmSet').addEventListener('change', (e) => { const k = e.target.dataset.tm; if (k) tmDo({ settings: { [k]: e.target.checked } }, 'tmSMsg'); });
+setInterval(() => { if (document.querySelector('[data-tab="timed"]:not(.hide)')) loadTm(); }, 1000);
 
 // ---------- v49 formation + position spin ----------
 const GS = { d: null };
@@ -5296,6 +5366,7 @@ function showTab(t) {
   if (t === 'penlook') loadPl();
   if (t === 'tdraw') loadTd();
   if (t === 'gspin') loadGs();
+  if (t === 'timed') loadTm();
   if (t === 'onscreen') { loadChatCfg(); loadGfx(); }
   if (t === 'settings') loadBots(); if (t === 'settings') loadGate();
   if (t === 'extras') loadExtras();

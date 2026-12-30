@@ -10,3 +10,5 @@ Run both before every release. `tests/lib.js` has the helpers.
 `node tests/v57-update.js`: the update window while live (asks once, then installs).
 
 `node tests/v58-level.js`: giveaways by card level without tickets, every draw against every card.
+
+`node tests/v59-timed.js`: timed power-ups and the gaming monitor (a pretend one: the real script in tools/monitor.ps1 only runs on Windows).
