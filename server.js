@@ -18,7 +18,7 @@ const TU = require('./lib/tuning');
 const { OBS } = require('./lib/obs');
 const { Diag } = require('./lib/diag');
 const { BSN, BSN_IMAGES, normTokens, fillStory, LEFTOVER_RE } = require('./lib/bsn');
-const APP_VERSION = '57';
+const APP_VERSION = '58';
 const ARCX = require('./lib/arc');
 const RLX = require('./lib/race');
 const BTX = require('./lib/battle');
@@ -1604,7 +1604,7 @@ function stopAllGames() {
 }
 function dockState() {
   const st = { bp: (() => { try { const b = bp.state(); return { on: b.on, sys: b.sys, dia: b.dia, level: b.level, color: b.color }; } catch (e) { return null; } })(), starting: ST.on ? { running: ST.running, left: stLeft(), ended: ST.ended, here: ST.arrivals.size, held: sceneHeld ? heldList.length : 0 } : null, live: isLive(), liveSince: liveSince || null, viewers: viewerCache.n, results: results.line(), queen: raidNight.state(), boss: battle.status(), red: redActive ? { player: redActive.player || '', kind: redActive.kind, ban: redActive.ban, players: redActive.player ? [] : redPlayers().slice(0, 40) } : false, chat: showOn('chat'), panic: !!cfg.panic, battle: battle.phase, next: nextInfo() };
-  try { const T = tdraw.st, s0 = tdraw.S(); st.tdraw = { on: s0.on, phase: T.phase, tier: T.tier, name: require('./lib/tierdraw').NAME[T.tier] || '', prize: T.prize, count: tdraw.count(), prizes: s0.prizes, wheel: spin.st.from === 'tdraw' ? spin.st.phase : null, picked: spin.st.winner ? spin.st.winner.display : '' }; } catch (e) { /* ignore */ }
+  try { const T = tdraw.st, s0 = tdraw.S(); st.tdraw = { on: s0.on, free: T.phase === 'idle' || T.phase === 'done' ? !s0.needTicket : !!T.free, phase: T.phase, tier: T.tier, name: require('./lib/tierdraw').NAME[T.tier] || '', prize: T.prize, count: tdraw.count(), prizes: s0.prizes, wheel: spin.st.from === 'tdraw' ? spin.st.phase : null, picked: spin.st.winner ? spin.st.winner.display : '' }; } catch (e) { /* ignore */ }
   try { const v = cup.view(), t = v.cur ? cup.tie(v.cur.id) : v.next, vs = t ? v.E[t.a].n + ' v ' + v.E[t.b].n : ''; st.cup = { phase: v.phase, name: v.name, line: v.phase === 'join' ? v.count + ' in so far' : v.phase === 'done' ? (v.E[v.champion] || {}).n + ' won it' : cup.active() ? (v.phase === 'paused' ? 'Paused. ' : v.cur ? 'On now: ' : 'Next: ') + vs : '' }; st.gspin = { formation: gameSpin.D().formation.pick || null }; } catch (e) { /* ignore */ }
   try { st.counters = counters.all().list.map((c) => ({ name: c.name, tonight: c.tonight })); } catch (e) { /* ignore */ }
   try { st.squad = squadDock(); } catch (e) { /* ignore */ }
@@ -2251,7 +2251,7 @@ async function systemCheck(o) {
       BT.MODES.shootout.timing = saveT;
       try { const r = BT.simulateRace([{ display: 'a', ovr: 60, stats: {} }, { display: 'b', ovr: 50, stats: {} }, { display: 'c', ovr: 70, stats: {} }], [0, 2, 0], BT.raceSetup({ game: 'ATS' })); B(r && r.order ? 'ok' : 'bad', 'Truck race', r && r.order ? 'finished, winner #' + (r.order[0] + 1) : 'no result'); } catch (e) { B('bad', 'Truck race', 'crashed: ' + e.message); }
       try { const G = require('./lib/gamespin'); B(G.FORMATIONS.length === 29 && G.FORMATIONS.every((f) => G.dots(f).length === 11) && ['formation', 'position'].every((k) => gameSpin.pool(k, 'x').on.length > 0) ? 'ok' : 'bad', 'Formation and position spin', G.FORMATIONS.length + ' formations, ' + G.POSITIONS.length + ' positions'); } catch (e) { B('bad', 'Formation and position spin', e.message); }
-      try { const x = tdraw.state(); B(x && x.explain.steps.length === 3 ? 'ok' : 'bad', 'Tier giveaways', x.settings.on ? 'on: ' + x.holders.filter((h) => h.t > 0).length + ' people hold a ticket' : 'off'); } catch (e) { B('bad', 'Tier giveaways', e.message); }
+      try { const x = tdraw.state(); B(x && x.explain.steps.length === 3 ? 'ok' : 'bad', 'Tier giveaways', x.settings.on ? !x.settings.needTicket ? 'on: card level only, no tickets' : 'on: ' + x.holders.filter((h) => h.t > 0).length + ' people hold a ticket' : 'off'); } catch (e) { B('bad', 'Tier giveaways', e.message); }
       try { const v = cup.view(); B(v && v.phase ? 'ok' : 'bad', 'Penalty cup', v.phase === 'idle' ? 'ready to open' : v.phase); } catch (e) { B('bad', 'Penalty cup', e.message); }
       try { const ARC = require('./lib/arc'); const q = new ARC.QueenRaid([{ display: 'a', ovr: 60, stats: {} }, { display: 'b', ovr: 55, stats: {} }], [0, 0]); B(q ? 'ok' : 'bad', 'Queen raid', 'starts fine'); } catch (e) { B('bad', 'Queen raid', 'crashed: ' + e.message); }
       B('ok', 'Battle timer', cfg.battlesEnabled === false ? 'battles switched off' : cfg.battlesPaused ? 'paused' : 'next in ' + Math.round(nextInMs() / 60000) + ' min of stream time');
@@ -2873,7 +2873,7 @@ async function onChat(platform, e, test) {
       giveaway: 'Giveaways every Thursday, The Big One on the last Thursday. Follow + type !enter for a free entry, !enter 5 adds extra entries with tickets. Winner has 10 minutes to type !claim. No purchase needed.'
     };
     if (!GA_ON()) { delete BITS.tickets; delete BITS.giveaway; }
-    if (tdraw.S().on) BITS.tickets = BITS.giveaway = tdraw.pitch() + ' Your first one is free. Type !ticket.';
+    if (tdraw.S().on) BITS.tickets = BITS.giveaway = tdraw.pitch() + (tdraw.S().needTicket ? ' Your first one is free. Type !ticket.' : ' Silver cards can enter Silver and below, Gold can enter Gold and below, and so on. !card shows yours.');
     const key = /\bcup\b|knockout|tourn/.test(topic) ? 'cup' : /card|stat|tier|link/.test(topic) ? 'card' : /battle|game|shoot|race|raid|queen/.test(topic) ? 'battles' : /ticket/.test(topic) ? 'tickets' : /give|draw|prize|comp|enter|win/.test(topic) ? 'giveaway' : null;
     const link = cfg.rulesUrl ? ' Full rules: ' + cfg.rulesUrl : '';
     say(platform, '@' + (e.display || e.login) + ' ' + (key && BITS[key] ? BITS[key] : GA_ON() ? 'Commands: !card !top !link !join !tickets !pot !giveaway !enter !claim. Type !rules card / battles / tickets / giveaway for a quick explainer.' : 'Commands: !card !top !link !here !join. Type !rules card, !rules battles' + (tdraw.S().on ? ' or !rules giveaway' : '') + ' for a quick explainer.') + link);

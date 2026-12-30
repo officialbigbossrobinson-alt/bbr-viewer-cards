@@ -36,13 +36,13 @@ window.TIERDRAW = (function () {
     const a = st, on = a && a.phase === 'open' && a.strip && !el && !spinning;
     if (!on) { if (strip) { strip.remove(); strip = null; } return; }
     if (!strip) { strip = document.createElement('div'); strip.className = 'tds'; (stage || document.body).appendChild(strip); } col(strip, a);
-    const p = a.prize.length > 34 ? a.prize.slice(0, 33) + '…' : a.prize, h = '<b>' + esc(a.tierName) + ' giveaway</b><span>' + esc(p) + ' · type <em>!ticket</em> · ' + a.count + ' in · <em>' + mmss(a.endsAt - now()) + '</em></span>'; if (strip.innerHTML !== h) strip.innerHTML = h;
+    const p = a.prize.length > 34 ? a.prize.slice(0, 33) + '…' : a.prize, h = '<b>' + esc(a.tierName) + ' giveaway</b><span>' + (a.free ? esc(a.who) + ' · ' : '') + esc(p) + ' · type <em>' + esc(a.word || '!ticket') + '</em> · ' + a.count + ' in · <em>' + mmss(a.endsAt - now()) + '</em></span>'; if (strip.innerHTML !== h) strip.innerHTML = h;
   }
   setInterval(() => { try { bar(); } catch (e) { /* ignore */ } }, 500);
   function event(a) {
     addCss(); skew = (a.now || Date.now()) - Date.now(); st = a; const f = a.fx;
-    if (f === 'open') { show(a, '<div class="k">' + esc(a.tierName) + ' giveaway</div><div class="p">' + esc(a.prize) + '</div><div class="w">For ' + esc(a.who) + '</div><div class="go">' + TK + 'Type !ticket to enter</div><div class="n">No ticket? Watch ' + a.streams + ' stream' + (a.streams === 1 ? '' : 's') + ' to get one.</div>', 14000); snd('fanfare'); }
-    else if (f === 'how') { show(a, '<h2>How to win a giveaway</h2><div class="s">' + a.steps.map((x, i) => '<div><b>' + (i + 1) + '</b><span>' + esc(x) + '</span></div>').join('') + '</div><div class="n">Your first ticket is free. Your card never drops.</div>', 20000); snd('whoosh'); }
+    if (f === 'open') { show(a, '<div class="k">' + esc(a.tierName) + ' giveaway</div><div class="p">' + esc(a.prize) + '</div><div class="w">For ' + esc(a.who) + '</div><div class="go">' + (a.free ? '' : TK) + 'Type ' + esc(a.word || '!ticket') + ' to enter</div><div class="n">' + (a.free ? 'Free to enter. Type !card to see your level.' : 'No ticket? Watch ' + a.streams + ' stream' + (a.streams === 1 ? '' : 's') + ' to get one.') + '</div>', 14000); snd('fanfare'); }
+    else if (f === 'how') { show(a, '<h2>How to win a giveaway</h2><div class="s">' + a.steps.map((x, i) => '<div><b>' + (i + 1) + '</b><span>' + esc(x) + '</span></div>').join('') + '</div><div class="n">' + (a.free ? 'Higher cards can enter the lower giveaways too.' : 'Your first ticket is free. Your card never drops.') + '</div>', 20000); snd('whoosh'); }
     else if (f === 'closed') { show(a, '<div class="k">' + esc(a.tierName) + ' giveaway</div><div class="p">Entries closed</div><div class="w">' + a.count + (a.count === 1 ? ' person is' : ' people are') + ' in for ' + esc(a.prize) + '</div>', 3600); snd('whistle'); }
     else if (f === 'done' && a.count > 1 && a.lucky) setTimeout(() => { if (st && st.phase === 'done' && !el) show(st, '<div class="k">' + esc(st.tierName) + ' giveaway</div><h2>Didn’t win this time?</h2><div class="w" style="margin-top:16px">Your card is safe, and your next ticket counts double.</div>', 8000); }, 21000);
     else if (f === 'hide') fade();

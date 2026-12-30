@@ -1,7 +1,7 @@
 const { post, get, ctl, sleep, ev, emit, chat, ok, until, sse, done } = require('./lib');
 const T = '/api/tierdraw';
 (async () => {
-  const S = sse(); await sleep(400);
+  const S = sse(); await sleep(400); await post(T, { settings: { needTicket: true } });   // v58: this suite is the ticket way
   // everything the app says in chat is kept here
   await ev(`(() => { global.said = []; const a = tdraw.say, b = tdraw.sayAll; tdraw.say = (p, m) => { said.push(m); a(p, m); }; tdraw.sayAll = (m) => { said.push(m); b(m); }; const c = spin.say; spin.say = (p, m) => { said.push(m); c(p, m); }; tdraw.once = (k, ms, f) => f(); return 1; })()`);
   const said = (re, ms) => until(async () => (await ev('said')).find((m) => re.test(m)), ms || 5000); const clear = () => ev('said.length = 0, 1');

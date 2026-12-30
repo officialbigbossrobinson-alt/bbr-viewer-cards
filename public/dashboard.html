@@ -608,6 +608,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
 /* v50 tier giveaways */
 #tdNow{grid-column:1/-1!important}.td-pitch{font-size:22px;font-weight:700;line-height:1.35;margin:4px 0 14px}.td-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.td-t{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-top:4px solid;border-radius:10px;padding:12px 14px}.td-t>b{font-size:17px}.td-t small{opacity:.75}.td-t input{width:100%;min-width:0}
 /* v49 cup + spins */
+.td-mode{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:0 0 14px}.td-mode label{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border:2px solid var(--line2);border-radius:12px;cursor:pointer}.td-mode label:has(input:checked){border-color:#8A7BFF;background:rgba(124,155,255,.16)}.td-mode input{margin-top:4px;width:auto;min-height:0}.td-mode b{display:block;font-size:16px;color:var(--text)}.td-mode small{display:block;color:var(--muted);font-weight:400;line-height:1.35;margin-top:2px}.td-free [data-tkt]{display:none!important}
 .tg-box{position:relative}.tg-box input{width:100%;font-size:17px;min-height:46px}.tg-l{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:330px;overflow:auto;background:#1A2148;border:1px solid var(--line2);border-radius:12px;box-shadow:0 18px 40px rgba(2,4,20,.6)}.tg-l[hidden]{display:none}.tg-o{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 14px;cursor:pointer}.tg-o.on,.tg-o:hover{background:#2B3569}.tg-o small{color:var(--muted)}.tg-o em{font-style:normal;white-space:nowrap;font-weight:600}
 .tg-sel{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;max-height:220px;overflow:auto}.tg-sel span{display:inline-flex;align-items:center;gap:6px;background:#2B3569;border-radius:999px;padding:4px 4px 4px 14px;font-weight:600}.tg-sel button{min-height:28px;min-width:28px;padding:0;border-radius:999px}.tg-n{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.tg-n button{min-width:46px}.tg-n button.on{background:var(--ui);color:var(--ui-ink)}.tg-n input{width:84px}.tg-g{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
 .gs-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;margin:8px 0}.gs-tag{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 12px;border:1px solid var(--line);border-radius:8px}.gs-tag button{margin-left:auto;padding:2px 9px}
@@ -993,12 +994,16 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
 
     <section data-tab="tdraw" class="card" id="tdNow">
       <h2>Tier giveaways</h2>
+      <div class="td-mode" role="radiogroup" aria-label="How people get in">
+        <label><input type="radio" name="tdMode" value="free"> <span><b>Card level only</b><small>No tickets. A Silver draw is for Silver cards and up, Gold for Gold and up. Chat types !enter.</small></span></label>
+        <label><input type="radio" name="tdMode" value="ticket"> <span><b>Tickets</b><small>People earn tickets by watching, and use one to enter with !ticket.</small></span></label>
+      </div>
       <p class="td-pitch" id="tdPitch"></p>
       <div id="tdOff"></div>
       <div id="tdRun"></div>
       <p class="state" id="tdMsg" role="status" aria-live="polite"></p>
     </section>
-    <section data-tab="tdraw" class="card" id="tdGive">
+    <section data-tab="tdraw" class="card" id="tdGive" data-tkt>
       <h2>Give tickets</h2>
       <label for="tgQ">Find a viewer</label>
       <div class="tg-box"><input id="tgQ" type="search" autocomplete="off" placeholder="Start typing a name" role="combobox" aria-expanded="false" aria-controls="tgL" aria-autocomplete="list"><div id="tgL" class="tg-l" role="listbox" hidden></div></div>
@@ -1013,31 +1018,31 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
     </section>
     <section data-tab="tdraw" class="card">
       <h2>Explaining it to chat</h2>
-      <p class="help">The one line above is all most people need. Chat can type <b>!rules giveaway</b> to get it, and <b>!ticket</b> always tells them what they have.</p>
+      <p class="help">The one line above is all most people need. Chat can type <b>!rules giveaway</b> to get it, and <b id="tdW">!ticket</b> always tells them where they stand.</p>
       <div class="actions"><button type="button" class="primary" id="tdHow">Show how it works on stream (20 s)</button><button type="button" id="tdCopy">Copy the text for your Twitch panel</button></div>
       <textarea id="tdPanel" rows="8" readonly aria-label="Text for your panel" style="width:100%"></textarea>
     </section>
     <section data-tab="tdraw" class="card" id="tdForm">
       <h2>Settings</h2>
       <div class="cc-grid">
-        <label>Streams to watch for a ticket <input data-td="streams" type="number" min="1" max="50"></label>
+        <label data-tkt>Streams to watch for a ticket <input data-td="streams" type="number" min="1" max="50"></label>
         <label>Entries stay open (minutes) <input data-td="mins" type="number" min="1" max="60"></label>
-        <label>Most tickets someone can hold <input data-td="max" type="number" min="1" max="50"></label>
-        <label>Saved tickets to enter Diamond without the card (0 = not allowed) <input data-td="saveDiamond" type="number" min="0" max="20"></label>
-        <label>Saved tickets to enter Legend without the card (0 = not allowed) <input data-td="saveLegend" type="number" min="0" max="20"></label>
+        <label data-tkt>Most tickets someone can hold <input data-td="max" type="number" min="1" max="50"></label>
+        <label data-tkt>Saved tickets to enter Diamond without the card (0 = not allowed) <input data-td="saveDiamond" type="number" min="0" max="20"></label>
+        <label data-tkt>Saved tickets to enter Legend without the card (0 = not allowed) <input data-td="saveLegend" type="number" min="0" max="20"></label>
       </div>
-      <p class="help">Keep the saved-ticket way in switched on. It's the free way into the two draws that people who never spend are unlikely to reach.</p>
+      <p class="help" data-tkt>Keep the saved-ticket way in switched on. It's the free way into the two draws that people who never spend are unlikely to reach.</p>
       <label class="tog"><input type="checkbox" data-td="on"> <span>Tier giveaways on</span></label>
-      <label class="tog"><input type="checkbox" data-td="lucky"> <span>Didn't win = next ticket counts double</span></label>
-      <label class="tog"><input type="checkbox" data-td="above"> <span>Higher tiers can enter lower giveaways too (Gold and up, Silver and up...)</span></label>
+      <label class="tog" data-tkt><input type="checkbox" data-td="lucky"> <span>Didn't win = next ticket counts double</span></label>
+      <label class="tog" data-tkt><input type="checkbox" data-td="above"> <span>Higher tiers can enter lower giveaways too (Gold and up, Silver and up...)</span></label>
       <label class="tog"><input type="checkbox" data-td="autoSpin"> <span>Spin the wheel by itself when entries close</span></label>
       <label class="tog"><input type="checkbox" data-td="chat"> <span>Chat messages</span></label>
-      <label class="tog"><input type="checkbox" data-td="tellNew"> <span>Tell people in chat when they earn a ticket</span></label>
+      <label class="tog" data-tkt><input type="checkbox" data-td="tellNew"> <span>Tell people in chat when they earn a ticket</span></label>
       <label class="tog"><input type="checkbox" data-td="strip"> <span>Small strip on stream while entries are open</span></label>
       <p class="help">The wheel's length, music and time to claim are on the <a href="#" data-goto="sgw">Giveaway list</a> page.</p>
       <p class="state" id="tdSaved" role="status" aria-live="polite"></p>
     </section>
-    <section data-tab="tdraw" class="card">
+    <section data-tab="tdraw" class="card" data-tkt>
       <h2>Who has tickets</h2>
       <input id="tdFind" placeholder="Find a viewer" aria-label="Find a viewer">
       <p class="state" id="tdHMsg" role="status" aria-live="polite"></p>
@@ -4502,15 +4507,16 @@ $('tgGo').onclick = () => tgSend(1); $('tgTake').onclick = () => tgSend(-1); $('
 function tgLog(d) { const G = d.gifts || [], h = G.map((g, i) => '<div class="tg-g"><span><b>' + (g.n > 0 ? '+' : '') + g.n + '</b> ' + esc(g.names.join(', ')) + (g.count > g.names.length ? ' and ' + (g.count - g.names.length) + ' more' : '') + ' <small>' + new Date(g.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</small></span>' + (i ? '' : '<button type="button" data-tgu>Undo</button>') + '</div>').join(''); if ($('tgLog').dataset.h !== h) { $('tgLog').dataset.h = h; $('tgLog').innerHTML = h; } }
 async function loadTd(d) {
   d = d || await fetch('/api/tierdraw').then((x) => x.json()).catch(() => null); if (!d || !d.settings) return; TDR.d = d; const S = d.settings, act = document.activeElement;
+  document.body.classList.toggle('td-free', !S.needTicket); $('tdW').textContent = S.needTicket ? '!ticket' : '!enter'; document.querySelectorAll('[name="tdMode"]').forEach((e) => { e.checked = (e.value === 'ticket') === S.needTicket; e.disabled = d.phase === 'open' || d.phase === 'closed'; });
   $('tdPitch').textContent = d.explain.pitch; $('tdPanel').value = d.explain.panel;
   document.querySelectorAll('[data-td]').forEach((e) => { if (e === act) return; const v = S[e.dataset.td]; if (e.type === 'checkbox') e.checked = !!v; else e.value = v; });
   const off = d.blocked ? '<p class="help">The older ticket and prize pot system is switched on. Only one can run, so chat never has two kinds of ticket.</p><button class="primary" id="tdTake">Use tier giveaways instead</button>' : S.on ? '' : '<p class="help">Switched off. Turn it on in the settings below.</p>'; if ($('tdOff').innerHTML !== off) $('tdOff').innerHTML = off;
   let h = ''; const left = (t) => { const s = Math.max(0, Math.round((t - (d.now || Date.now())) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   if (!S.on) h = ''; else if (d.phase === 'idle' || d.phase === 'done') {
-    h = (d.phase === 'done' ? '<p><b>' + esc(d.winner) + ' won ' + esc(d.prize) + '.</b></p>' : '') + '<div class="td-grid">' + d.tiers.map((t) => '<div class="td-t" style="border-top-color:' + TD_COL[t] + '"><b>' + d.names[t] + '</b><label>Prize <input data-tdp="' + t + '" maxlength="60" value="' + esc(S.prizes[t]) + '" placeholder="Type the prize"></label><small>' + d.can[t] + (d.can[t] === 1 ? ' person' : ' people') + ' could enter now</small><button class="primary" data-tdo="' + t + '">Open ' + d.names[t] + '</button></div>').join('') + '</div><div class="actions"><button data-tda="test">Test with made-up names</button></div>';
+    h = (d.phase === 'done' ? '<p><b>' + esc(d.winner) + ' won ' + esc(d.prize) + '.</b></p>' : '') + '<div class="td-grid">' + d.tiers.map((t) => '<div class="td-t" style="border-top-color:' + TD_COL[t] + '"><b>' + d.names[t] + '</b><label>Prize <input data-tdp="' + t + '" maxlength="60" value="' + esc(S.prizes[t]) + '" placeholder="Type the prize"></label><small>' + (S.needTicket ? '' : (t === 'bronze' ? 'Everyone with a card' : d.names[t] + (t === 'legend' ? ' cards' : ' cards and up')) + '<br>') + d.can[t] + (d.can[t] === 1 ? ' person' : ' people') + ' could enter now</small><button class="primary" data-tdo="' + t + '">Open ' + d.names[t] + '</button></div>').join('') + '</div><div class="actions"><button data-tda="test">Test with made-up names</button></div>';
   } else {
     h = '<p><b>' + d.names[d.tier] + ' giveaway: ' + esc(d.prize) + '</b>' + (d.test ? ' (test)' : '') + '<br>' + (d.phase === 'open' ? 'Entries are open, ' + left(d.endsAt) + ' left.' : d.wheel === 'spin' ? 'The wheel is spinning.' : d.wheel === 'claim' ? '<b>' + esc(d.picked) + '</b> was picked. Waiting for !claim.' : 'Entries are closed.') + ' ' + d.entries.length + ' in.</p><div class="actions">' +
-      (d.phase === 'open' ? '<button class="primary" data-tda="draw">Close and draw now</button>' : d.wheel === 'claim' ? '<button class="primary" data-tda="claim">Mark as claimed</button><button data-tda="skip">Not claimed</button>' : d.wheel === 'spin' ? '' : '<button class="primary" data-tda="draw">Spin the wheel</button>') + '<button data-tda="cancel">Cancel and give tickets back</button></div><div class="gs-list">' + d.entries.map((x) => '<span class="gs-tag"' + (x.out ? ' style="opacity:.5"' : '') + '>' + esc(x.display) + (x.lucky ? ' <small>counts double</small>' : '') + (x.fresh ? ' <small>new here</small>' : '') + (x.out ? ' <small>didn\'t claim</small>' : d.phase === 'open' ? ' <button data-tdr="' + esc(x.key) + '" aria-label="Take ' + esc(x.display) + ' out">✕</button>' : '') + '</span>').join('') + '</div>';
+      (d.phase === 'open' ? '<button class="primary" data-tda="draw">Close and draw now</button>' : d.wheel === 'claim' ? '<button class="primary" data-tda="claim">Mark as claimed</button><button data-tda="skip">Not claimed</button>' : d.wheel === 'spin' ? '' : '<button class="primary" data-tda="draw">Spin the wheel</button>') + '<button data-tda="cancel">' + (d.free ? 'Cancel' : 'Cancel and give tickets back') + '</button></div><div class="gs-list">' + d.entries.map((x) => '<span class="gs-tag"' + (x.out ? ' style="opacity:.5"' : '') + '>' + esc(x.display) + (x.lucky ? ' <small>counts double</small>' : '') + (x.fresh ? ' <small>new here</small>' : '') + (x.out ? ' <small>didn\'t claim</small>' : d.phase === 'open' ? ' <button data-tdr="' + esc(x.key) + '" aria-label="Take ' + esc(x.display) + ' out">✕</button>' : '') + '</span>').join('') + '</div>';
   }
   if (h !== TDR.sig && !(act && act.dataset && act.dataset.tdp)) { TDR.sig = h; $('tdRun').innerHTML = h; }
   if (!(act && act.dataset && act.dataset.tdj) && (!$('tdFind').value.trim() || TDR.holdAt !== JSON.stringify(d.gifts))) { TDR.holdAt = JSON.stringify(d.gifts); tdHold(); }
@@ -4521,10 +4527,10 @@ $('tdNow').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return; if (b.id === 'tdTake') return tdDo({ takeOver: true });
   if (b.dataset.tdo) { const t = b.dataset.tdo; return tdDo({ action: 'open', tier: t, prize: document.querySelector('[data-tdp="' + t + '"]').value }); }
   if (b.dataset.tdr) return tdDo({ action: 'remove', key: b.dataset.tdr });
-  if (b.dataset.tda === 'cancel' && !TDR.d.test && !await ask('Cancel this giveaway? Everyone gets their ticket back.')) return;
+  if (b.dataset.tda === 'cancel' && !TDR.d.test && !await ask(TDR.d.free ? 'Cancel this giveaway?' : 'Cancel this giveaway? Everyone gets their ticket back.')) return;
   if (b.dataset.tda) tdDo({ action: b.dataset.tda });
 });
-$('tdNow').addEventListener('change', (e) => { const t = e.target.dataset.tdp; if (t) { const v = e.target.value; tdDo({ settings: { prizes: { [t]: v } } }); } });
+$('tdNow').addEventListener('change', (e) => { if (e.target.name === 'tdMode') return void tdDo({ settings: { needTicket: e.target.value === 'ticket' } }); const t = e.target.dataset.tdp; if (t) { const v = e.target.value; tdDo({ settings: { prizes: { [t]: v } } }); } });
 $('tdForm').addEventListener('change', (e) => { const k = e.target.dataset.td; if (!k) return; const v = e.target.type === 'checkbox' ? e.target.checked : +e.target.value; e.target.blur(); tdDo({ settings: { [k]: v } }, 'tdSaved'); });
 $('tdHold').addEventListener('click', (e) => { const b = e.target.closest('[data-tdj]'); if (b) { b.blur(); tdDo({ action: 'adjust', key: b.dataset.tdj, n: +b.dataset.n }, 'tdHMsg').then(tdHold); } });
 $('tdFind').oninput = tdHold; $('tdHow').onclick = () => tdDo({ action: 'how' });

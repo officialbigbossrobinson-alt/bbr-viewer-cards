@@ -2,6 +2,7 @@
 const { chromium } = require('playwright'), T = '/api/tierdraw';
 const { B, get, post, ctl, ev, emit, chat, sleep, ok, until, sse, done } = require('./lib');
 (async () => {
+  await post(T, { settings: { needTicket: true } });   // v58: this suite is the ticket way
   const S = sse(), key = {}, t = (n) => ev(`(store.data.viewers['${key[n]}'].td || {}).t`), said = (re) => until(() => ev(`(global.__say || []).some((m) => ${re}.test(m))`), 2500), clear = () => ev('(global.__say = [], 1)');
   await ev("(() => { if (!global.__hook) { global.__hook = 1; const f = tdraw.say; tdraw.say = (p, m) => { (global.__say = global.__say || []).push(p + ' ' + m); return f(p, m); }; } return 1; })()");
   await ev(`(() => { for (let i = 0; i < 1900; i++) { const { v } = store.upsert('twitch', 'bulk' + i, 'Bulk' + i); S.migrate(v); v.followedAt = 1; v.td = { t: 3, s: 0, best: 0 }; } return 1; })()`);

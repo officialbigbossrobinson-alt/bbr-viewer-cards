@@ -8,3 +8,5 @@ Run both before every release. `tests/lib.js` has the helpers.
 `node tests/v56-tickets.js`: giving and taking giveaway tickets by hand, with 1,900 viewers.
 
 `node tests/v57-update.js`: the update window while live (asks once, then installs).
+
+`node tests/v58-level.js`: giveaways by card level without tickets, every draw against every card.
