@@ -2,7 +2,8 @@
 // It owns the players, ball and cameras; penalty.js keeps the scoreboard, cards and chat bars on top.
 window.PEN3D = (function () {
   'use strict';
-  let cfg = { on: false, replays: true, cams: true, lightClassic: true, credit: true, preload: true, quality: 'balanced', tod: 'random' }, light = false;
+  let cfg = { on: false, replays: true, cams: true, lightClassic: true, credit: true, preload: true, quality: 'balanced', tod: 'random', newKicks: true, liveCam: 'taker' }, light = false;
+  let broken = false, still = null, fkSpot = null;   // the new kick action (kicks3d.js); falls back to the old one if it ever fails
   let look = { ref: true, banners: true, crowd: 'loud', sound: true, lightning: true, boards: null }, cond = null, stormT = null, skyEl = null;
   function setLook(c) { look = Object.assign(look, c || {}); if (window.G3 && G3.ready() && G3.mounted()) { G3.boards(null, look.boards); } }
   // v51: rain and snow have their own skies
@@ -13,7 +14,10 @@ window.PEN3D = (function () {
   const M = () => G3.M;
   const now = () => performance.now();
   // old penalty-scene units (goal 746 wide, spot 1100 out) -> stadium units
-  const toW = (x, y, z) => { const P = G3.P; return [P.cx - x * P.k, y * P.k, P.gz - z * P.k]; };
+  const toW = (x, y, z) => { const P = G3.P; if (fkSpot && z > 900) { const q = spotW(); return [q[0] - x * P.k, y * P.k, q[2] - (z - 1100) * P.k]; } return [P.cx - x * P.k, y * P.k, P.gz - z * P.k]; };
+  const spotW = () => [G3.P.cx - fkSpot.x / 0.09, 1.15, G3.P.gz - fkSpot.z / 0.09];
+  const fresh = (fk) => !!(window.KICKS && !broken && (cfg.newKicks !== false || fk));
+  const LIVE = { taker: 'tv', ball: 'boot', goal: 'net' };
   const ZONE = { TL: [-262, 190], TM: [0, 196], TR: [262, 190], ML: [-262, 118], MM: [0, 112], MR: [262, 118], BL: [-262, 42], BM: [0, 36], BR: [262, 42], WL: [-560, 150], WR: [560, 150], OVER: [40, 330], OVERL: [-230, 335], OVERR: [230, 335], STAY: [0, 0] };
 
   function config(c) {
@@ -37,7 +41,7 @@ window.PEN3D = (function () {
     return ['day', 'golden', 'dusk', 'night'][Math.floor(Math.random() * 4)];
   }
   const usable = () => !!(cfg.on && window.G3 && G3.ready() && !(light && cfg.lightClassic));
-  function status() { return { on: cfg.on, ready: !!(window.G3 && G3.ready()), error: window.G3 ? G3.error() : 'not loaded', light, use: usable(), stats: window.G3 ? G3.stats() : null }; }
+  function status() { return { on: cfg.on, ready: !!(window.G3 && G3.ready()), error: window.G3 ? G3.error() : 'not loaded', light, use: usable(), kicks: !!(cfg.newKicks && window.KICKS && !broken), stats: window.G3 ? G3.stats() : null }; }
 
   // ---------- kits ----------
   function pickKits(a) {
@@ -50,7 +54,7 @@ window.PEN3D = (function () {
 
   // ---------- scene ----------
   function build(r, a) {
-    root = r; a0 = a; kits = pickKits(a); cur = null;
+    root = r; a0 = a; kits = pickKits(a); cur = null; still = null; fkSpot = null; G3.FX.on = false;
     G3.quality(cfg.quality); G3.action(false);
     if (!G3.mount(root, 1560, 660)) return false;
     G3.boards(a.accent || '#3dff9a', look.boards);
@@ -138,6 +142,8 @@ window.PEN3D = (function () {
   // the shootout itself: shooter on the spot, keeper on the line, everyone else waiting
   function aim(a) {
     if (!G3.mounted()) return;
+    if (fresh(a.fk)) { try { return aim2(a); } catch (e) { broken = true; console.error('new kick action off:', e); } }
+    still = null; fkSpot = null; G3.FX.on = false;
     clearPlayers();
     const P = G3.P, s = a.s, sh = a.shooter || (a.fighters ? a.fighters[s] : null) || (a0.fighters || [])[s] || {};
     const name = a0.boss && s === 1 ? 'BOSS' : shortName(sh.display);
@@ -278,6 +284,7 @@ window.PEN3D = (function () {
   // live kick + camera work + replay. onArrive() is called when the ball gets there (penalty.js updates the scoreboard)
   function kick(k, onArrive) {
     if (!G3.mounted()) { onArrive(); return; }
+    if (fresh(k.fk)) { try { return kick2(k, onArrive); } catch (e) { broken = true; G3.FX.on = false; console.error('new kick action off:', e); aim({ s: k.s, foot: k.foot }); } }
     const p = plan(k), t0 = now(), P = G3.P; let arrived = false, rp = null;
     G3.action(true); roar(0.15);
     cur = p;
@@ -323,8 +330,62 @@ window.PEN3D = (function () {
     void P;
     return p;
   }
-  function lock(dir, zone) { if (zonesEl) zonesEl.querySelectorAll('.zone').forEach((z) => { const on = zone ? z.dataset.z === zone : z.dataset.d === dir; z.style.background = on ? 'rgba(61,255,154,.3)' : 'transparent'; }); }
-  function end() { clearTimeout(warmT); clearTimeout(stormT); clearTimeout(roar.t); skyEl = null; if (window.SFX && SFX.ambience) SFX.ambience(null); frameJobs = []; cur = null; tags = []; zonesEl = null; root = null; if (window.G3) G3.unmount(); }
+  // ---------- the new kick action (kicks3d.js) ----------
+  function aim2(a) {
+    clearPlayers(); KICKS.setup(tod, cfg.quality);
+    const P = G3.P, s = a.s, sh = a.shooter || (a.fighters ? a.fighters[s] : null) || (a0.fighters || [])[s] || {}, lf = (a.foot || sh.foot) === 'L', o = 1 - s;
+    fkSpot = a.fk && a.spot ? a.spot : null; still = KICKS.still({ spot: fkSpot, left: lf }); still.a = a;
+    const q = still.p0;
+    G3.player('T', { kit: kits[s] || kits[0], name: a0.boss && s === 1 ? 'BOSS' : shortName(sh.display), num: sh.ovr || '', mirror: lf });
+    const kf = a.vs ? (a0.fighters || [])[o] : null, k = G3.player('K', { kit: s ? 'keeper2' : 'keeper', name: kf ? shortName(kf.display) : '', num: kf ? kf.ovr || '' : '', mirror: false });
+    if (kf) tag(k, String(kf.display).replace(/[&<>"]/g, '').slice(0, 14), sideColor(o));
+    // free kicks: the other player stands in the wall with three team-mates
+    (still.wall || []).forEach((m, i) => { const f = i === 1 ? (a0.fighters || [])[o] : null; G3.player('W' + i, { kit: kits[o] || kits[1], name: f ? shortName(f.display) : '', num: f ? f.ovr || '' : [5, 0, 6, 8][i] }); });
+    const wait = [];
+    if (fkSpot) { /* nobody else near the ball */ }
+    else if (a.teams && a.teams.sides) a.teams.sides.slice(0, 3).forEach((sd, si) => (sd.players || []).forEach((p, pi) => { if (!(si === s && a.teams.shooter && a.teams.shooter.idx === pi)) wait.push([si, p]); }));
+    else if (!a.vs) (a0.fighters || []).forEach((f, i) => { if (i !== s) wait.push([i, { display: a0.boss && i === 1 ? 'BOSS' : f.display, ovr: f.ovr }]); });
+    const cnt = [0, 0, 0];
+    wait.slice(0, 11).forEach(([si], n) => { const j = cnt[si]++, sx = si === 1 ? -1 : 1, far = si === 2 ? 24 : 0, pl = G3.player('B' + n, { kit: kits[si] || kits[0], pos: [P.cx + sx * (46 + far + j * 6), P.spotZ - 30 - (j % 2) * 5 - far], yaw: sx > 0 ? -35 : 35 }); pl.bg = true; G3.setAnim(pl, 'idle', Math.random() * 4, true); pl.t0 = pl.a.t; });
+    officials(false); if (fkSpot) { const r = G3.players().get('REF'); if (r) { const d = fkSpot.x < 0 ? 1 : -1; r.pos = [q[0] - d * 50, q[2] + 44]; r.yaw = -d * 60; } }
+    roar(a.sd ? 0.75 : CROWD[look.crowd] || 0.3);
+    const t1 = now(), p = still, T0 = -(p.lead + 1); p.shift = 0;
+    frameJobs.push((tt) => { const dt = (tt - t1) / 1000; G3.players().forEach((pl) => { if (pl.a.loop && pl.t0 != null) pl.a.t = pl.t0 + dt; }); });
+    const job = (tt) => { if (still !== p || cur) return; p.shift = (tt - t1) / 1000; KICKS.apply(p, T0); }; job.kick = true; frameJobs.push(job);
+    KICKS.netReset(); KICKS.apply(p, T0); G3.action(false);
+    G3.cam(KICKS.cam(p, cfg.liveCam === 'ball' ? 'boot' : 'tv', -9), cur ? 0 : 1400); cur = null;
+    if (zonesEl) { zonesEl.style.opacity = fkSpot && a.pickBy !== 'spot' ? 0 : 1; zonesEl.querySelectorAll('.zone').forEach((z) => { z.style.background = 'transparent'; }); }
+  }
+  function kick2(k, onArrive) {
+    if (!still) aim2({ s: k.s, fk: k.fk, spot: k.spot, pickBy: k.pickBy, foot: k.foot, fighters: a0.fighters });
+    const p = KICKS.fromKick(k, { spot: k.fk ? k.spot : null, blow: cond ? cond.blow : 0 }), wait = still, goal = k.result === 'goal';
+    const T0 = -(p.lead + 0.25), wasT = -(wait.lead + 1) + wait.shift; p.shift = wasT - T0;   // pick up everyone's waiting animation where it was
+    p.C = -T0 * 1000; p.A = (p.arr - T0) * 1000; p.goal = goal;
+    const t0 = now(), live = LIVE[cfg.liveCam] || 'tv'; let arrived = false, rp = null;
+    G3.action(true); roar(0.15); cur = p; KICKS.netReset(); if (zonesEl) zonesEl.style.opacity = 0;
+    let shown = T0;
+    const job = (t) => {
+      if (cur !== p) return;
+      if (rp) { shown = rp.from + (t - rp.t0) / 1000 * rp.speed; if (shown >= rp.to && !rp.done) { rp.done = true; rp.bug.remove(); rp.speed = 1; rp.from = shown; rp.t0 = t; G3.camFollow(() => KICKS.cam(p, 'tv', 9)); } }
+      else shown = T0 + (t - t0) / 1000;
+      KICKS.apply(p, shown);
+      if (!arrived && shown >= p.arr) { arrived = true; if (goal) roar(1, 5000); else roar(k.result === 'save' || k.result === 'block' ? 0.6 : 0.3, 2500); try { onArrive(p); } catch (e) { console.error(e); } }
+    };
+    job.kick = true; frameJobs = frameJobs.filter((f) => !f.kick); frameJobs.push(job);
+    G3.camFollow(() => KICKS.cam(p, live, shown));
+    if (cfg.cams) setTimeout(() => { if (cur !== p || rp) return; G3.camFollow(() => KICKS.cam(p, goal ? 'taker' : k.result === 'block' ? 'wall' : 'side', shown)); }, p.A + 750);
+    if (cfg.replays) setTimeout(() => {
+      if (cur !== p || !root) return;
+      const ang = k.result === 'block' ? 'wall' : goal ? (live === 'net' ? 'boot' : 'net') : k.result === 'miss' && live !== 'net' ? 'net' : 'side', sp = 0.55;
+      const bug = document.createElement('div'); bug.className = 'g3-replay'; bug.style.cssText = 'position:absolute;left:24px;top:96px;z-index:5;display:flex;gap:8px;align-items:center;font:800 24px \'Barlow Condensed\',sans-serif;letter-spacing:2px;pointer-events:none';
+      bug.innerHTML = '<span style="background:#ff3d5a;color:#fff;padding:4px 12px">● REPLAY</span><span style="background:rgba(6,18,51,.9);color:#ffd23f;padding:4px 12px">' + { net: 'BEHIND THE GOAL', boot: 'BALL LEVEL', side: 'KEEPER CAM', wall: 'WALL CAM' }[ang] + '</span>'; root.appendChild(bug);
+      const fl = document.createElement('div'); fl.style.cssText = 'position:absolute;inset:0;background:#fff;z-index:4;pointer-events:none'; root.appendChild(fl); fl.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 450 }).onfinish = () => fl.remove();
+      rp = { from: k.pan ? -0.2 : -0.35, to: p.arr + 0.85, t0: now(), speed: sp, bug }; G3.camFollow(() => KICKS.cam(p, ang, shown));
+    }, p.A + (cfg.cams ? 2300 : 1700));
+    return p;
+  }
+  function lock(dir, zone) { if (zonesEl && zonesEl.style.opacity !== '0') zonesEl.querySelectorAll('.zone').forEach((z) => { const on = zone ? z.dataset.z === zone : z.dataset.d === dir; z.style.background = on ? 'rgba(61,255,154,.3)' : 'transparent'; }); }
+  function end() { still = null; fkSpot = null; if (window.G3 && G3.FX) G3.FX.on = false; clearTimeout(warmT); clearTimeout(stormT); clearTimeout(roar.t); skyEl = null; if (window.SFX && SFX.ambience) SFX.ambience(null); frameJobs = []; cur = null; tags = []; zonesEl = null; root = null; if (window.G3) G3.unmount(); }
   // a stand-in for the CSS scene object penalty.js uses for crowd effects
   function shim() {
     return {
