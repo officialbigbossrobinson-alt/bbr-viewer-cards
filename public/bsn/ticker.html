@@ -575,7 +575,10 @@
     let rumoursSinceScores = 0;
     let leagueIndex = 0;
 
+    let CLUB = [], clubIndex = randInt(0, 99), sinceClub = 3;   // v61: your club's real stats, after every 4 items (a random start, because the ticker reloads after each new headline)
     function nextItem() {
+      if (CLUB.length && sinceClub >= 4) { sinceClub = 0; const c = CLUB[clubIndex++ % CLUB.length]; return itemHTML(c[0], c[1]); }
+      sinceClub++;
       if (rumoursSinceScores >= RUMOURS_BETWEEN_SCORES && scoreGroups.length) {
         rumoursSinceScores = 0;
         return scoreGroups[leagueIndex++ % scoreGroups.length];
@@ -623,6 +626,7 @@
         if (Array.isArray(c.suitors) && c.suitors.length) SUITORS = c.suitors;
         if (Array.isArray(c.fees) && c.fees.length) FEES = c.fees;
         if (Array.isArray(c.pinned)) PINNED = c.pinned;
+        CLUB = Array.isArray(c.club) ? c.club : [];
         if (Array.isArray(c.templates) && c.templates.length) TEMPLATES = c.templates;
         if (Array.isArray(c.leagues)) LEAGUES = c.leagues;
         if (c.ticker) {

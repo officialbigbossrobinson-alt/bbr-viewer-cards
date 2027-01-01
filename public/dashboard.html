@@ -2426,7 +2426,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
 
     <section data-tab="eaclubs" class="card">
       <h2>Real club stats</h2>
-      <p class="help">Gets your club's matches and squad from EA by itself. Viewers type <b>!ea</b> and their EA name, then their card shows their real games, goals, assists and rating. Chat: <b>!clubstats</b> for your own, <b>!clubstats NAME</b> for anyone in the club.</p>
+      <p class="help">Gets your club's matches and squad from EA by itself. Viewers type <b>!ea</b> and their EA name, then their card shows their real games, goals, assists and rating. Chat: <b>!clubstats</b> for your own, <b>!clubstats NAME</b> for anyone in the club. Subscribers' own stats show on screen too. You and your mods can put anyone's on screen.</p>
       <div class="actions"><button class="primary" id="eaCheck">Get the latest now</button><span class="state" id="eaMsg" role="status"></span></div>
       <div id="eaClubs"></div>
       <div class="actions"><input id="eaFind" placeholder="Club name in game, or its ID" aria-label="Find a club" style="width:260px"><button id="eaFindBtn">Find club</button></div>
@@ -2450,6 +2450,8 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
       <div class="actions"><label>Most points from one match <input type="number" id="eaMax" min="0" max="5" style="width:70px"></label></div>
       <p class="help">These share the daily limit with battle points, so regulars can't run away with it.</p>
       <label class="tog"><input type="checkbox" data-ea="chat"> Tell chat who got points</label>
+      <label class="tog"><input type="checkbox" data-ea="ticker"> Put the club stats in the scrolling ticker</label>
+      <label class="tog"><input type="checkbox" data-ea="subsOnly"> !clubstats: only subscribers get their stats on screen (everyone gets them in chat)</label>
     </section>
     <section data-tab="eaclubs" class="card wide">
       <h2>Players</h2>
@@ -4251,7 +4253,7 @@ $('lbCsv').onclick = () => { const d = LBS.d; if (!d) return; const csv = 'rank,
 // ======== v19: on screen, layout, results, extras, Move, Tangia, calculator ========
 const OS_GROUPS = [
   ['Cards', [['checkinCards', 'Check-ins show their card levelling up', 'Mini cards with the stat that went up (+1 STK etc.)'], ['cardFacts', 'Facts strip on cards', 'Best two numbers, streak, "member since" and playstyle'], ['cardFlip', 'Cards flip to show the back on !card', 'The player file: watch time, bits, battles...'], ['cardProfile', '!card shows the wide player profile', 'Card + stat shape + numbers'], ['crown', 'First chatter wears a crown', 'First person to chat each stream'], ['subBand', 'Sub band across cards'], ['giftAllTime', 'All-time gifted + rank on gift alerts'], ['rewardNames', 'Show who redeemed channel points', 'Off = nobody\'s name on screen for channel points']]],
-  ['Boxes on screen', [['chat', 'Chat overlay (Twitch + Kick + YouTube)', 'Settings below'], ['squadSheet', 'Matchday squad box + team sheet'], ['mvpRace', 'Race for MVP (top 3 live)'], ['challenges', 'Challenge tracker'], ['nextTimer', 'Next battle countdown'], ['results', 'Team results box'], ['resultsCard', 'Full-time card after a result'], ['scores', 'Live score bug (real football)'], ['scoresPanel', 'Scores round-up every 10 minutes', 'You can also show it any time from the Live desk'], ['subGoal', 'Sub goal bar']]],
+  ['Boxes on screen', [['chat', 'Chat overlay (Twitch + Kick + YouTube)', 'Settings below'], ['squadSheet', 'Matchday squad box + team sheet'], ['clubPanel', 'Real club stats panel', 'From !clubstats or Show on stream'], ['mvpRace', 'Race for MVP (top 3 live)'], ['challenges', 'Challenge tracker'], ['nextTimer', 'Next battle countdown'], ['results', 'Team results box'], ['resultsCard', 'Full-time card after a result'], ['scores', 'Live score bug (real football)'], ['scoresPanel', 'Scores round-up every 10 minutes', 'You can also show it any time from the Live desk'], ['subGoal', 'Sub goal bar']]],
   ['Moments', [['mvpReveal', 'Viewer of the Stream reveal'], ['redCard', 'Red card rule'], ['hype', 'Hype meter', '3 alerts in a minute = glowing border for 30 seconds'], ['gameBanner', '"Now playing" banner when your category changes'], ['featured', 'Featured chat messages'], ['breaking', 'BREAKING news banner'], ['camFrames', 'Camera effect frames (WANTED etc.)'], ['predictions', 'Twitch Predictions on shootouts', 'Affiliates and partners only']]]
 ];
 const OS = { d: null };

@@ -18,7 +18,7 @@ const TU = require('./lib/tuning');
 const { OBS } = require('./lib/obs');
 const { Diag } = require('./lib/diag');
 const { BSN, BSN_IMAGES, normTokens, fillStory, LEFTOVER_RE } = require('./lib/bsn');
-const APP_VERSION = '60';
+const APP_VERSION = '61';
 const ARCX = require('./lib/arc');
 const RLX = require('./lib/race');
 const BTX = require('./lib/battle');
@@ -1345,7 +1345,7 @@ function bsnTicker() { push(bsnTickerEv()); }
 
 // ======================= v19: on-screen switches, layout, results, scores, stories, extras =======================
 // every thing the app puts on screen can be switched off (Battle screen > On screen)
-var SHOW_DEF = { bp: 1, bossRecord: 1, chat: 0, mvpReveal: 1, mvpRace: 0, redCard: 1, squadSheet: 1, counters: 1, checkinCards: 1, cardFacts: 1, cardFlip: 1, cardProfile: 1, rewardNames: 0, rnPill: 1, results: 1, resultsCard: 1, scores: 1, scoresPanel: 0, subGoal: 0,
+var SHOW_DEF = { bp: 1, bossRecord: 1, chat: 0, mvpReveal: 1, mvpRace: 0, redCard: 1, squadSheet: 1, clubPanel: 1, counters: 1, checkinCards: 1, cardFacts: 1, cardFlip: 1, cardProfile: 1, rewardNames: 0, rnPill: 1, results: 1, resultsCard: 1, scores: 1, scoresPanel: 0, subGoal: 0,
   hype: 1, crown: 1, gameBanner: 1, featured: 1, camFrames: 1, timed: 1, giftAllTime: 1, subBand: 1, breaking: 1, predictions: 0, raidTaunt: 1, drones: 1 };
 function showOn(k) { const s = cfg.show || {}; return s[k] != null ? !!s[k] : !!(SHOW_DEF || {})[k]; }
 function showState() { return { type: 'showcfg', show: Object.fromEntries(Object.keys(SHOW_DEF).map((k) => [k, showOn(k)])), panic: !!cfg.panic }; }
@@ -1395,6 +1395,7 @@ const SWITCHES = [
   showSw('hype', 'middle', 'Hype glow', 'Glowing border after 3 alerts in a minute'),
   showSw('mvpReveal', 'middle', 'Viewer of the Stream reveal', 'End of the night'),
   showSw('resultsCard', 'middle', 'Full-time card', 'After each result'),
+  showSw('clubPanel', 'middle', 'Real club stats panel', 'A player\'s EA stats, from !clubstats or Show on stream'),
   showSw('scoresPanel', 'middle', 'Scores round-up', 'Every 10 minutes'),
   showSw('redCard', 'middle', 'Red card rule', ''),
   showSw('camFrames', 'middle', 'Camera effect frames', 'WANTED and the rest'),
@@ -1995,7 +1996,7 @@ function storyPins() {
   }
   return out;
 }
-{ const tc = bsn.tickerConfig.bind(bsn); bsn.tickerConfig = () => { const c = tc(); c.pinned = (c.pinned || []).concat(storyPins()); return c; }; }
+{ const tc = bsn.tickerConfig.bind(bsn); bsn.tickerConfig = () => { const c = tc(); c.pinned = (c.pinned || []).concat(storyPins()); try { c.club = eaClubs ? eaClubs.tickerItems() : []; } catch (e) { c.club = []; } return c; }; }
 function addStory(o) {
   const st = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), cat: String(o.cat || 'Dressing room').slice(0, 24), text: String(o.text || '').trim().slice(0, 140), freq: o.freq === 'often' ? 'often' : 'loop', keep: o.keep === 'forever' ? 'forever' : 'stream',
     no: (store.data.meta && store.data.meta.streamNo) || 0, at: Date.now(), by: o.by || null, pending: !!o.pending };
@@ -2959,7 +2960,9 @@ async function onChat(platform, e, test) {
     if (q) { const o = store.all().find((x) => x.ea && x.ea.ok && [x.login, x.display].some((n) => EAX.key(n) === EAX.key(q))); if (o) q = o.ea.name; } else q = v.ea && v.ea.ok ? v.ea.name : '';
     if (!q) return say(platform, '@' + v.display + (v.eaAsk || v.ea ? ' your EA name is waiting for the Boss to OK it.' : ' link your EA name first: type !ea and your EA name.'));
     const line = eaClubs.line(q); say(platform, line ? '@' + v.display + ' ' + line : '@' + v.display + ' no Pro Clubs stats for "' + q.slice(0, 30) + '" in our club.');
-    if (line && !onCooldown('!clubstats-screen', 25000)) push(eaClubs.screen(q));
+    // v61: everyone gets the reply in chat. On screen: a subscriber's own stats, or anyone the Boss or a mod asks for
+    const boss = v.isBroadcaster || v.isMod, sub = !!S.subInfo(v, R, Date.now()) || (e.badges || []).some((x) => /sub|founder|member/i.test(x)), own = !!(v.ea && v.ea.ok && EAX.key(v.ea.name) === EAX.key(q));
+    if (line && (boss || !eaClubs.S().subsOnly || (sub && own)) && showOn('clubPanel') && !onCooldown('!clubstats-screen', 15000)) push(eaClubs.screen(q));
   } else if (cmd === '!ea' && eaClubs.S().on) {
     if (onCooldown('!ea-' + v.key, 8000)) return;
     const r = eaClubs.claim(v, parts.slice(1).join(' ').replace(/^@/, '')); say(platform, '@' + v.display + ' ' + (r.error ? r.error + '.' : r.done ? 'you\'re linked to ' + r.name + '. Your card shows your real Pro Clubs stats now.' : r.name + ' is waiting for the Boss to OK it.'));
@@ -4219,7 +4222,14 @@ const server = http.createServer(async (req, res) => {
         if (b.check) r = await eaClubs.check(true);
         if (b.link) r = eaClubs.link(who(b.link.key), b.link.name);
         if (b.answer) r = eaClubs.answer(who(b.answer.key), !!b.answer.yes);
-        if (b.show) { const a = eaClubs.screen(b.show); if (a) push(a); else r = { error: 'No stats for that player' }; }
+        if (b.show) {
+          const a = eaClubs.screen(b.show);
+          if (!a) r = { error: 'No stats for that player' };
+          else if (cfg.panic) r = { error: 'Not shown: PANIC is on, so everything is hidden' };
+          else if (!showOn('clubPanel')) r = { error: 'Not shown: "Real club stats panel" is off in Screen switches' };
+          else if (!overlaysOpen()) r = { error: 'Not shown: the BBR overlay isn\'t open in OBS' };
+          else push(a);
+        }
       } catch (e) { r = { error: e.message }; }
       return send(res, 200, Object.assign({}, eaClubs.state(), r));
     }

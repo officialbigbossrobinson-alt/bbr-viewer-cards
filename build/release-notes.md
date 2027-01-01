@@ -1,3 +1,11 @@
+Version 61: club stats on screen, in the ticker and in chat.
+
+- FIXED: the Real club stats panel didn't show in OBS when the squad box was switched off, for example after the Game only or Just chatting preset. It has its own switch now: Screen switches > Real club stats panel.
+- FIXED: Show on stream said a player was on stream even when nothing was showing. It now tells you why.
+- NEW: your club's real stats in the scrolling ticker: your record, top scorer, most assists, best rating, then each player in turn.
+- NEW: !clubstats answers everyone in chat, and a subscriber's own stats also pop up on screen. You and your mods can put anyone's on screen with !clubstats NAME.
+- Both new parts have a switch on Game night > Real club stats.
+
 Version 60: real Pro Clubs stats, monthly draw, your gaming PC's monitor, and the cup camera fixed.
 
 - NEW: Real club stats (Game night > Real club stats). The app gets TheDiamondDogs' matches and squad straight from EA, with nothing else to run.

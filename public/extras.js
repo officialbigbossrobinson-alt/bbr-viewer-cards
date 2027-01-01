@@ -263,7 +263,7 @@
   .xsq .h{display:flex;justify-content:space-between;padding:4px 12px;background:#c8102e;font-size:19px;font-weight:800;letter-spacing:2px}
   .xsq .l{padding:6px 12px;font-size:19px;line-height:1.25}.xsq .l b{color:#f6d77a;letter-spacing:1px}
   #stage.no-timed .tpw{display:none}
-  #stage.no-squadSheet .xsq,#stage.no-squadSheet .xts{display:none}
+  #stage.no-squadSheet .xsq,#stage.no-squadSheet .xts,#stage.no-clubPanel .xea{display:none}
   #stage.xpanic>*{visibility:hidden!important}
   #stage.no-rnPill .rnp,#stage.no-drones .rnd,#stage.no-raidTaunt .rnt,#stage.no-camFrames .cfx,#stage.no-giftAllTime .al-gift,#stage.no-giftAllTime .al-gm{display:none!important}
   `;
@@ -655,7 +655,7 @@
   }
   // ---------- v60 a player's real Pro Clubs stats ----------
   function eaStats(a) {
-    if (!on('squadSheet')) return;
+    if (!on('clubPanel')) return;
     document.querySelectorAll('.xea').forEach((x) => x.remove());
     const el = document.createElement('div'); el.className = 'xea';
     el.innerHTML = '<div class="h"><small>' + esc(a.club) + (a.pos ? ' · ' + esc(a.pos) : '') + ' · ' + (a.src === 'season' ? 'this season' : 'saved matches') + '</small><b>' + esc(a.viewer || a.name) + '</b>' + (a.viewer && a.viewer.toLowerCase() !== a.name.toLowerCase() ? '<span>' + esc(a.name) + '</span>' : '') + '</div><div class="g">' + a.rows.map((r) => '<div><b>' + esc(r[1]) + '</b><small>' + esc(r[0]) + '</small></div>').join('') + '</div>';
