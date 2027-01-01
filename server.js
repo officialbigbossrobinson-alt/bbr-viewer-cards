@@ -924,7 +924,8 @@ const RULES_LINES = {
 function screenState() {
   const S = screenSettings(), o = obs.settings();
   const active = battle.phase !== 'idle' && battle.phase !== 'join';
-  const show = active && (o.on || S.withoutObs) && !battle.tm;   // the team shootout uses the top of the screen for its line-ups
+  // v60: with the corner move on, only draw it once OBS has really moved the scene. Otherwise its hole shows a zoomed-in slice of the game with no camera
+  const show = active && !battle.tm && (o.on ? !!obs.cornered || move.replacesCorner() : !!S.withoutObs);   // the team shootout uses the top of the screen for its line-ups
   // a Tangia / Streamlabs source that isn't full screen tells us exactly where it plays; otherwise use the zone set on the page
   const zones = [];
   if (S.alerts.on) for (const k of Object.keys(S.alerts.zones)) {
@@ -2642,6 +2643,8 @@ function bsnCheck() { const S = bsn.S(); if (!S.on) return []; const st = bsn.pu
 let obsLayer = null;
 setInterval(async () => { try { obsLayer = obs.ready ? await obs.layerCheck(screenSettings().cards.camera) : null; } catch (e) { /* OBS busy */ } }, 60000).unref();
 let lastPhase = 'idle';
+obs.wantCorner = () => battle.phase !== 'idle' && battle.phase !== 'join' && !move.replacesCorner();
+obs.onCorner = () => pushScreen();
 setInterval(() => {
   const ph = battle.phase;
   if (ph === lastPhase) return;
@@ -2651,7 +2654,8 @@ setInterval(() => {
   const S = obs.settings();
   if (!S.on) return;
   // the arena appears at the matchup, and goes away when the battle ends
-  if (was === 'join' && ph !== 'idle') { move.fire('battleStart'); if (!move.replacesCorner()) obs.toCorner().catch((e) => { obs.error = e.message; }); }
+  // v60: cup ties go straight from idle to the matchup, with no joining, so idle counts as well
+  if ((was === 'join' || was === 'idle') && ph !== 'idle' && ph !== 'join') { move.fire('battleStart'); if (!move.replacesCorner()) obs.toCorner().catch((e) => { obs.error = e.message; }); }
   if (ph === 'idle' && was !== 'join') setTimeout(() => { if (battle.phase === 'idle') { move.fire('battleEnd'); if (!move.replacesCorner()) obs.restore().catch((e) => { obs.error = e.message; }); } }, 400);
 }, 300);
 
