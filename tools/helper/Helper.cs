@@ -174,7 +174,7 @@ class Engine {
   void Poll() {
     while (!Stop) {
       if (Conf.Key == "" || Conf.Hosts.Count == 0) { Thread.Sleep(300); continue; }
-      if (mons == null) try { mons = Screens.List(); } catch { mons = new object[0]; }
+      if (mons == null) try { mons = Screens.List(); } catch (Exception e) { mons = new object[0]; Say(Is, "Couldn't read the monitors: " + e.Message); }
       var L2 = new List<string>(); if (host != null) L2.Add(host); L2.AddRange(Conf.Hosts.ToArray().Where(x => x != host)); bool ok = false;
       foreach (var h in L2) { if (Stop) return; try { ok = Ask(h, false); break; } catch (WebException e) { var r = e.Response as HttpWebResponse; if (r != null && r.StatusCode == HttpStatusCode.Forbidden) { Net = "key"; break; } } catch { } }
       if (!ok) Thread.Sleep(1000);
