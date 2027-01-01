@@ -607,6 +607,7 @@ body.arranging #groups [data-group],body.arranging #tabs [data-go].show{cursor:g
 .ea-warn{border:1px solid #ffb020;background:rgba(255,176,32,.08);border-radius:8px;padding:10px 12px;margin-top:10px}
 /* v50 tier giveaways */
 #tdNow{grid-column:1/-1!important}.td-pitch{font-size:22px;font-weight:700;line-height:1.35;margin:4px 0 14px}.td-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.td-t{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-top:4px solid;border-radius:10px;padding:12px 14px}.td-t>b{font-size:17px}.td-t small{opacity:.75}.td-t input{width:100%;min-width:0}
+.mw-st{display:flex;flex-wrap:wrap;gap:10px 34px;margin:0 0 16px}.mw-st b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.mw-st span{color:var(--muted);font-size:14px}.mw-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 12px}.mw-row label{margin:0}.mw-row input[type=number]{width:90px}#mwHold{max-height:460px;overflow:auto}#mwHold td{vertical-align:middle}#mwHold small{color:var(--muted)}#mwHold td button{min-width:44px}.mw-five{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;margin:8px 0 14px}.mw-five input{width:100%;min-width:0}
 /* v49 cup + spins */
 .tm-go{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.tm-go button{min-height:56px;border-left:5px solid var(--c);text-align:left;line-height:1.2}.tm-go small{display:block;color:var(--muted);font-weight:400}.tm-cl{font-size:52px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.tm-d{display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(150px,1.6fr) 86px 86px minmax(150px,1.6fr) 64px auto;gap:8px;align-items:end;padding:10px 0;border-top:1px solid var(--line2)}.tm-d label{margin:0;font-size:12px}.tm-d .tog{align-self:center}@media(max-width:1100px){.tm-d{grid-template-columns:1fr 1fr}}
 .td-mode{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:0 0 14px}.td-mode label{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border:2px solid var(--line2);border-radius:12px;cursor:pointer}.td-mode label:has(input:checked){border-color:#8A7BFF;background:rgba(124,155,255,.16)}.td-mode input{margin-top:4px;width:auto;min-height:0}.td-mode b{display:block;font-size:16px;color:var(--text)}.td-mode small{display:block;color:var(--muted);font-weight:400;line-height:1.35;margin-top:2px}.td-free [data-tkt]{display:none!important}
@@ -710,6 +711,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
     <button data-go="calc" data-grp="viewers" type="button">Card calculator</button>
     <button data-go="stats" data-grp="viewers" type="button">Stream stats</button>
     <button data-go="tdraw" data-grp="giveaways" type="button">Tier giveaways</button>
+    <button data-go="mdraw" data-grp="giveaways" type="button">Monthly draw</button>
     <button data-go="sgw" data-grp="giveaways" type="button">Giveaway list</button>
     <button data-go="gmeter" data-grp="giveaways" type="button">Giveaway meter</button>
     <button data-go="giveaways" data-grp="giveaways" class="ga-only" type="button">Giveaways</button>
@@ -1053,6 +1055,92 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
     <section data-tab="tdraw" class="card">
       <h2>Past winners</h2>
       <div id="tdHist"></div>
+    </section>
+
+    <section data-tab="mdraw" class="card wide" id="mwNow">
+      <h2 id="mwH">Monthly draw</h2>
+      <p class="td-pitch" id="mwPitch"></p>
+      <div id="mwOff"></div>
+      <div class="mw-st" id="mwStats"></div>
+      <div id="mwIdle">
+        <div class="mw-row">
+          <label style="flex:1 1 260px">Prize <input data-mth="prize" maxlength="60" placeholder="Type the prize"></label>
+          <label>Winners <input data-mth="winners" type="number" min="1" max="5"></label>
+          <label>Entries stay open (minutes) <input data-mth="mins" type="number" min="1" max="60"></label>
+        </div>
+        <div class="actions"><button type="button" class="primary" id="mwOpen">Open the draw</button><button type="button" data-mtha="how">Show how it works on stream (20 s)</button><button type="button" data-mtha="test">Test with made-up names</button></div>
+      </div>
+      <div id="mwRun"></div>
+      <p class="state" id="mwMsg" role="status" aria-live="polite"></p>
+    </section>
+    <section data-tab="mdraw" class="card wide" id="mwTick">
+      <h2>Add or remove tickets</h2>
+      <div class="mw-row">
+        <label style="flex:1 1 240px">Find a viewer <input id="mwFind" type="search" autocomplete="off" placeholder="Start typing a name"></label>
+        <label>Tickets each time <input id="mwN" type="number" min="1" max="500" value="1"></label>
+        <button type="button" id="mwHere">Add to everyone chatting now</button>
+      </div>
+      <label class="tog"><input type="checkbox" id="mwTell" checked> <span>Tell them in chat when I add tickets</span></label>
+      <p class="state" id="mwTMsg" role="status" aria-live="polite"></p>
+      <div id="mwHold"></div>
+      <div id="mwLog"></div>
+      <p class="help">In your own chat you can also type <b>!addtickets @name 2</b> or <b>!taketickets @name 2</b>. Only you can use them.</p>
+    </section>
+    <section data-tab="mdraw" class="card" data-mthform>
+      <h2>How people get tickets</h2>
+      <div class="cc-grid">
+        <label>Hours to watch for a ticket <input data-mth="hours" type="number" min="0.5" max="12" step="0.5"></label>
+      </div>
+      <label class="tog"><input type="checkbox" data-mth="every"> <span>Keep going: another ticket each time they watch that long in the same stream</span></label>
+      <p style="margin:14px 0 0"><b>Tickets each card starts the month with</b></p>
+      <div class="mw-five"><label>Bronze <input data-mths="bronze" type="number" min="0" max="50"></label><label>Silver <input data-mths="silver" type="number" min="0" max="50"></label><label>Gold <input data-mths="gold" type="number" min="0" max="50"></label><label>Diamond <input data-mths="diamond" type="number" min="0" max="50"></label><label>Legend <input data-mths="legend" type="number" min="0" max="50"></label></div>
+      <p class="help">They get these the first time they turn up in the month. Changing any number here changes this month's tickets for everyone straight away.</p>
+      <p class="help">Subs, bits and gifts help a card level up, so keep these small. A big head start for higher cards is closer to selling tickets.</p>
+    </section>
+    <section data-tab="mdraw" class="card" data-mthform>
+      <h2>Channel targets: everyone gets tickets</h2>
+      <p class="help">When the channel reaches a target, everyone with a ticket gets more, whoever paid. Gifted subs, Kicks and Super Chats count too.</p>
+      <label class="tog"><input type="checkbox" data-mth="goals"> <span>Channel targets on</span></label>
+      <div class="cc-grid">
+        <label>Every this many subs (0 = off) <input data-mth="goalSubs" type="number" min="0"></label>
+        <label>Every this many bits (0 = off) <input data-mth="goalBits" type="number" min="0" step="100"></label>
+        <label>Extra tickets for everyone <input data-mth="goalTickets" type="number" min="1" max="20"></label>
+        <label>Most extra tickets in a month <input data-mth="goalMax" type="number" min="1" max="50"></label>
+      </div>
+      <p class="state" id="mwGoal"></p>
+    </section>
+    <section data-tab="mdraw" class="card" data-mthform>
+      <h2>Extra tickets for your own subs and bits</h2>
+      <p class="help"><b>Off to start with, because of UK law.</b> A draw where paying gets you a better chance can count as an illegal lottery unless there's a free way in that is just as easy and just as good. So when this is on, anyone can type <b>!freetickets</b> once a month and get the full amount without paying. Chat is told about it every time. The two can't be separated.</p>
+      <label class="tog"><input type="checkbox" data-mth="paid"> <span>Extra tickets for subs and bits, with !freetickets for everyone</span></label>
+      <div class="cc-grid">
+        <label>Every this many subs, bought or gifted (0 = off) <input data-mth="paidSubs" type="number" min="0" max="100"></label>
+        <label>Every this many bits (0 = off) <input data-mth="paidBits" type="number" min="0" step="100"></label>
+        <label>Extra tickets each time <input data-mth="paidTickets" type="number" min="1" max="20"></label>
+        <label>Most in a month (and what !freetickets gives) <input data-mth="paidMax" type="number" min="1" max="50"></label>
+      </div>
+      <p class="help">This is general information, not legal advice. Check with a solicitor before you put up a big prize with this switched on.</p>
+    </section>
+    <section data-tab="mdraw" class="card" data-mthform>
+      <h2>Draw settings</h2>
+      <label class="tog"><input type="checkbox" data-mth="on"> <span>Monthly draw on (tickets are being counted)</span></label>
+      <label class="tog"><input type="checkbox" data-mth="auto"> <span>Everyone with a ticket is in without typing !enter</span></label>
+      <label class="tog"><input type="checkbox" data-mth="autoSpin"> <span>Spin the wheel by itself when entries close</span></label>
+      <label class="tog"><input type="checkbox" data-mth="chat"> <span>Chat messages</span></label>
+      <label class="tog"><input type="checkbox" data-mth="tellNew"> <span>Tell people in chat when they get a ticket</span></label>
+      <label class="tog"><input type="checkbox" data-mth="strip"> <span>Small strip on stream while entries are open</span></label>
+      <p class="help">Chat hears nothing about the draw until you've typed a prize. The wheel's length, music and time to claim are on the <a href="#" data-goto="sgw">Giveaway list</a> page.</p>
+      <p class="state" id="mwSaved" role="status" aria-live="polite"></p>
+    </section>
+    <section data-tab="mdraw" class="card">
+      <h2>Rules for your Twitch panel</h2>
+      <div class="actions"><button type="button" id="mwCopy">Copy the text</button></div>
+      <textarea id="mwPanel" rows="12" readonly aria-label="Text for your panel" style="width:100%"></textarea>
+      <p class="help">Put the closing date and the exact prize on your page as well. UK advertising rules expect both.</p>
+    </section>
+    <section data-tab="mdraw" class="card">
+      <h2>Past monthly draws</h2>
+      <div id="mwHist"></div>
     </section>
 
     <section data-tab="giveaways" class="card" id="gaCard">
@@ -4579,6 +4667,53 @@ $('tdFind').oninput = tdHold; $('tdHow').onclick = () => tdDo({ action: 'how' })
 $('tdCopy').onclick = async () => { try { await navigator.clipboard.writeText($('tdPanel').value); } catch (e) { $('tdPanel').select(); document.execCommand('copy'); } $('tdMsg').textContent = 'Copied. Paste it into a panel on your Twitch page.'; };
 setInterval(() => { if (document.querySelector('[data-tab="tdraw"]:not(.hide)')) loadTd(); }, 1500);
 
+// ---------- monthly draw ----------
+const MWD = { d: null, run: '', hold: '' };
+async function mwDo(b, where) { const r = await post('/api/mdraw', b).catch(() => ({ error: 'The app is restarting. Try again.' })); $(where || 'mwMsg').innerHTML = r.error ? err(r.error) : esc(r.msg || ''); if (r.settings) loadMw(r); return r; }
+const mwPl = (n, w) => Number(n).toLocaleString('en-GB') + ' ' + w + (n === 1 ? '' : 's');
+function mwRows(L, f) {
+  const d = MWD.d, why = (x) => [[x.start, 'card'], [x.watched, 'watching'], [x.goals, x.goals === 1 ? 'target' : 'targets'], [x.extra, 'extras'], [x.hand, 'by hand']].filter((y) => y[0]).map((y) => (y[1] === 'by hand' && y[0] > 0 ? '+' : '') + y[0] + ' ' + y[1]).join(' · ');
+  const h = L.length ? '<table class="mini"><tr><th>Viewer</th><th>Card</th><th>Tickets</th><th>Where from</th><th></th></tr>' + L.map((x) => '<tr><td>' + esc(x.display) + '</td><td style="color:' + (x.card ? TD_COL[x.tier] : 'var(--muted)') + '">' + (x.card ? d.names[x.tier] : 'Not following yet') + '</td><td><b>' + x.total + '</b></td><td><small>' + (why(x) || 'None yet') + '</small></td><td style="white-space:nowrap"><button type="button" data-mthk="' + esc(x.key) + '" data-s="1" aria-label="Add tickets for ' + esc(x.display) + '">Add</button> <button type="button" data-mthk="' + esc(x.key) + '" data-s="-1" aria-label="Remove tickets from ' + esc(x.display) + '">Remove</button></td></tr>').join('') + '</table>' + (!f && d.holders > L.length ? '<p class="help">The ' + L.length + ' with the most, out of ' + d.holders + '. Type a name above to find anyone.</p>' : '') : '<p class="help">' + (f ? 'Nobody by that name has been in chat or followed yet.' : 'Nobody has a ticket yet. They show up here as people watch.') + '</p>';
+  if (h !== MWD.hold) { MWD.hold = h; $('mwHold').innerHTML = h; }
+}
+function mwHold() {
+  const f = $('mwFind').value.trim().toLowerCase(); if (!MWD.d) return; if (!f) return mwRows(MWD.d.list);
+  fetch('/api/mdraw?find=' + encodeURIComponent(f)).then((r) => r.json()).then((r) => { if ($('mwFind').value.trim().toLowerCase() === f) mwRows(r.list || [], f); }).catch(() => {});
+}
+async function loadMw(d) {
+  d = d || await fetch('/api/mdraw').then((x) => x.json()).catch(() => null); if (!d || !d.settings) return; MWD.d = d; const S = d.settings, act = document.activeElement, busy = d.phase === 'open' || d.phase === 'closed';
+  $('mwH').textContent = d.monthName + ' draw'; $('mwPitch').textContent = d.explain.pitch; $('mwPanel').value = d.explain.panel;
+  document.querySelectorAll('[data-mth]').forEach((e) => { if (e === act) return; const v = S[e.dataset.mth]; if (e.type === 'checkbox') e.checked = !!v; else e.value = v; }); document.querySelectorAll('[data-mths]').forEach((e) => { if (e !== act) e.value = S.start[e.dataset.mths]; });
+  const off = d.blocked ? '<p class="help">The older ticket and prize pot system is switched on, so this is paused. Switch it off on the Tier giveaways page.</p>' : !S.on ? '<p class="help">Switched off. Turn it on in Draw settings below.</p>' : d.late && !busy ? '<div class="ea-warn"><b>' + esc(d.late) + ' hasn\'t been drawn yet.</b> The button below draws ' + esc(d.late) + '. New tickets are already counting for ' + esc(d.nextName) + '. <button type="button" data-mtha="skipMonth">Skip ' + esc(d.late) + '</button></div>' : ''; if ($('mwOff').dataset.h !== off) { $('mwOff').dataset.h = off; $('mwOff').innerHTML = off; }
+  const st = '<div><b>' + d.holders + '</b><span>' + (d.holders === 1 ? 'person has' : 'people have') + ' tickets</span></div><div><b>' + d.all.toLocaleString('en-GB') + '</b><span>tickets in total</span></div>' + (d.noCard ? '<div><b>' + d.noCard + '</b><span>must follow before they can enter</span></div>' : ''); if ($('mwStats').dataset.h !== st) { $('mwStats').dataset.h = st; $('mwStats').innerHTML = st; }
+  $('mwIdle').style.display = busy || !S.on ? 'none' : ''; $('mwOpen').textContent = 'Open the ' + d.monthName + ' draw';
+  const nx = (have, step) => (step - have % step).toLocaleString('en-GB'), full = d.goalGot >= S.goalMax;
+  $('mwGoal').textContent = !S.goals ? '' : d.monthName + ' so far: ' + mwPl(d.subs, 'sub') + ' and ' + mwPl(d.bits, 'bit') + '. Everyone has +' + d.goalGot + '.' + (full ? ' That\'s the most for this month.' : (S.goalSubs ? ' ' + nx(d.subs, S.goalSubs) + ' more subs' : '') + (S.goalSubs && S.goalBits ? ' or' : '') + (S.goalBits ? ' ' + nx(d.bits, S.goalBits) + ' more bits' : '') + (S.goalSubs || S.goalBits ? ' to the next one.' : ''));
+  let h = ''; if (busy || d.phase === 'done') {
+    const s = Math.max(0, Math.round((d.endsAt - (d.now || Date.now())) / 1000));
+    h = d.phase === 'done' ? '<p><b>' + esc(d.winners.join(', ')) + ' won ' + esc(d.prize) + '.</b></p>' : '<p><b>' + esc(d.title) + ': ' + esc(d.prize) + '</b>' + (d.test ? ' (test)' : '') + '<br>' + (d.winners.length ? 'Won so far: <b>' + esc(d.winners.join(', ')) + '</b> (' + d.winners.length + ' of ' + d.want + '). ' : '') + (d.phase === 'open' ? 'Entries are open, ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' left.' : d.wheel === 'spin' ? 'The wheel is spinning.' : d.wheel === 'claim' ? '<b>' + esc(d.picked) + '</b> was picked. Waiting for !claim.' : 'Entries are closed.') + ' ' + d.count + ' in with ' + mwPl(d.tickets, 'ticket') + '.</p><div class="actions">' +
+      (d.phase === 'open' ? '<button type="button" class="primary" data-mtha="draw">Close and draw now</button>' : d.wheel === 'claim' ? '<button type="button" class="primary" data-mtha="claim">Mark as claimed</button><button type="button" data-mtha="skip">Not claimed</button>' : d.wheel === 'spin' ? '' : '<button type="button" class="primary" data-mtha="draw">Spin the wheel</button>') + (d.winners.length && !d.test ? '<button type="button" data-mtha="finish">Finish with ' + d.winners.length + ' winner' + (d.winners.length === 1 ? '' : 's') + '</button>' : '<button type="button" data-mtha="cancel">Cancel (everyone keeps their tickets)</button>') + '</div><div class="gs-list">' + d.entries.map((x) => '<span class="gs-tag"' + (x.out ? ' style="opacity:.5"' : '') + '>' + esc(x.display) + ' <small>' + (x.won ? 'won' : x.out ? 'didn\'t claim' : x.w) + '</small>' + (d.phase === 'open' ? ' <button type="button" data-mthr="' + esc(x.key) + '" aria-label="Take ' + esc(x.display) + ' out">✕</button>' : '') + '</span>').join('') + '</div>';
+  }
+  if (h !== MWD.run) { MWD.run = h; $('mwRun').innerHTML = h; }
+  if (!(act && act.dataset && act.dataset.mthk)) mwHold();
+  const g = d.gifts.slice(0, 4).map((x, i) => '<div class="tg-g"><span><b>' + (x.n > 0 ? '+' : '') + x.n + '</b> ' + esc(x.names.join(', ')) + (x.count > x.names.length ? ' and ' + (x.count - x.names.length) + ' more' : '') + ' <small>' + esc(x.month) + ' draw, ' + new Date(x.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</small></span>' + (i ? '' : '<button type="button" data-mthu>Undo</button>') + '</div>').join(''); if ($('mwLog').dataset.h !== g) { $('mwLog').dataset.h = g; $('mwLog').innerHTML = g; }
+  const hi = d.history.length ? d.history.map((x) => '<details><summary><b>' + esc(x.winners.join(', ')) + '</b> won ' + esc(x.prize) + ' · ' + esc(x.name) + ' · ' + x.entries + ' entered with ' + mwPl(x.tickets, 'ticket') + '</summary><p class="help">' + x.list.map((y) => esc(y[0]) + ' ' + y[1]).join(', ') + '</p></details>').join('') : '<p class="help">None yet.</p>'; if ($('mwHist').dataset.h !== hi) { $('mwHist').dataset.h = hi; $('mwHist').innerHTML = hi; }
+}
+$('mwNow').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return; if (b.dataset.mthr) return mwDo({ action: 'remove', key: b.dataset.mthr });
+  if (b.id === 'mwOpen') return mwDo({ settings: { prize: document.querySelector('[data-mth="prize"]').value }, action: 'open' }); const a = b.dataset.mtha; if (!a) return;
+  if (a === 'cancel' && !MWD.d.test && !await ask('Cancel the draw? Everyone keeps their tickets, and you can open it again.')) return;
+  if (a === 'skipMonth' && !await ask('Skip ' + MWD.d.late + '? Its tickets won\'t be drawn.')) return; mwDo({ action: a });
+});
+const mwSet = (e) => { const t = e.target, k = t.dataset.mth, s = t.dataset.mths; if (!k && !s) return; if (t.type === 'number' && t.value === '') return loadMw(); const v = t.type === 'checkbox' ? t.checked : t.type === 'number' ? +t.value : t.value; mwDo({ settings: s ? { start: { [s]: v } } : { [k]: v } }, $('mwNow').contains(t) ? 'mwMsg' : 'mwSaved'); };
+$('mwNow').addEventListener('change', mwSet); document.querySelectorAll('[data-mthform]').forEach((e) => e.addEventListener('change', mwSet));
+const mwN = () => Math.max(1, Math.min(500, Math.round(+$('mwN').value) || 1));
+$('mwHold').addEventListener('click', (e) => { const b = e.target.closest('[data-mthk]'); if (b) { b.blur(); mwDo({ action: 'grant', keys: [b.dataset.mthk], n: +b.dataset.s * mwN(), tell: $('mwTell').checked }, 'mwTMsg'); } });
+$('mwHere').onclick = async () => { const n = mwN(); if (await ask('Give ' + mwPl(n, 'ticket') + ' to everyone who spoke in the last 10 minutes?')) mwDo({ action: 'grant', keys: 'here', n, tell: $('mwTell').checked }, 'mwTMsg'); };
+$('mwLog').addEventListener('click', (e) => { if (e.target.closest('[data-mthu]')) mwDo({ action: 'undo' }, 'mwTMsg'); }); $('mwFind').oninput = mwHold;
+$('mwCopy').onclick = async () => { try { await navigator.clipboard.writeText($('mwPanel').value); } catch (e) { $('mwPanel').select(); document.execCommand('copy'); } $('mwCopy').textContent = 'Copied'; setTimeout(() => { $('mwCopy').textContent = 'Copy the text'; }, 2000); };
+setInterval(() => { if (document.querySelector('[data-tab="mdraw"]:not(.hide)')) loadMw(); }, 1500);
+
 // ---------- v51 penalty weather, pitch, stadium ----------
 const PL = { d: null };
 async function plDo(b) { const r = await post('/api/penlook', b).catch(() => ({ error: 'The app is restarting. Try again.' })); $('plMsg').innerHTML = r.error ? err(r.error) : esc(r.msg || ''); if (r.settings) loadPl(r); return r; }
@@ -5384,6 +5519,7 @@ function showTab(t) {
   if (t === 'cup') loadCup();
   if (t === 'penlook') loadPl();
   if (t === 'tdraw') loadTd();
+  if (t === 'mdraw') loadMw();
   if (t === 'gspin') loadGs();
   if (t === 'timed') loadTm();
   if (t === 'onscreen') { loadChatCfg(); loadGfx(); }
