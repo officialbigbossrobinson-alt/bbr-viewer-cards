@@ -18,15 +18,10 @@ jobs:
         shell: bash
         run: |
           set +e
-          export BBR_HOME="$RUNNER_TEMP/bbr" BBR_TEST=1 NO_BROWSER=1 BBR_TTS_FAKE=1 PORT=3111 SHOT="$RUNNER_TEMP\\shot"
+          export BBR_HOME="$RUNNER_TEMP/bbr" BBR_TEST=1 NO_BROWSER=1 BBR_TTS_FAKE=1 PORT=3111 SHOT=1
           node server.js > server.log 2>&1 &
           sleep 6
           node tests/v60-helper.js; A=$?
           node tests/v60-windows.js; C=$?
           tail -20 server.log
           exit $((A + C))
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: shots
-          path: ${{ runner.temp }}/shot*.png
