@@ -3,6 +3,7 @@ Version 60: monthly draw, your gaming PC's monitor, and the cup camera fixed.
 - NEW: Monthly draw. Watching 2 hours of a stream earns a ticket, and at the end of the month every ticket goes in one big draw on the wheel. Silver, Gold, Diamond and Legend cards start each month with extra tickets, and when the channel hits a subs or bits target everyone with a ticket gets another. It's on Giveaways > Monthly draw, and chat hears nothing about it until you type a prize there.
 - You can add or take away anyone's monthly tickets on that page (with Undo), or type !addtickets @name 2 or !taketickets @name 2 in your own chat.
 - NEW: Lights out can turn off the monitor on your gaming PC. Go to Game night > Timed power-ups, choose My gaming PC, and follow the steps to put the small helper app on it. If the connection drops, the monitor comes back by itself. Test it off stream first.
+- NEW: a private target for the giveaway meter. Viewers see a bar and a percentage, and the giveaway can open by itself when it's full. Set it up on Giveaways > Giveaway meter.
 - FIXED: in a 1v1 cup your camera could disappear and the top right corner just showed a zoomed-in bit of the game. Your game and camera now both go in the corner box, and come back after the tie.
 
 Version 59: timed power-ups and draws by card level.
