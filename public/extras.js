@@ -730,5 +730,5 @@
       case 'breaking': return breaking(a);
     }
   }
-  window.EXTRAS = { init, event, handles: (t) => TYPES.test(t || ''), panic: () => stage && stage.classList.contains('xpanic') };
+  window.EXTRAS = { init, event, shows: (k) => on(k), handles: (t) => TYPES.test(t || ''), panic: () => stage && stage.classList.contains('xpanic') };
 })();

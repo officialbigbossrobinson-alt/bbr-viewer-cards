@@ -18,7 +18,7 @@ const TU = require('./lib/tuning');
 const { OBS } = require('./lib/obs');
 const { Diag } = require('./lib/diag');
 const { BSN, BSN_IMAGES, normTokens, fillStory, LEFTOVER_RE } = require('./lib/bsn');
-const APP_VERSION = '61';
+const APP_VERSION = '62';
 const ARCX = require('./lib/arc');
 const RLX = require('./lib/race');
 const BTX = require('./lib/battle');
@@ -1345,7 +1345,7 @@ function bsnTicker() { push(bsnTickerEv()); }
 
 // ======================= v19: on-screen switches, layout, results, scores, stories, extras =======================
 // every thing the app puts on screen can be switched off (Battle screen > On screen)
-var SHOW_DEF = { bp: 1, bossRecord: 1, chat: 0, mvpReveal: 1, mvpRace: 0, redCard: 1, squadSheet: 1, clubPanel: 1, counters: 1, checkinCards: 1, cardFacts: 1, cardFlip: 1, cardProfile: 1, rewardNames: 0, rnPill: 1, results: 1, resultsCard: 1, scores: 1, scoresPanel: 0, subGoal: 0,
+var SHOW_DEF = { bp: 1, bossRecord: 1, chat: 0, mvpReveal: 1, mvpRace: 0, redCard: 1, squadSheet: 1, clubPanel: 1, fantasy: 1, backPage: 1, counters: 1, checkinCards: 1, cardFacts: 1, cardFlip: 1, cardProfile: 1, rewardNames: 0, rnPill: 1, results: 1, resultsCard: 1, scores: 1, scoresPanel: 0, subGoal: 0,
   hype: 1, crown: 1, gameBanner: 1, featured: 1, camFrames: 1, timed: 1, giftAllTime: 1, subBand: 1, breaking: 1, predictions: 0, raidTaunt: 1, drones: 1 };
 function showOn(k) { const s = cfg.show || {}; return s[k] != null ? !!s[k] : !!(SHOW_DEF || {})[k]; }
 function showState() { return { type: 'showcfg', show: Object.fromEntries(Object.keys(SHOW_DEF).map((k) => [k, showOn(k)])), panic: !!cfg.panic }; }
@@ -1396,6 +1396,8 @@ const SWITCHES = [
   showSw('mvpReveal', 'middle', 'Viewer of the Stream reveal', 'End of the night'),
   showSw('resultsCard', 'middle', 'Full-time card', 'After each result'),
   showSw('clubPanel', 'middle', 'Real club stats panel', 'A player\'s EA stats, from !clubstats or Show on stream'),
+  showSw('fantasy', 'middle', 'Chat fantasy league', 'Points and table after each match'),
+  showSw('backPage', 'middle', 'The back page', 'The newspaper after each match'),
   showSw('scoresPanel', 'middle', 'Scores round-up', 'Every 10 minutes'),
   showSw('redCard', 'middle', 'Red card rule', ''),
   showSw('camFrames', 'middle', 'Camera effect frames', 'WANTED and the rest'),
@@ -1517,6 +1519,7 @@ function actionList() {
   add('Replay', 'replay-frame-back', 'Replay: one frame back', '/control/replay-frame-back', '#f5c400'); add('Replay', 'replay-frame-fwd', 'Replay: one frame forward', '/control/replay-frame-fwd', '#f5c400'); add('Replay', 'clip-pull', 'Get tonight\'s Twitch clips', '/control/clip-pull', '#4dc3ff');
   add('Stream', 'undo-last', 'Undo the last thing', '/control/undo-last', '#a7b0ba');
   add('Game', 'motm-open', 'Man of the match: start vote', '/control/motm-open', '#f6d77a'); add('Game', 'motm-close', 'Man of the match: close vote', '/control/motm-close', '#f6d77a');
+  add('Game', 'fantasy-show', 'Chat fantasy league: show the table', '/control/fantasy-show', '#f5c400'); add('Game', 'backpage-show', 'The back page: show it again', '/control/backpage-show', '#ff3b3b');
   add('Game', 'ea-check', 'Pro Clubs: get the latest from EA', '/control/ea-check', '#3dff9a');
   add('Game', 'redcard-shame', 'Hall of Shame on screen', '/control/redcard-shame', '#ff3b3b');
   add('Game', 'challenge-done', 'Challenge: game done', '/control/challenge-done', '#ffb020'); add('Game', 'challenge-undo', 'Challenge: undo', '/control/challenge-undo', '#ffb020'); add('Game', 'challenge-pause', 'Challenge: pause / show', '/control/challenge-pause', '#ffb020');
@@ -1940,8 +1943,90 @@ function eaApply(m, S0) {
   for (const x of people) if (x.v && !x.boss && !x.v.test) { const n = clubPoints(x.v, eaClubs.pointsFor(x.p, m)); if (n) got.push(x.v.display + ' +' + n); }
   if (got.length) { store.save(); if (S0.chat) sayAll('Pro Clubs card points: ' + got.join(', ') + '.'); feedAdd('Pro Clubs points: ' + got.join(', '), '#f6d77a'); }
   store.save();
+  afterMatch(m);
 }
 eaClubs = new EAX.EaClubs({ file: path.join(DATA, 'eaclubs.json'), cfg: () => cfg, saveCfg: () => saveCfg(), store, fetchJson: eaFetch, apply: eaApply, feed: feedAdd, live: () => ({ on: isLive(), since: liveSince }) });
+// ---------- v62 chat fantasy league (lib/fantasy.js) and the back page (lib/backpage.js): both run from a real match ----------
+const FAN = require('./lib/fantasy'), BPG = require('./lib/backpage');
+const fantasy = new FAN.Fantasy({ file: path.join(DATA, 'fantasy.json'), cfg: () => cfg, saveCfg: () => saveCfg(), club: () => eaClubs, byKey: (k) => { const v = store.data.viewers[k]; return v ? store.primary(v) || v : null; },
+  award: (v, n) => { const got = clubPoints(v, n); store.save(); return got; }, sayAll: (m) => sayAll(m), feed: feedAdd, story: (t) => addStory({ cat: 'Fantasy league', text: t, keep: 'stream', freq: 'loop', tag: 'fantasy' }), live: () => ({ on: isLive(), since: liveSince }) });
+const backPage = new BPG.BackPage({ file: path.join(DATA, 'backpage.json'), dir: path.join(DATA, 'backpages'), cfg: () => cfg, saveCfg: () => saveCfg(), photo: (id) => { const m = id && id !== 'auto' ? media.get(id) : null; return m && m.kind === 'photo' ? m.url : null; } });
+setInterval(() => { try { fantasy.tick(); } catch (e) { console.error('[fantasy] ' + e.message); } }, 60000).unref();
+// lots of people pick at once: their answers go out together, so the chat flood limit never eats them
+const fanOut = {};
+function fantasySay(platform, v, msg, names) {
+  if (typeof QUIET !== 'undefined' && QUIET.on) return say(platform, '@' + v.display + ' ' + msg + '.');   // the System check listens for the answer straight away
+  const Q = fanOut[platform] || (fanOut[platform] = { L: [], at: 0, t: null }); Q.L = Q.L.filter((x) => x.key !== v.key); Q.L.push({ key: v.key, who: v.display, msg, names }); if (Q.L.length > 200) Q.L.shift();
+  if (!Q.t) Q.t = setTimeout(() => fantasyFlush(platform), Math.max(1200, 9000 - (Date.now() - Q.at)));
+}
+function fantasyFlush(platform) {
+  const Q = fanOut[platform], max = platform === 'youtube' ? 185 : 450; Q.t = null; if (!Q.L.length) return; let out = '';
+  if (Q.L.length === 1) out = '@' + Q.L[0].who + ' ' + Q.L.shift().msg + '.';
+  else { const ok = !!Q.L[0].names, one = (x) => (ok ? '@' + x.who + ' (' + x.names + ')' : '@' + x.who + ' ' + x.msg), rest = []; out = ok ? 'Fantasy teams in, counting from the next kick-off: ' : ''; let n = 0;
+    for (const x of Q.L) { if (!!x.names === ok && (!n || out.length + one(x).length + 3 < max)) { out += (n ? ' \u00b7 ' : '') + one(x); n++; } else rest.push(x); } Q.L = rest; }
+  Q.at = Date.now(); say(platform, out); if (Q.L.length) Q.t = setTimeout(() => fantasyFlush(platform), 9000);
+}
+// big panels take turns, and wait for a battle, a replay, a draw or PANIC to finish. Ten minutes late = not worth showing
+const BIG = { q: [], free: 0 }, BIG_WAIT = process.env.BBR_TEST === '1' ? 300 : 17000;
+function bigBusy() { return !!cfg.panic || sceneHeld || battle.phase !== 'idle' || !!replay.playing || tdraw.busy() || mdraw.busy(); }
+function bigAdd(k, make, wait) { BIG.q = BIG.q.filter((x) => x.k !== k); BIG.q.push({ k, make, from: Date.now() + (wait || 0), till: Date.now() + 10 * 60000 }); }
+function bigTick() {
+  const now = Date.now(); BIG.q = BIG.q.filter((x) => x.till > now && showOn(x.k)); if (now < BIG.free || !BIG.q.length || BIG.q[0].from > now || bigBusy()) return;
+  const a = BIG.q.shift().make(); if (!a) return; BIG.free = now + a.secs * 1000 + 800; push(a);
+}
+setInterval(() => { try { bigTick(); } catch (e) { console.error('[big] ' + e.message); } }, 500).unref();
+const backPageEvent = (g) => ({ type: 'backpage', secs: backPage.S().secs, page: g });
+function bigNow(k, g) {
+  if (k === 'backPage') g = g || backPage.last(); if (k === 'backPage' && !g) return { error: 'No back page yet. One comes out after every match, or try a made-up one' };
+  const why = cfg.panic ? 'PANIC is on, so everything is hidden' : !showOn(k) ? '"' + (k === 'fantasy' ? 'Chat fantasy league' : 'The back page') + '" is off in Screen switches' : !overlaysOpen() ? 'the BBR overlay isn\'t open in OBS' : bigBusy() ? 'something else is on screen. Try again when it finishes' : '';
+  if (why) return { error: 'Not shown: ' + why };
+  const a = k === 'fantasy' ? fantasy.payload() : backPageEvent(g); BIG.free = Date.now() + a.secs * 1000 + 800; push(a); return { ok: true };
+}
+const discordHook = () => { const u = (cfg.discord || {}).webhook; return u && /^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\//.test(u) ? u : null; };
+async function backPageDiscord(g) {
+  const hook = discordHook(); if (!hook) return { error: 'No Discord webhook set' };
+  const u = new URL(hook); u.searchParams.set('wait', 'true'); const pic = backPage.picture(g.id), body = { username: 'BBR Viewer Club', allowed_mentions: { parse: [] }, content: (g.test ? 'Made-up test page. ' : '') + '**' + g.head + '**\n' + g.sub + (pic ? '' : '\n' + g.facts.join('\n')) };
+  try {
+    let o; if (pic) { const f = new FormData(); f.append('payload_json', JSON.stringify(body)); f.append('files[0]', new Blob([pic], { type: 'image/png' }), 'back-page.png'); o = { method: 'POST', body: f }; } else o = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+    const r = await fetch(u, Object.assign(o, { signal: AbortSignal.timeout(20000) })); if (!r.ok) return { error: 'Discord said ' + r.status };
+    const j = await r.json().catch(() => null), at = j && j.attachments && j.attachments[0]; if (at && /^https:\/\//.test(at.url || '')) { g.url = at.url; } g.sent = Date.now(); backPage.save(); return { ok: true, text: !pic };
+  } catch (e) { return { error: 'Discord isn\'t answering' }; }
+}
+// an open overlay (or the dashboard's page) draws it and sends the picture back. Nothing open = the words go to Discord without one
+async function backPageOut(g) {
+  push({ type: 'bpdraw', page: g });
+  const end = Date.now() + (process.env.BBR_TEST === '1' ? 6000 : 25000); while (!g.pic && Date.now() < end) await new Promise((r) => setTimeout(r, 300));
+  const how = backPage.S().discord; if (!discordHook() || how === 'off' || (how === 'wins' && g.res !== 0)) return;
+  const r = await backPageDiscord(g); feedAdd(r.error ? 'Back page: ' + r.error : 'Back page sent to Discord' + (r.text ? ' without the picture: the overlay isn\'t open' : ''), r.error ? '#ff6b7d' : '#3dff9a');
+}
+const clubName = (m) => (eaClubs.S().clubs.find((c) => c.id === m.cid) || eaClubs.S().clubs[0] || { name: 'Us' }).name;
+function afterMatch(m) {
+  const club = clubName(m), fresh = Date.now() - m.ts < 12 * 60000, wait = showOn('resultsCard') && /by itself/.test(m.note || '') ? BIG_WAIT : 1000; let F = null;
+  try {
+    F = fantasy.match(m, club);
+    if (F && F.teams) {
+      const S = fantasy.S(), L = F.payload.last.players; push({ type: 'bsnReload' });
+      if (F.changed && F.top.pts > 0 && S.ticker) fantasy.story(F.top.name + ' goes top of the fantasy league with ' + F.top.pts + ' points. Type !fantasy to see your team');
+      if (S.chat) sayAll('Fantasy: ' + (L.length ? L.map((x) => x.name + ' ' + FAN.signed(x.n)).join(', ') : 'nobody scored any points') + '. ' + F.top.name + (F.changed ? ' goes top' : ' leads') + ' with ' + F.top.pts + '. !fantasy shows your team.');
+      if (S.screen && fresh) bigAdd('fantasy', () => fantasy.payload(), wait);
+    }
+  } catch (e) { console.error('[fantasy] ' + e.stack); }
+  try {
+    const S = backPage.S(); if (!S.on) return;
+    const own = Object.values(eaClubs.d.matches).filter((x) => x.cid === m.cid && x.ts <= m.ts).sort((a, b) => b.ts - a.ts), lead = F && F.teams && F.top.pts > 0 ? { name: F.top.name, pts: F.top.pts } : null;
+    const g = backPage.make(m, { club, name: (p) => { const v = eaClubs.viewerFor(p.n, p.id); return v ? (v.isBroadcaster ? 'the Boss' : v.display) : p.n; }, table: eaClubs.table(), recent: own, season: eaClubs.d.seasons[m.cid] || null, leader: lead });
+    if (S.ticker) addStory({ cat: 'Back page', text: g.head + '. Type !backpage to read it', keep: 'stream', freq: 'loop', tag: 'backpage' });
+    if (S.screen && fresh) bigAdd('backPage', () => backPageEvent(g), wait);
+    backPageOut(g).catch((e) => console.error('[backpage] ' + e.message));
+  } catch (e) { console.error('[backpage] ' + e.stack); }
+}
+// a made-up match, to see how it looks. Never goes to Discord by itself and never touches the stats
+function backPageTest(kind) {
+  const T = eaClubs.table(), n = (i, d) => (T[i] ? T[i].name : d), A = n(0, 'Striker'), Z = n(1, 'Winger'), D = n(2, 'Defender'), R = { win: [3, 1, 0], draw: [1, 1, 1], loss: [0, 2, 2] }[kind] || [3, 1, 0], P = (id, nm, pos, r, o) => Object.assign({ id, n: nm, pos, r, g: 0, a: 0, mom: 0, rc: 0, yc: 0, pen: 0 }, o);
+  const g = backPage.make({ id: 'test' + Date.now(), ts: Date.now(), us: R[0], them: R[1], res: R[2], opp: 'Made Up FC', players: [P('1', A, 'forward', R[2] ? 6.8 : 9.1, R[2] === 2 ? {} : { g: R[2] ? 1 : 2, mom: R[2] ? 0 : 1 }), P('2', Z, 'midfielder', 7.9, R[2] === 2 ? {} : { g: R[2] ? 0 : 1, a: R[2] ? 1 : 2 }), P('3', D, 'defender', 6.1, { pen: 1 })] },
+    { club: (eaClubs.S().clubs[0] || { name: 'Us' }).name, name: (p) => p.n, table: [], recent: [], season: null, leader: null }, true);
+  push({ type: 'bpdraw', page: g }); return g;
+}
 // a tap just after EA logged the same match would count it twice
 { const ra = results.add.bind(results); results.add = (...x) => { if (!eaClubs.adding && eaClubs.S().on && eaClubs.S().results && results.team().type === 'wdl') { const L = results.data(results.team()).log, e = L[L.length - 1]; if (e && e.ea && !e.tapped && Date.now() - e.at < 8 * 60000 && eaClubs.d.matches[e.ea] && /by itself/.test(eaClubs.d.matches[e.ea].note || '')) return { error: 'EA already logged this one: ' + e.score.us + '-' + e.score.them + '. Undo it first if that\'s wrong' }; } return ra(...x); }; }
 if (process.env.BBR_TEST !== '1') {
@@ -1996,7 +2081,7 @@ function storyPins() {
   }
   return out;
 }
-{ const tc = bsn.tickerConfig.bind(bsn); bsn.tickerConfig = () => { const c = tc(); c.pinned = (c.pinned || []).concat(storyPins()); try { c.club = eaClubs ? eaClubs.tickerItems() : []; } catch (e) { c.club = []; } return c; }; }
+{ const tc = bsn.tickerConfig.bind(bsn); bsn.tickerConfig = () => { const c = tc(); c.pinned = (c.pinned || []).concat(storyPins()); try { c.club = eaClubs ? eaClubs.tickerItems().concat(fantasy.tickerItems()) : []; } catch (e) { c.club = []; } return c; }; }
 function addStory(o) {
   const st = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), cat: String(o.cat || 'Dressing room').slice(0, 24), text: String(o.text || '').trim().slice(0, 140), freq: o.freq === 'often' ? 'often' : 'loop', keep: o.keep === 'forever' ? 'forever' : 'stream',
     no: (store.data.meta && store.data.meta.streamNo) || 0, at: Date.now(), by: o.by || null, pending: !!o.pending };
@@ -2354,7 +2439,7 @@ async function systemCheck(o) {
     const must = [['!card', 'card reply'], ['!top', 'top cards'], ['!top gifts', 'top gifters'], ['!top10', 'top 10'], ['!rules', 'commands'], ['!rules card', 'how cards work'], ['!rules cup', 'how the cup works'], ['!cup', 'cup status'], ['!rules battles', 'how battles work'], ['!here', 'check-in'], ['!shame', 'hall of shame'], ['!bans', 'red card bans'], ['!challenges', 'challenges'], ['!results', 'results'], ['!bp', 'blood pressure']];
     const ctr = counters.list()[0]; if (ctr && ctr.cmd) must.push([ctr.cmd, ctr.name + ' meter']);
     if (GA_ON()) must.push(['!tickets', 'tickets']);
-    const maybe = ['!meltdown', '!stats', '!squad', '!scores', '!lastgoal', '!predict 2-1', '!queen', '!warchest', '!lb', '!motm', '!join', '!link', '!clubstats', '!calm'].filter((c) => !(battlesOff() && /^!(join|queen)$/.test(c)));
+    const maybe = ['!meltdown', '!stats', '!squad', '!scores', '!lastgoal', '!predict 2-1', '!queen', '!warchest', '!lb', '!motm', '!join', '!link', '!clubstats', '!pick', '!fantasy', '!backpage', '!calm'].filter((c) => !(battlesOff() && /^!(join|queen)$/.test(c)));
     const run = async (cmd) => {
       for (const k of Array.from(cooldown.keys())) if (/^!/.test(String(k)) || String(k).includes(cmd.split(' ')[0]) || String(k).includes(store.resolveKey('twitch', TEST))) cooldown.delete(k);
       for (const k of Object.keys(lastSaid)) delete lastSaid[k];
@@ -2963,6 +3048,17 @@ async function onChat(platform, e, test) {
     // v61: everyone gets the reply in chat. On screen: a subscriber's own stats, or anyone the Boss or a mod asks for
     const boss = v.isBroadcaster || v.isMod, sub = !!S.subInfo(v, R, Date.now()) || (e.badges || []).some((x) => /sub|founder|member/i.test(x)), own = !!(v.ea && v.ea.ok && EAX.key(v.ea.name) === EAX.key(q));
     if (line && (boss || !eaClubs.S().subsOnly || (sub && own)) && showOn('clubPanel') && !onCooldown('!clubstats-screen', 15000)) push(eaClubs.screen(q));
+  } else if (cmd === '!pick' && fantasy.on()) {
+    if (onCooldown('!pick-' + v.key, 5000)) return;
+    const r = fantasy.pick(v, parts.slice(1).join(' ')); fantasySay(platform, v, r.ok ? r.msg : r.error, r.ok && !r.next ? r.names : '');
+  } else if (cmd === '!fantasy' && fantasy.on()) {
+    if (/^(top|table)$/i.test(parts[1] || '')) { if (!onCooldown('!fantasy-top-' + platform, 20000)) sayOnce(platform, fantasy.topLine()); return; }
+    if (/^(rules|help|points)$/i.test(parts[1] || '')) { if (!onCooldown('!fantasy-rules-' + platform, 20000)) sayOnce(platform, 'Chat fantasy league: ' + FAN.RULES); return; }
+    if (onCooldown('!fantasy-' + v.key, 15000)) return;
+    fantasySay(platform, v, fantasy.mine(v) || 'you have no team yet. Type !pick and three club players, it\'s free');
+  } else if (cmd === '!backpage' && backPage.S().on) {
+    if (onCooldown('!backpage-' + platform, 20000)) return;
+    const g = backPage.last(), u = backPage.link(g); sayOnce(platform, g ? 'Back page: "' + g.head + '". ' + g.sub + '.' + (u && platform !== 'youtube' ? ' ' + u : '') : 'No back page yet. One comes out after every match.');
   } else if (cmd === '!ea' && eaClubs.S().on) {
     if (onCooldown('!ea-' + v.key, 8000)) return;
     const r = eaClubs.claim(v, parts.slice(1).join(' ').replace(/^@/, '')); say(platform, '@' + v.display + ' ' + (r.error ? r.error + '.' : r.done ? 'you\'re linked to ' + r.name + '. Your card shows your real Pro Clubs stats now.' : r.name + ' is waiting for the Boss to OK it.'));
@@ -3657,7 +3753,7 @@ function importList(platform, text, kind) {
 // ---------- web server ----------
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
 const PAGES = { '/ashen.js': 'ashen.js', '/party.js': 'party.js', '/live.js': 'live.js', '/gmeter': 'gmeter.html', '/gmeter.js': 'gmeter.js', '/brb': 'brb.html', '/bigcam': 'bigcam.html', '/music.js': 'music.js', '/links.js': 'links.js', '/stinger.js': 'stinger.js', '/': 'dashboard.html', '/overlay': 'overlay.html', '/credits': 'credits.html', '/card.js': 'card.js', '/card.css': 'card.css', '/sfx.js': 'sfx.js',
-  '/race.js': 'race.js', '/scene3d.js': 'scene3d.js', '/penalty.js': 'penalty.js', '/teampens.js': 'teampens.js', '/bp.js': 'bp.js', '/starting': 'starting.html', '/ballon': 'ballon.html', '/spin': 'spin.html', '/spin.js': 'spin.js', '/elite.js': 'elite.js', '/arc.js': 'arc.js', '/alerts.js': 'alerts.js', '/ealerts.js': 'ealerts.js', '/tframe.js': 'tframe.js', '/timed.js': 'timed.js', '/textures.js': 'textures.js', '/giveaway.js': 'giveaway.js', '/hud.js': 'hud.js', '/challenges.js': 'challenges.js', '/camfx.js': 'camfx.js', '/boards.js': 'boards.js', '/raidnight.js': 'raidnight.js', '/landmarks.js': 'landmarks.js', '/screen.js': 'screen.js', '/extras.js': 'extras.js', '/broadcast.js': 'broadcast.js', '/scenes': 'scenes.html', '/teeth-tracker': 'teeth.html', '/dock': 'dock.html', '/analysis': 'analysis.html', '/draw.js': 'draw.js', '/stadium3d.js': 'stadium3d.js', '/kits.js': 'kits.js', '/pen3d.js': 'pen3d.js', '/cup.js': 'cup.js', '/tierdraw.js': 'tierdraw.js', '/cup': 'cup.html', '/gamespin.js': 'gamespin.js' };
+  '/race.js': 'race.js', '/scene3d.js': 'scene3d.js', '/penalty.js': 'penalty.js', '/teampens.js': 'teampens.js', '/bp.js': 'bp.js', '/starting': 'starting.html', '/ballon': 'ballon.html', '/spin': 'spin.html', '/spin.js': 'spin.js', '/elite.js': 'elite.js', '/arc.js': 'arc.js', '/alerts.js': 'alerts.js', '/ealerts.js': 'ealerts.js', '/tframe.js': 'tframe.js', '/timed.js': 'timed.js', '/clubshow.js': 'clubshow.js', '/textures.js': 'textures.js', '/giveaway.js': 'giveaway.js', '/hud.js': 'hud.js', '/challenges.js': 'challenges.js', '/camfx.js': 'camfx.js', '/boards.js': 'boards.js', '/raidnight.js': 'raidnight.js', '/landmarks.js': 'landmarks.js', '/screen.js': 'screen.js', '/extras.js': 'extras.js', '/broadcast.js': 'broadcast.js', '/scenes': 'scenes.html', '/teeth-tracker': 'teeth.html', '/dock': 'dock.html', '/analysis': 'analysis.html', '/draw.js': 'draw.js', '/stadium3d.js': 'stadium3d.js', '/kits.js': 'kits.js', '/pen3d.js': 'pen3d.js', '/cup.js': 'cup.js', '/tierdraw.js': 'tierdraw.js', '/cup': 'cup.html', '/gamespin.js': 'gamespin.js' };
 // your own textures / sounds: the user folder first, then the ones that come with the app
 const TEX_DIRS = [...new Set([path.join(HOME, 'textures'), path.join(ROOT, 'textures')])];
 const IMG = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
@@ -3973,6 +4069,7 @@ const server = http.createServer(async (req, res) => {
       else if (a === 'squad-show') { if (squad.D().sheet) { push(Object.assign(squad.state(), { type: 'squadsheet', show: true })); msg = 'Showing the team sheet'; } else msg = 'No team sheet yet'; }
       else if (a === 'redcard') { const q2 = url.searchParams; if (redActive && !q2.get('player') && !q2.get('rule') && !q2.get('kind')) { redClear(); msg = 'Red card cleared'; } else { const r = redShow({ kind: q2.get('kind') || '', player: q2.get('player') || '', rule: q2.get('rule') || '' }); msg = r.error || 'RED CARD'; } }
       else if (a === 'ea-check') { const r = await eaClubs.check(true); msg = r.error || (r.added ? r.added + ' new from EA' : 'Nothing new from EA'); }
+      else if (a === 'fantasy-show' || a === 'backpage-show') { const r = bigNow(a === 'fantasy-show' ? 'fantasy' : 'backPage'); msg = r.error || (a === 'fantasy-show' ? 'The fantasy table is on stream' : 'The back page is on stream'); }
       else if (a === 'redcard-clear') { redClear(); msg = 'Red card cleared'; }
       else if (a === 'undo-last') { const u = undoState().find((x) => x.can); const r = u ? undoRun(u.id) : { error: 'Nothing to undo' }; msg = r.error || 'Undone: ' + u.label; }
       else if (a === 'motm-open') { const r = clubStats.open(); msg = r.error || 'Man of the match vote open'; }
@@ -4233,6 +4330,22 @@ const server = http.createServer(async (req, res) => {
       } catch (e) { r = { error: e.message }; }
       return send(res, 200, Object.assign({}, eaClubs.state(), r));
     }
+    if (p === '/api/fantasy') {
+      let r = {}; if (req.method === 'POST') { const b = await readBody(req) || {}; r = { ok: true }; if (b.settings) fantasy.set(b.settings); if (b.remove) r = fantasy.remove(String(b.remove)); if (b.show) { r = bigNow('fantasy'); if (r.ok) r.msg = 'The table is on stream'; } if (b.settings) push({ type: 'bsnReload' }); }
+      return send(res, 200, Object.assign(fantasy.state(), r));
+    }
+    if (p === '/api/backpage') {
+      let r = {}; if (req.method === 'POST') {
+        const b = await readBody(req) || {}; r = { ok: true };
+        if (b.settings) backPage.set(b.settings);
+        if (b.picture) return send(res, 200, backPage.setPicture(b.picture.id, b.picture.data));
+        if (b.test) { const g = backPageTest(String(b.test)); r = bigNow('backPage', g); r.page = g; r.msg = r.ok ? 'A made-up page is on stream' : ''; }
+        if (b.show) { r = bigNow('backPage', backPage.get(String(b.show))); if (r.ok) r.msg = 'The back page is on stream'; }
+        if (b.discord) { const g = backPage.get(String(b.discord)); r = g ? await backPageDiscord(g) : { error: 'No such page' }; if (r.ok) r.msg = r.text ? 'Sent to Discord as text: no picture was made' : 'Sent to Discord'; }
+      }
+      return send(res, 200, Object.assign(backPage.state(), { webhook: !!discordHook(), photos: media.list('photo').map((x) => ({ id: x.id, name: x.name })), ready: eaClubs.S().on }, r));
+    }
+    { const m = /^\/backpage\/([a-z0-9]{6,24})\.png$/.exec(p); if (m && req.method === 'GET') { const buf = backPage.picture(m[1]); if (!buf) return send(res, 404, { error: 'No picture' }); res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' }); return res.end(buf); } }
     if (p === '/api/club' && req.method === 'GET') return send(res, 200, clubStats.state());
     if (p === '/api/club' && req.method === 'POST') { const b = await readBody(req); let r = { ok: true }; if (b.settings) clubStats.set(b.settings); if (b.open) r = clubStats.open(); if (b.close) r = clubStats.close(); if (b.goal) { r = clubStats.goal(b.goal.name, +b.goal.n || 1); if (r.ok && (+b.goal.n || 1) > 0) { const nm = b.goal.name; undoAdd('goal-' + nm, 'Goal: ' + nm, () => clubStats.goal(nm, -1)); if (replay.S().goalReplay) replayNow({ label: 'GOAL · ' + String(nm).toUpperCase() }).catch(() => {}); } } if (b.resetSeason) { const d = store.data; if (d.clubSeason) (d.clubSeasons = d.clubSeasons || []).push(d.clubSeason); d.clubSeason = null; store.save(); } return send(res, 200, Object.assign({}, r, clubStats.state())); }
     if (p === '/api/replay/obs' && req.method === 'GET') { try { return send(res, 200, await replayObsCheck()); } catch (e) { return send(res, 200, { error: e.message }); } }

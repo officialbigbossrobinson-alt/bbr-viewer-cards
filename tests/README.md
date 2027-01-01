@@ -18,3 +18,4 @@ Run both before every release. `tests/lib.js` has the helpers.
 `node tests/v60-monthly.js`: the monthly draw, from the first ticket to the winner. `SHOTS=/tmp/x/` saves pictures.
 `node tests/v60-cost.js`: the giveaway meter's percentage bar.
 `node tests/v60-eaclubs.js`: real Pro Clubs stats, with a pretend EA: linking, cards, the on-screen panel, the ticker, !clubstats, auto results, reds, pens, points and the pages.
+`node tests/v62-fantasy.js`: the chat fantasy league and the back page, with a pretend EA and a pretend Discord: picks, scoring, weeks, headlines, the picture, switches and both pages. `SHOTS=/tmp/x/` saves pictures.

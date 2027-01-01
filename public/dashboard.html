@@ -720,6 +720,8 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
     <button data-go="bp" data-grp="game" type="button">Blood pressure</button>
     <button data-go="squad" data-grp="game" type="button">Matchday squad</button>
     <button data-go="eaclubs" data-grp="game" type="button">Real club stats</button>
+    <button data-go="fantasy" data-grp="game" type="button">Chat fantasy league</button>
+    <button data-go="backpage" data-grp="game" type="button">The back page</button>
     <button data-go="redcard" data-grp="game" type="button">Red card rule</button>
     <button data-go="challenges" data-grp="game" type="button">Challenges</button>
     <button data-go="timed" data-grp="game" type="button">Timed power-ups</button>
@@ -2462,6 +2464,54 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
       <h2>Latest matches</h2>
       <div class="tablewrap"><table class="mini"><thead><tr><th>When</th><th>Score</th><th>Opponent</th><th>Scorers</th><th>What the app did</th></tr></thead><tbody id="eaM"></tbody></table></div>
     </section>
+    <section data-tab="fantasy" class="card">
+      <h2>Chat fantasy league</h2>
+      <p class="help">Viewers type <b>!pick</b> and three of your club players. Your real matches score them while you're live, so there's nothing for you to press. <b>!fantasy</b> shows someone their own team, <b>!fantasy top</b> the table. It's free to play.</p>
+      <p class="state" id="fnWeek"></p>
+      <div class="actions"><button class="primary" id="fnShow">Show the table on stream</button><span class="state" id="fnMsg" role="status"></span></div>
+      <label class="tog"><input type="checkbox" data-fn="on"> Chat fantasy league on</label>
+      <label class="tog"><input type="checkbox" data-fn="screen"> Show the points and the table on screen after each match</label>
+      <label class="tog"><input type="checkbox" data-fn="chat"> Tell chat the points after each match, and who won the week</label>
+      <label class="tog"><input type="checkbox" data-fn="remind"> Remind chat how to join, once a stream</label>
+      <label class="tog"><input type="checkbox" data-fn="ticker"> Put it in the scrolling ticker</label>
+      <div class="actions"><label>Card points for winning the week <input type="number" id="fnPrize" min="0" max="5" style="width:70px"></label><label>Seconds on screen <input type="number" id="fnSecs" min="6" max="40" style="width:70px"></label></div>
+      <p class="help">The winner's card points share the daily limit with battle points.</p>
+    </section>
+    <section data-tab="fantasy" class="card">
+      <h2>How it's scored</h2>
+      <p class="help" id="fnRules"></p>
+      <p class="help">A pick counts from the next kick-off, so nobody can pick after seeing who scored. Once a team has played it's locked until Monday at 6am, and a new !pick is saved for the next week. Teams carry over unless they change them.</p>
+      <div class="tablewrap"><table class="mini"><thead><tr><th>Club player</th><th>Points this week</th></tr></thead><tbody id="fnPl"></tbody></table></div>
+    </section>
+    <section data-tab="fantasy" class="card wide">
+      <h2>This week's table</h2>
+      <div class="tablewrap"><table class="mini"><thead><tr><th></th><th>Viewer</th><th>Team</th><th>Last match</th><th>Points</th><th></th></tr></thead><tbody id="fnRows"></tbody></table></div>
+    </section>
+    <section data-tab="fantasy" class="card wide">
+      <h2>Past weeks</h2>
+      <div class="tablewrap"><table class="mini"><thead><tr><th>Week</th><th>Winner</th><th>Points</th><th>Matches</th><th>Teams</th></tr></thead><tbody id="fnPast"></tbody></table></div>
+    </section>
+    <section data-tab="backpage" class="card">
+      <h2>The back page</h2>
+      <p class="help">A newspaper page writes itself after each match you play while live, from the real score and stats. It shows on screen, then goes to your Discord as a picture. Chat: <b>!backpage</b>.</p>
+      <p class="state" id="bgHook"></p>
+      <div class="actions"><button class="primary" id="bgShow">Show the latest one again</button></div>
+      <div class="actions"><span class="help">Try a made-up one:</span><button data-bgt="win">Win</button><button data-bgt="draw">Draw</button><button data-bgt="loss">Loss</button></div>
+      <p class="state" id="bgMsg" role="status"></p>
+      <label class="tog"><input type="checkbox" data-bg="on"> The back page on</label>
+      <label class="tog"><input type="checkbox" data-bg="screen"> Show it on screen after each match</label>
+      <label class="tog"><input type="checkbox" data-bg="ticker"> Put the headline in the scrolling ticker</label>
+      <div class="actions"><label>Send to Discord <select id="bgDisc"><option value="every">After every match</option><option value="wins">Only when you win</option><option value="off">Never by itself</option></select></label><label>Seconds on screen <input type="number" id="bgSecs" min="6" max="40" style="width:70px"></label></div>
+      <div class="actions"><label>Name of the paper <input id="bgName" maxlength="26" style="width:220px"></label></div>
+      <h3 class="sub">Photos</h3>
+      <div class="actions"><label>Win <select data-bgp="win"></select></label><label>Draw <select data-bgp="draw"></select></label><label>Loss <select data-bgp="loss"></select></label></div>
+      <p class="help">Add your own on the Photos &amp; music page. Made-up pages never go to Discord unless you press the button.</p>
+    </section>
+    <section data-tab="backpage" class="card">
+      <h2>Latest pages</h2>
+      <div id="bgView"></div>
+      <div id="bgList"></div>
+    </section>
     <section data-tab="ballon" class="card wide">
       <h2>Form guide from EA</h2>
       <p class="help">This season's real numbers, best form first. Form is rating first, then goals, assists and MOTMs per game, for anyone with 10 games or more. It's a guide for picking nominees and doesn't touch the vote.</p>
@@ -2868,6 +2918,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
 <script src="/card.js"></script>
 <script src="/elite.js"></script>
 <script src="/sfx.js"></script>
+<script src="/clubshow.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = BBR.esc;
@@ -4253,7 +4304,7 @@ $('lbCsv').onclick = () => { const d = LBS.d; if (!d) return; const csv = 'rank,
 // ======== v19: on screen, layout, results, extras, Move, Tangia, calculator ========
 const OS_GROUPS = [
   ['Cards', [['checkinCards', 'Check-ins show their card levelling up', 'Mini cards with the stat that went up (+1 STK etc.)'], ['cardFacts', 'Facts strip on cards', 'Best two numbers, streak, "member since" and playstyle'], ['cardFlip', 'Cards flip to show the back on !card', 'The player file: watch time, bits, battles...'], ['cardProfile', '!card shows the wide player profile', 'Card + stat shape + numbers'], ['crown', 'First chatter wears a crown', 'First person to chat each stream'], ['subBand', 'Sub band across cards'], ['giftAllTime', 'All-time gifted + rank on gift alerts'], ['rewardNames', 'Show who redeemed channel points', 'Off = nobody\'s name on screen for channel points']]],
-  ['Boxes on screen', [['chat', 'Chat overlay (Twitch + Kick + YouTube)', 'Settings below'], ['squadSheet', 'Matchday squad box + team sheet'], ['clubPanel', 'Real club stats panel', 'From !clubstats or Show on stream'], ['mvpRace', 'Race for MVP (top 3 live)'], ['challenges', 'Challenge tracker'], ['nextTimer', 'Next battle countdown'], ['results', 'Team results box'], ['resultsCard', 'Full-time card after a result'], ['scores', 'Live score bug (real football)'], ['scoresPanel', 'Scores round-up every 10 minutes', 'You can also show it any time from the Live desk'], ['subGoal', 'Sub goal bar']]],
+  ['Boxes on screen', [['chat', 'Chat overlay (Twitch + Kick + YouTube)', 'Settings below'], ['squadSheet', 'Matchday squad box + team sheet'], ['clubPanel', 'Real club stats panel', 'From !clubstats or Show on stream'], ['fantasy', 'Chat fantasy league', 'Points and table after each match'], ['backPage', 'The back page', 'The newspaper after each match'], ['mvpRace', 'Race for MVP (top 3 live)'], ['challenges', 'Challenge tracker'], ['nextTimer', 'Next battle countdown'], ['results', 'Team results box'], ['resultsCard', 'Full-time card after a result'], ['scores', 'Live score bug (real football)'], ['scoresPanel', 'Scores round-up every 10 minutes', 'You can also show it any time from the Live desk'], ['subGoal', 'Sub goal bar']]],
   ['Moments', [['mvpReveal', 'Viewer of the Stream reveal'], ['redCard', 'Red card rule'], ['hype', 'Hype meter', '3 alerts in a minute = glowing border for 30 seconds'], ['gameBanner', '"Now playing" banner when your category changes'], ['featured', 'Featured chat messages'], ['breaking', 'BREAKING news banner'], ['camFrames', 'Camera effect frames (WANTED etc.)'], ['predictions', 'Twitch Predictions on shootouts', 'Affiliates and partners only']]]
 ];
 const OS = { d: null };
@@ -4641,6 +4692,41 @@ $('eaFindBtn').onclick = async () => { $('eaFound').innerHTML = '<p class="help"
 $('eaLink').onclick = async () => { await viewerList(); const k = keyFor($('eaV').value); if (!k) return eaSay({ error: 'Viewer not found' }); const r = await post('/api/eaclubs', { link: { key: k, name: $('eaN').value } }); if (r.ok) $('eaV').value = $('eaN').value = ''; eaSay(r); };
 $('eaMax').onchange = async () => eaSay(await post('/api/eaclubs', { settings: { maxPts: +$('eaMax').value } })); $('eaPe').onchange = async () => eaSay(await post('/api/eaclubs', { settings: { pensEa: $('eaPe').value } })); $('eaPm').onchange = async () => eaSay(await post('/api/eaclubs', { settings: { pensMeter: $('eaPm').value } }));
 setInterval(() => { if (document.querySelector('[data-tab="eaclubs"]:not(.hide)')) loadEa(); }, 8000);
+
+// ---- v62 chat fantasy league + the back page ----
+const sgn = (n) => (n > 0 ? '+' : n < 0 ? '\u2212' : '') + Math.abs(n), noEa = 'Real club stats is switched off, and this runs on it. Turn it on under Game night > Real club stats.';
+function fnSay(r) { const m = $('fnMsg'); m.textContent = r.error || r.msg || 'Saved'; clearTimeout(fnSay.t); fnSay.t = setTimeout(() => { m.textContent = ''; }, 8000); loadFn(r.settings ? r : null); }
+async function loadFn(d) {
+  d = d || await fetch('/api/fantasy').then((x) => x.json()).catch(() => null); if (!d || !d.settings) return; const S = d.settings, busy = document.activeElement && document.activeElement.id;
+  $('fnWeek').textContent = d.ready ? 'Week ' + d.no + ' · ' + d.matches + (d.matches === 1 ? ' match' : ' matches') + ' · ' + d.table.length + (d.table.length === 1 ? ' team' : ' teams') + ' · ends ' + new Date(d.ends).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', hour12: true }) : noEa;
+  document.querySelectorAll('[data-fn]').forEach((x) => { x.checked = !!S[x.dataset.fn]; x.onchange = async () => fnSay(await post('/api/fantasy', { settings: { [x.dataset.fn]: x.checked } })); });
+  if (busy !== 'fnPrize') $('fnPrize').value = S.prize; if (busy !== 'fnSecs') $('fnSecs').value = S.secs; $('fnRules').textContent = d.rules;
+  $('fnPl').innerHTML = d.players.map((p) => '<tr><td><b>' + esc(p.name) + '</b></td><td>' + p.pts + '</td></tr>').join('') || '<tr><td colspan="2" class="help">Fills in after the first match this week.</td></tr>';
+  $('fnRows').innerHTML = d.table.map((r) => '<tr><td>' + r.pos + '</td><td><b>' + esc(r.name) + '</b></td><td>' + r.picks.map((p) => esc(p.n) + ' ' + p.pts).join(', ') + (r.next ? '<br><small class="help">Next week: ' + esc(r.next.join(', ')) + '</small>' : '') + '</td><td>' + (r.m ? sgn(r.last) : '<span class="help">waiting</span>') + '</td><td><b style="color:#f6d77a">' + r.pts + '</b></td><td><button data-fnx="' + esc(r.key) + '">Remove</button></td></tr>').join('') || '<tr><td colspan="6" class="help">No teams yet. Chat can type !pick now, even before you go live.</td></tr>';
+  $('fnRows').querySelectorAll('[data-fnx]').forEach((b) => { b.onclick = async () => { if (await ask('Remove this team? They can pick again with !pick.')) fnSay(await post('/api/fantasy', { remove: b.dataset.fnx })); }; });
+  $('fnPast').innerHTML = d.past.map((w) => '<tr><td>' + w.no + '</td><td><b>' + (esc(w.won.map((x) => x.name + (x.got ? ' (+' + x.got + ' card points)' : '')).join(', ')) || 'Nobody') + '</b></td><td>' + (w.won[0] ? w.won[0].pts : 0) + '</td><td>' + w.matches + '</td><td>' + w.teams + '</td></tr>').join('') || '<tr><td colspan="5" class="help">The first week is still on.</td></tr>';
+}
+$('fnShow').onclick = async () => fnSay(await post('/api/fantasy', { show: true })); for (const [i, k] of [['fnPrize', 'prize'], ['fnSecs', 'secs']]) $(i).onchange = async () => fnSay(await post('/api/fantasy', { settings: { [k]: +$(i).value } }));
+setInterval(() => { if (document.querySelector('[data-tab="fantasy"]:not(.hide)')) loadFn(); }, 8000);
+const BG = { sel: null, pages: [] };
+function bgSay(r) { const m = $('bgMsg'); m.textContent = r.error || r.msg || 'Saved'; clearTimeout(bgSay.t); bgSay.t = setTimeout(() => { m.textContent = ''; }, 9000); if (r.page) BG.sel = r.page.id; loadBg(r.settings ? r : null); }
+async function loadBg(d) {
+  d = d || await fetch('/api/backpage').then((x) => x.json()).catch(() => null); if (!d || !d.settings) return; const S = d.settings, busy = document.activeElement; BG.pages = d.pages;
+  $('bgHook').textContent = !d.ready ? noEa : d.webhook ? 'Discord is set up.' : 'No Discord address saved yet, so pages only show on screen. Add one on the Scenes & goals page.';
+  document.querySelectorAll('[data-bg]').forEach((x) => { x.checked = !!S[x.dataset.bg]; x.onchange = async () => bgSay(await post('/api/backpage', { settings: { [x.dataset.bg]: x.checked } })); });
+  for (const [i, k] of [['bgDisc', 'discord'], ['bgSecs', 'secs'], ['bgName', 'name']]) { if (busy !== $(i)) $(i).value = S[k]; $(i).onchange = async () => bgSay(await post('/api/backpage', { settings: { [k]: k === 'secs' ? +$(i).value : $(i).value } })); }
+  document.querySelectorAll('[data-bgp]').forEach((x) => { const k = x.dataset.bgp; if (busy !== x) { x.innerHTML = '<option value="auto">The photos in the app</option>' + d.photos.map((p) => '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>').join(''); x.value = S.photos[k]; if (!x.value) x.value = 'auto'; } x.onchange = async () => bgSay(await post('/api/backpage', { settings: { photos: { [k]: x.value } } })); });
+  $('bgList').innerHTML = d.pages.map((p) => '<p><button data-bgo="' + esc(p.id) + '">' + esc(p.head) + '</button> <span class="help">' + esc(p.score) + (p.test ? ' · made up' : '') + (p.sent ? ' · sent to Discord' : '') + '</span></p>').join('');
+  $('bgList').querySelectorAll('[data-bgo]').forEach((b) => { b.onclick = () => { BG.sel = b.dataset.bgo; bgView(); }; }); bgView();
+}
+async function bgView() {
+  const p = BG.pages.find((x) => x.id === BG.sel) || BG.pages[0], V = $('bgView'); if (!p) { V.dataset.id = ''; V.innerHTML = '<p class="help">No pages yet. One comes out after every match you play while live.</p>'; return; } if (V.dataset.id === p.id) return; V.dataset.id = p.id;
+  const cv = await CLUBSHOW.make(p); if (V.dataset.id !== p.id) return; cv.style.cssText = 'width:100%;height:auto;display:block;border-radius:6px'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', p.head + '. ' + p.sub); V.innerHTML = ''; V.appendChild(cv);
+  const a = document.createElement('div'); a.className = 'actions'; a.innerHTML = '<button data-bgs>Show on stream</button><button data-bgd>Send to Discord</button>'; V.appendChild(a); a.querySelector('[data-bgs]').onclick = async () => bgSay(await post('/api/backpage', { show: p.id })); a.querySelector('[data-bgd]').onclick = async () => bgSay(await post('/api/backpage', { discord: p.id }));
+}
+$('bgShow').onclick = async () => { const p = BG.pages.find((x) => !x.test); bgSay(p ? await post('/api/backpage', { show: p.id }) : { error: 'No back page yet. One comes out after every match you play while live.' }); };
+document.querySelectorAll('[data-bgt]').forEach((b) => { b.onclick = async () => bgSay(await post('/api/backpage', { test: b.dataset.bgt })); });
+setInterval(() => { if (document.querySelector('[data-tab="backpage"]:not(.hide)')) loadBg(); }, 8000);
 
 // ---- beat the boss ----
 async function loadBoss(d) {
@@ -5639,6 +5725,8 @@ function showTab(t) {
   if (t === 'redcard') { loadRed(); loadOff(); }
   if (t === 'squad') { loadSquad(); viewerList(); }
   if (t === 'eaclubs' || t === 'ballon') { loadEa(); viewerList(); }
+  if (t === 'fantasy') loadFn();
+  if (t === 'backpage') loadBg();
   if (t === 'boss') loadBoss();
   if (t === 'teampens') { loadTp(); loadP3(); }
   if (t === 'cup') loadCup();

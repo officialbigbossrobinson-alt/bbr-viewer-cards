@@ -357,6 +357,7 @@ html,body{margin:0;background:transparent;overflow:hidden}
 <script src="/boards.js"></script>
 <script src="/raidnight.js"></script>
 <script src="/extras.js"></script>
+<script src="/clubshow.js"></script>
 <script src="/broadcast.js"></script>
 <script src="/draw.js"></script>
 <script>
@@ -699,6 +700,7 @@ html,body{margin:0;background:transparent;overflow:hidden}
         return;
       }
       if (typeof a.volume === 'number') SFX.setVolume(a.volume);
+      if (CLUBSHOW.handles(a.type)) return CLUBSHOW.event(a);
       if (EXTRAS.handles(a.type)) { const was = EXTRAS.panic(); EXTRAS.event(a); if (was && !EXTRAS.panic()) setTimeout(next, 300); return; }
       if (a.type === 'gfx') { if (window.PEN3D) PEN3D.setLight(a.light); return BC.light(a.light); }
       if (a.type === 'penlook') { if (window.PEN3D) PEN3D.look(a); if (window.PEN && PEN.look) PEN.look(a); return; }
