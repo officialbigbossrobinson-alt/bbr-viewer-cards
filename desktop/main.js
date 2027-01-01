@@ -216,6 +216,12 @@ async function confirmBox(message, detail, yes) {
   return r.response === 1;
 }
 const ACTIONS = {
+  // v60: EA's public club pages, fetched the way a browser would (only that address, nothing else)
+  eaGet: async ({ url }) => {
+    if (!/^https:\/\/proclubs\.ea\.com\/api\/fc\//.test(String(url))) return { error: 'Not allowed' };
+    const r = await E.net.fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+    return { status: r.status, body: await r.text() };
+  },
   state: async () => appState(),
   set: async (a) => {
     const before = Object.assign({}, settings.data);

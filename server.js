@@ -18,7 +18,7 @@ const TU = require('./lib/tuning');
 const { OBS } = require('./lib/obs');
 const { Diag } = require('./lib/diag');
 const { BSN, BSN_IMAGES, normTokens, fillStory, LEFTOVER_RE } = require('./lib/bsn');
-const APP_VERSION = '59';
+const APP_VERSION = '60';
 const ARCX = require('./lib/arc');
 const RLX = require('./lib/race');
 const BTX = require('./lib/battle');
@@ -102,9 +102,11 @@ function hasCard(v0) {
   if (G.kick === 'anyone' && plats.includes('kick')) return true;
   return false;
 }
+var eaClubs;   // v60 (set up further down)
 const card = (v) => {
   const c = Object.assign(S.compute(v, R), { style: cardStyle() });
   if (!hasCard(v)) c.noCard = true;
+  try { const q = eaClubs && eaClubs.forCard(v); if (q) c.club = q; } catch (e) { /* ignore */ }
   try {
     const sn = (store.data.meta && store.data.meta.streamNo) || 0;
     if (v.crownNo && v.crownNo === sn && isLive() && showOn('crown')) c.crown = true;
@@ -112,6 +114,7 @@ const card = (v) => {
     if (v.isBroadcaster && store.data.boss && store.data.boss.form) { const f = store.data.boss.form, floor = Math.min(c.ovr, bossS().floor); c.ovr = Math.max(floor, Math.min(99, c.ovr + f)); c.form = f < 0 ? 'down' : 'up'; c.bossForm = f; }
     if (showOn('cardFacts') && !v.isBroadcaster) {
       const chips = [];
+      if (c.club && c.club.apps && c.style === 'fc') chips.push({ k: 'G / A', v: c.club.g + '/' + c.club.a });
       if ((v.bits || 0) > 0) chips.push({ k: 'BITS', v: v.bits >= 10000 ? (Math.round(v.bits / 100) / 10) + 'K' : String(v.bits) });
       const g = S.giftsAllTime(v); if (g > 0) chips.push({ k: 'GIFTED', v: String(g) });
       if ((v.subMonths || 0) > 0) chips.push({ k: 'SUB MO', v: String(v.subMonths) });
@@ -1461,6 +1464,7 @@ function actionList() {
   add('Replay', 'replay-frame-back', 'Replay: one frame back', '/control/replay-frame-back', '#f5c400'); add('Replay', 'replay-frame-fwd', 'Replay: one frame forward', '/control/replay-frame-fwd', '#f5c400'); add('Replay', 'clip-pull', 'Get tonight\'s Twitch clips', '/control/clip-pull', '#4dc3ff');
   add('Stream', 'undo-last', 'Undo the last thing', '/control/undo-last', '#a7b0ba');
   add('Game', 'motm-open', 'Man of the match: start vote', '/control/motm-open', '#f6d77a'); add('Game', 'motm-close', 'Man of the match: close vote', '/control/motm-close', '#f6d77a');
+  add('Game', 'ea-check', 'Pro Clubs: get the latest from EA', '/control/ea-check', '#3dff9a');
   add('Game', 'redcard-shame', 'Hall of Shame on screen', '/control/redcard-shame', '#ff3b3b');
   add('Game', 'challenge-done', 'Challenge: game done', '/control/challenge-done', '#ffb020'); add('Game', 'challenge-undo', 'Challenge: undo', '/control/challenge-undo', '#ffb020'); add('Game', 'challenge-pause', 'Challenge: pause / show', '/control/challenge-pause', '#ffb020');
   add('Game', 'squad-next', 'Squad: next team sheet', '/control/squad-next', '#f6d77a'); add('Game', 'squad-show', 'Squad: show team sheet', '/control/squad-show', '#f6d77a');
@@ -1811,6 +1815,81 @@ const clubStats = new ClubStats({ store, cfg: () => cfg, saveCfg, push: (a) => p
   redCount: (n) => { const r = offenders('season').find((x) => banKey(x.name) === banKey(n)); return r ? r.total : 0; } });
 { const ra = results.add.bind(results); results.add = (...x) => { const r = ra(...x); try { if (r && r.ok && results.team().type === 'wdl') { gameSpin.gameOver(); cup.gameOver(); } } catch (e) { console.error('[v49]', e.message); } return r; }; }
 { const ra = results.add.bind(results); results.add = (...x) => { const r = ra(...x); try { if (r && r.ok) { bansAfterMatch(); const t = results.team(), d = results.data(t); if (d && d.last) clubStats.result(d.last.idx, t.type); if (d && d.last) bp.auto(['win', 'draw', 'loss'][d.last.idx] || 'draw', ['Win', 'Draw', 'Loss'][d.last.idx] || 'Result'); const L = results.labels ? results.labels(t) : null; undoAdd('result', 'Result: ' + (L && L[d.last.idx] ? L[d.last.idx] : ['win', 'draw', 'loss'][d.last.idx] || 'logged') + (d.last.us != null ? ' ' + d.last.us + '-' + d.last.them : ''), () => results.undo()); } } catch (e) { console.log('[club] ' + e.message); } return r; }; }
+
+// ---------- v60 real Pro Clubs stats from EA (lib/eaclubs.js) ----------
+const EAX = require('./lib/eaclubs');
+async function eaFetch(url) {
+  if (eaClubs.fake) return eaClubs.fake(url);
+  let status, body;
+  const d = DESK.on ? await deskAsk({ action: 'eaGet', args: { url } }, 20000) : null;
+  if (d && d.status) { status = d.status; body = d.body; }
+  else {
+    if (d && d.error && !/^Unknown action/.test(d.error)) throw new Error('EA isn\'t answering right now');
+    try { const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000) }); status = r.status; body = await r.text(); } catch (e) { throw new Error('EA isn\'t answering right now'); }
+  }
+  if (status !== 200) throw new Error('EA said no (' + status + ')');
+  try { return JSON.parse(body); } catch (e) { throw new Error('EA sent something that isn\'t club data'); }
+}
+// same daily limit as battle points, so Pro Clubs regulars can't run away from everyone else
+function clubPoints(v, n) {
+  const day = new Date().toISOString().slice(0, 10); if (v.battleDay !== day) { v.battleDay = day; v.battlePts = 0; }
+  const can = Math.max(0, Math.min(n, R.battleDailyCap - (v.battlePts || 0))); if (can) { giveCardPoints(v, can); v.battlePts = (v.battlePts || 0) + can; } return can;
+}
+function eaApply(m, S0) {
+  const t = results.team(), people = m.players.map((p) => { const v = eaClubs.viewerFor(p.n, p.id); return { p, v, boss: !!(v && v.isBroadcaster), name: v ? (v.isBroadcaster ? 'THE BOSS' : v.display) : p.n }; });
+  const near = (at, a, b) => at >= m.ts - a * 60000 && at <= m.ts + b * 60000, score = { us: m.us, them: m.them, opp: m.opp };
+  // did you already press Win / Draw / Loss for this one?
+  let mine = null; const wdl = t.type === 'wdl', D = wdl ? results.data(t) : null;
+  if (D) mine = D.log.find((e) => !e.ea && near(e.at, 10, 22)) || null;
+  // red cards first: the match they happen in doesn't count towards the ban
+  if (S0.reds) for (const x of people) for (let i = 0; i < x.p.rc; i++) {
+    const ks = [banKey(x.name), banKey(x.p.n)], old = redLog().find((e) => !e.ea && near(e.at, 30, 22) && ks.includes(banKey(e.name)));
+    if (old) { old.ea = m.id; continue; }
+    if (redActive && !redActive.player && near(redActive.at, 30, 22)) { redAssign(x.name); const e = redLog()[redLog().length - 1]; if (e) e.ea = m.id; continue; }
+    const S2 = rcS(), kind = x.p.yc >= 2 ? 'yellow2' : 'red', ban = x.boss || !S2.bans ? 0 : kind === 'yellow2' ? S2.yellowBan : S2.redBan, who = String(x.name).toUpperCase().slice(0, 30);
+    redApply(who, kind, ban); redLog()[redLog().length - 1].ea = m.id;
+    const B = bans()[banKey(who)]; if (B) { B.alias = [banKey(x.p.n)]; if (mine) B.pending = false; }
+    try { bp.auto(kind, (kind === 'yellow2' ? 'Two yellows: ' : 'Red card: ') + who); } catch (e) { /* ignore */ }
+    if (S2.ticker) addStory({ cat: 'Discipline', text: who + (kind === 'yellow2' ? ' SENT OFF FOR TWO YELLOWS' : ' SEES RED') + (ban ? ' - ' + ban + ' MATCH BAN' : ''), keep: 'stream', freq: 'loop', tag: 'red-' + who });
+    feedAdd('EA: red card for ' + who + (ban ? ' (' + ban + ' match ban)' : ''), '#ff3b3b');
+  }
+  // the GODFATHER meter: only what you haven't tapped yet
+  if (S0.pens && S0.pensEa) {
+    const c = counters.list().find((x) => x.id === S0.pensMeter), p = people.find((x) => EAX.key(x.p.n) === EAX.key(S0.pensEa));
+    if (c && p && p.p.pen) { let did = 0; for (const e of counters.data(c.id).log) if (!e.ea && near(e.at, 30, 22)) { did += e.d; e.ea = m.id; } const more = p.p.pen - did; if (more > 0) { counterAdd(c.id, more); const L = counters.data(c.id).log; L[L.length - 1].ea = m.id; } }
+  }
+  const goals = people.filter((x) => x.p.g).map((x) => ({ name: x.name, g: x.p.g }));
+  if (S0.results && wdl) {
+    if (mine) {
+      mine.ea = m.id;
+      if (mine.idx !== m.res) { m.note = 'You logged a different result'; feedAdd('EA says ' + m.us + '-' + m.them + ' v ' + m.opp + ', but you logged a ' + ['win', 'draw', 'loss'][mine.idx] + '. Check Team results', '#ffb020'); }
+      else if (!mine.score) { mine.score = score; if (D.log[D.log.length - 1] === mine) { D.last = Object.assign({ idx: mine.idx, at: mine.at }, score); results.sync(); } m.note = 'Added the score to your tap'; }
+      clubStats.realGoals(goals);
+    } else {
+      clubStats.real = people.map((x) => ({ name: x.name, key: x.v && !x.boss ? x.v.key : null })); eaClubs.adding = true;
+      let r; try { r = results.add(null, score); } finally { clubStats.real = null; eaClubs.adding = false; }
+      if (r && r.ok) {
+        D.log[D.log.length - 1].ea = m.id; m.note = 'Logged by itself'; clubStats.realGoals(goals);
+        try { raidNight.gameOver(); } catch (e) { /* ignore */ }
+        try { if (squad.D().list.length) squad.matchDone({ us: m.us, them: m.them }); } catch (e) { /* ignore */ }
+        addStory({ cat: 'Full time', text: t.name + ' ' + m.us + '-' + m.them + ' ' + m.opp + (goals.length ? ' (' + goals.map((g) => g.name + (g.g > 1 ? ' ' + g.g : '')).join(', ') + ')' : ''), keep: 'stream' });
+        feedAdd('EA: ' + m.us + '-' + m.them + ' v ' + m.opp + ' logged by itself', '#3dff9a');
+      }
+    }
+  }
+  // card points for linked viewers
+  const got = [];
+  for (const x of people) if (x.v && !x.boss && !x.v.test) { const n = clubPoints(x.v, eaClubs.pointsFor(x.p, m)); if (n) got.push(x.v.display + ' +' + n); }
+  if (got.length) { store.save(); if (S0.chat) sayAll('Pro Clubs card points: ' + got.join(', ') + '.'); feedAdd('Pro Clubs points: ' + got.join(', '), '#f6d77a'); }
+  store.save();
+}
+eaClubs = new EAX.EaClubs({ file: path.join(DATA, 'eaclubs.json'), cfg: () => cfg, saveCfg: () => saveCfg(), store, fetchJson: eaFetch, apply: eaApply, feed: feedAdd, live: () => ({ on: isLive(), since: liveSince }) });
+// a tap just after EA logged the same match would count it twice
+{ const ra = results.add.bind(results); results.add = (...x) => { if (!eaClubs.adding && eaClubs.S().on && eaClubs.S().results && results.team().type === 'wdl') { const L = results.data(results.team()).log, e = L[L.length - 1]; if (e && e.ea && !e.tapped && Date.now() - e.at < 8 * 60000 && eaClubs.d.matches[e.ea] && /by itself/.test(eaClubs.d.matches[e.ea].note || '')) return { error: 'EA already logged this one: ' + e.score.us + '-' + e.score.them + '. Undo it first if that\'s wrong' }; } return ra(...x); }; }
+if (process.env.BBR_TEST !== '1') {
+  let eaNext = Date.now() + 20000;
+  setInterval(() => { if (Date.now() < eaNext || !eaClubs.S().on) return; eaNext = Date.now() + (isLive() ? (results.team().type === 'wdl' ? 2 : 10) : 30) * 60000; eaClubs.check().catch((e) => console.log('[eaclubs] ' + e.message)); }, 10000).unref();
+}
 
 // ---------- Move plugin ----------
 const MOVEX = require('./lib/move');
@@ -2217,7 +2296,7 @@ async function systemCheck(o) {
     const must = [['!card', 'card reply'], ['!top', 'top cards'], ['!top gifts', 'top gifters'], ['!top10', 'top 10'], ['!rules', 'commands'], ['!rules card', 'how cards work'], ['!rules cup', 'how the cup works'], ['!cup', 'cup status'], ['!rules battles', 'how battles work'], ['!here', 'check-in'], ['!shame', 'hall of shame'], ['!bans', 'red card bans'], ['!challenges', 'challenges'], ['!results', 'results'], ['!bp', 'blood pressure']];
     const ctr = counters.list()[0]; if (ctr && ctr.cmd) must.push([ctr.cmd, ctr.name + ' meter']);
     if (GA_ON()) must.push(['!tickets', 'tickets']);
-    const maybe = ['!meltdown', '!stats', '!squad', '!scores', '!lastgoal', '!predict 2-1', '!queen', '!warchest', '!lb', '!motm', '!join', '!link', '!calm'].filter((c) => !(battlesOff() && /^!(join|queen)$/.test(c)));
+    const maybe = ['!meltdown', '!stats', '!squad', '!scores', '!lastgoal', '!predict 2-1', '!queen', '!warchest', '!lb', '!motm', '!join', '!link', '!clubstats', '!calm'].filter((c) => !(battlesOff() && /^!(join|queen)$/.test(c)));
     const run = async (cmd) => {
       for (const k of Array.from(cooldown.keys())) if (/^!/.test(String(k)) || String(k).includes(cmd.split(' ')[0]) || String(k).includes(store.resolveKey('twitch', TEST))) cooldown.delete(k);
       for (const k of Object.keys(lastSaid)) delete lastSaid[k];
@@ -2807,8 +2886,18 @@ async function onChat(platform, e, test) {
     if (clubStats.cast(v.key, parts.slice(1).join(' '))) return;
   } else if (cmd === '!stats') {
     if (onCooldown('!stats-' + platform, 15000)) return;
-    const who = parts.slice(1).join(' ') || v.display; const line = clubStats.statsLine(who);
+    const who = parts.slice(1).join(' ') || v.display; const line = clubStats.statsLine(who) || (eaClubs.S().on ? eaClubs.line(parts[1] ? who : (v.ea && v.ea.ok && v.ea.name) || who) : null);
     if (line) sayOnce(platform, line);
+  } else if (cmd === '!clubstats' && eaClubs.S().on) {
+    let q = parts.slice(1).join(' ').replace(/^@/, ''); if (onCooldown('!clubstats-' + v.key, 15000) || onCooldown('!clubstats-' + platform, 4000)) return;
+    if (q) { const o = store.all().find((x) => x.ea && x.ea.ok && [x.login, x.display].some((n) => EAX.key(n) === EAX.key(q))); if (o) q = o.ea.name; } else q = v.ea && v.ea.ok ? v.ea.name : '';
+    if (!q) return say(platform, '@' + v.display + (v.eaAsk || v.ea ? ' your EA name is waiting for the Boss to OK it.' : ' link your EA name first: type !ea and your EA name.'));
+    const line = eaClubs.line(q); say(platform, line ? '@' + v.display + ' ' + line : '@' + v.display + ' no Pro Clubs stats for "' + q.slice(0, 30) + '" in our club.');
+    if (line && !onCooldown('!clubstats-screen', 25000)) push(eaClubs.screen(q));
+  } else if (cmd === '!ea' && eaClubs.S().on) {
+    if (onCooldown('!ea-' + v.key, 8000)) return;
+    const r = eaClubs.claim(v, parts.slice(1).join(' ').replace(/^@/, '')); say(platform, '@' + v.display + ' ' + (r.error ? r.error + '.' : r.done ? 'you\'re linked to ' + r.name + '. Your card shows your real Pro Clubs stats now.' : r.name + ' is waiting for the Boss to OK it.'));
+    if (r.ok && !r.done) feedAdd(v.display + ' says they are ' + r.name + ' on EA: OK it on Real club stats', '#f6d77a');
   } else if (cmd === '!shame' || cmd === '!hallofshame') {
     if (onCooldown('!shame-' + platform, 30000)) return;
     const T = offenders('all').slice(0, 3);
@@ -3808,6 +3897,7 @@ const server = http.createServer(async (req, res) => {
       else if (a === 'squad-next') { const r = squad.next(); msg = r.error || 'Team sheet for match ' + r.match; }
       else if (a === 'squad-show') { if (squad.D().sheet) { push(Object.assign(squad.state(), { type: 'squadsheet', show: true })); msg = 'Showing the team sheet'; } else msg = 'No team sheet yet'; }
       else if (a === 'redcard') { const q2 = url.searchParams; if (redActive && !q2.get('player') && !q2.get('rule') && !q2.get('kind')) { redClear(); msg = 'Red card cleared'; } else { const r = redShow({ kind: q2.get('kind') || '', player: q2.get('player') || '', rule: q2.get('rule') || '' }); msg = r.error || 'RED CARD'; } }
+      else if (a === 'ea-check') { const r = await eaClubs.check(true); msg = r.error || (r.added ? r.added + ' new from EA' : 'Nothing new from EA'); }
       else if (a === 'redcard-clear') { redClear(); msg = 'Red card cleared'; }
       else if (a === 'undo-last') { const u = undoState().find((x) => x.can); const r = u ? undoRun(u.id) : { error: 'Nothing to undo' }; msg = r.error || 'Undone: ' + u.label; }
       else if (a === 'motm-open') { const r = clubStats.open(); msg = r.error || 'Man of the match vote open'; }
@@ -4047,6 +4137,19 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/pen3d') { if (req.method === 'POST') { const b = await readBody(req); if (b.settings) p3Set(b.settings); } return send(res, 200, { settings: p3S(), live: p3Live(), missing: p3Files(), kickMs: BTX.MODES.shootout.timing.kick, clubs: require('./public/kits.js').KITS.map((k) => ({ id: k.id, name: k.name, ui: k.ui, words: k.words })) }); }
     if (p === '/api/gfx') { if (req.method === 'POST') { const b = await readBody(req); if (b.mode) { cfg.gfxLight = ['on', 'auto'].includes(b.mode) ? b.mode : 'off'; saveCfg(); } if (b.resetAuto) gfxAutoOn = false; pushGfx(); } return send(res, 200, { mode: gfxMode(), light: gfxOn(), auto: gfxAutoOn }); }
     if (p === '/api/undo') { if (req.method === 'POST') { const b = await readBody(req); return send(res, 200, Object.assign(undoRun(b.id), { list: undoState() })); } return send(res, 200, { list: undoState() }); }
+    if (p === '/api/eaclubs' && req.method === 'GET') return send(res, 200, eaClubs.state());
+    if (p === '/api/eaclubs' && req.method === 'POST') {
+      const b = await readBody(req) || {}; let r = { ok: true }; const who = (k) => { const v = store.data.viewers[k]; return v ? store.primary(v) || v : null; };
+      try {
+        if (b.settings) eaClubs.set(b.settings);
+        if (b.search) return send(res, 200, { found: await eaClubs.search(b.search) });
+        if (b.check) r = await eaClubs.check(true);
+        if (b.link) r = eaClubs.link(who(b.link.key), b.link.name);
+        if (b.answer) r = eaClubs.answer(who(b.answer.key), !!b.answer.yes);
+        if (b.show) { const a = eaClubs.screen(b.show); if (a) push(a); else r = { error: 'No stats for that player' }; }
+      } catch (e) { r = { error: e.message }; }
+      return send(res, 200, Object.assign({}, eaClubs.state(), r));
+    }
     if (p === '/api/club' && req.method === 'GET') return send(res, 200, clubStats.state());
     if (p === '/api/club' && req.method === 'POST') { const b = await readBody(req); let r = { ok: true }; if (b.settings) clubStats.set(b.settings); if (b.open) r = clubStats.open(); if (b.close) r = clubStats.close(); if (b.goal) { r = clubStats.goal(b.goal.name, +b.goal.n || 1); if (r.ok && (+b.goal.n || 1) > 0) { const nm = b.goal.name; undoAdd('goal-' + nm, 'Goal: ' + nm, () => clubStats.goal(nm, -1)); if (replay.S().goalReplay) replayNow({ label: 'GOAL · ' + String(nm).toUpperCase() }).catch(() => {}); } } if (b.resetSeason) { const d = store.data; if (d.clubSeason) (d.clubSeasons = d.clubSeasons || []).push(d.clubSeason); d.clubSeason = null; store.save(); } return send(res, 200, Object.assign({}, r, clubStats.state())); }
     if (p === '/api/replay/obs' && req.method === 'GET') { try { return send(res, 200, await replayObsCheck()); } catch (e) { return send(res, 200, { error: e.message }); } }

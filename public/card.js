@@ -188,6 +188,7 @@
     const rows = [];
     if (c.facts && c.facts.since) rows.push(['Member since', c.facts.since]);
     if (p) { if (p.streams) rows.push(['Streams watched', n(p.streams)]); if (p.watchH) rows.push(['Watch time', n(p.watchH) + ' h']); }
+    if (c.club && c.club.apps) { rows.push(['Pro Clubs', n(c.club.apps) + ' games · ' + Number(c.club.r).toFixed(1)]); rows.push(['Goals · assists', c.club.g + ' · ' + c.club.a]); }
     if (sk.best > 1) rows.push(['Best streak', sk.best + ' in a row']);
     if (sb) rows.push(['Sub', sb.text.replace(/ SUB/, '').toLowerCase().replace(/(^|\s)\S/g, (m) => m.toUpperCase())]);
     if (p && p.bits) rows.push(['Bits, all time', n(p.bits)]);
