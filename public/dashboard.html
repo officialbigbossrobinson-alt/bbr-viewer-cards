@@ -2432,13 +2432,18 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
     </section>
     <section data-tab="timed" class="card" id="tmMon">
       <h2>Turn my gaming monitor off</h2>
-      <p class="help">For "Lights out". Viewers still see the game; you don't. It always comes back when the time is up, even if this app closes. The monitor must be plugged into this PC, even if you're watching a console on it.</p>
+      <p class="help">For "Lights out". Viewers still see the game; you don't. It always comes back when the time is up, even if this app closes.</p>
+      <fieldset style="border:0;padding:0;margin:0 0 12px"><legend style="padding:0;margin-bottom:6px"><b>Which PC is the gaming monitor plugged into?</b></legend>
+        <label class="tog"><input type="radio" name="tmW" value="here"> <span>This PC</span></label>
+        <label class="tog"><input type="radio" name="tmW" value="far"> <span>My gaming PC (a small helper app runs there)</span></label>
+      </fieldset>
+      <div id="tmFar" hidden></div>
       <div class="actions"><button type="button" class="primary" id="tmFind">Find my monitors</button></div>
       <div id="tmList"></div>
       <label for="tmHow">How</label><select id="tmHow"></select>
       <div class="actions"><button type="button" id="tmTest">Test it for 8 seconds</button><button type="button" id="tmBack">Bring it back now</button></div>
       <p class="state" id="tmMonMsg" role="status" aria-live="polite"></p>
-      <p class="help"><b>Test it before you go live.</b> If standby doesn't work, try "Make it dark", which also works while the monitor shows a console. The black window only works if the monitor is showing this PC. If it ever stays off, press the monitor's own power button.</p>
+      <p class="help"><b>Test it before you go live.</b> If standby doesn't work, try "Make it dark", which also works while the monitor shows a console. The black window only works if the monitor is showing the PC it's plugged into<span id="tmFarTip" hidden>, and a capture card will show the black window on stream too</span>. If it ever stays off, press the monitor's own power button.</p>
     </section>
     <section data-tab="timed" class="card wide" id="tmEdit">
       <h2>Your timed power-ups</h2>
@@ -4659,14 +4664,28 @@ async function loadTm(d) {
   const go = d.defs.filter((x) => x.on && x.kind === 'timer').map((x) => '<button type="button" data-tms="' + esc(x.id) + '" style="--c:' + esc(x.color) + '"' + (x.monitor && !M.id ? ' disabled' : '') + '>' + esc(x.name) + '<small>' + (x.monitor && !M.id ? 'Choose your monitor first' : tmLen(x.secs)) + '</small></button>').join(''); if (TM.goSig !== go) { TM.goSig = go; $('tmGo').innerHTML = go; }
   document.querySelectorAll('[data-tm]').forEach((e) => { e.checked = !!S[e.dataset.tm]; });
   // the monitor
+  tmFar(M); if (TM.where !== M.where) { if (TM.where) TM.mons = null; TM.where = M.where; }
   if (d.monitors) TM.mons = d.monitors; const L = TM.mons || (M.id ? [{ id: M.id, name: M.name, saved: true }] : []);
   const ml = L.map((x, i) => '<label class="tog"><input type="radio" name="tmM" value="' + i + '"' + (x.id === M.id ? ' checked' : '') + '> <span><b>' + esc(x.name || 'Monitor ' + (i + 1)) + '</b>' + (x.saved ? '' : ' · ' + x.w + ' x ' + x.h + (x.primary ? ' · main screen' : '') + (x.ddc ? '' : ' · doesn\'t answer, so only the black window will work')) + '</span></label>').join(''); if ($('tmList').dataset.s !== ml) { $('tmList').dataset.s = ml; $('tmList').innerHTML = ml; }
-  if (!$('tmHow').options.length) $('tmHow').innerHTML = Object.entries(M.hows).map(([k, n]) => '<option value="' + k + '">' + esc(n) + '</option>').join(''); if (act !== $('tmHow')) $('tmHow').value = M.how; $('tmTest').disabled = !M.id; if (M.err) $('tmMonMsg').innerHTML = err(M.err);
+  if (!$('tmHow').options.length) $('tmHow').innerHTML = Object.entries(M.hows).map(([k, n]) => '<option value="' + k + '">' + esc(n) + '</option>').join(''); if (act !== $('tmHow')) $('tmHow').value = M.how; $('tmTest').disabled = !M.id || (M.where === 'far' && !M.helper.up); $('tmFind').disabled = M.where === 'far' && !M.helper.up; if (M.err) $('tmMonMsg').innerHTML = err(M.err);
   // the list
   const inEd = act && act.closest && act.closest('#tmDefs'), ed = d.defs.map((x) => { const f = (l, k, e) => '<label>' + l + e.replace('>', ' data-k="' + k + '">') + '</label>', T = x.kind === 'timer';
     return '<div class="tm-d" data-tmd="' + esc(x.id) + '">' + f('Name', 'name', '<input maxlength="40" value="' + esc(x.name) + '">') + f('What it says', 'tell', '<input maxlength="60" value="' + esc(x.tell) + '">') + (T ? f('Seconds', 'secs', '<input type="number" min="5" max="3600" value="' + x.secs + '">') + f('Get ready', 'prep', '<input type="number" min="0" max="300" value="' + x.prep + '">') : '<span></span><span></span>') + f('Words in the reward\'s name', 'words', '<input maxlength="200" value="' + esc(x.words) + '">') + f('Colour', 'color', '<input type="color" value="' + esc(x.color) + '">') + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="tog"><input type="checkbox" data-k="on"' + (x.on ? ' checked' : '') + '> <span>On</span></label><button type="button" data-tmx="' + esc(x.id) + '" aria-label="Delete ' + esc(x.name) + '">Delete</button></div>' + (x.price ? '<small class="help" style="grid-column:1/-1;margin:0">Price idea: ' + esc(x.price) + '</small>' : '') + '</div>'; }).join('');
   if (!inEd && TM.edSig !== ed) { TM.edSig = ed; $('tmDefs').innerHTML = ed; }
 }
+// v60 the helper on the gaming PC
+function tmFar(M) {
+  const H = M.helper, far = M.where === 'far'; document.querySelectorAll('[name=tmW]').forEach((e) => { e.checked = e.value === M.where; }); $('tmFar').hidden = $('tmFarTip').hidden = !far; if (!far || !H) return;
+  const again = '<button type="button" data-tmh="setup">' + (H.code ? 'Get a new code' : H.on ? 'Show me how to connect it' : '') + '</button>', forget = '<button type="button" data-tmh="forget">Disconnect it</button>';
+  let h = '';
+  if (!H.on) h = '<p class="help">Both PCs need to be on the same home network.</p><div class="actions"><button type="button" class="primary" data-tmh="setup">Set up my gaming PC</button></div>';
+  else if (H.up) h = '<p role="status"><b style="color:var(--ok,#3dff9a)">Connected</b> to ' + esc(H.pc || 'your gaming PC') + '</p><div class="actions">' + forget + '</div>';
+  else if (H.code) h = '<p><b>On your gaming PC:</b></p><ol style="margin:0 0 12px;padding-left:22px"><li>Open a browser and go to <b style="user-select:all">' + esc(H.url || 'this PC\'s address (no network found)') + '</b>' + (H.more.length ? '<br><small class="help">If that doesn\'t open, try ' + H.more.map(esc).join(' or ') + '</small>' : '') + '</li><li>Type this code: <b style="font-size:1.5em;letter-spacing:.12em;user-select:all">' + esc(H.code.slice(0, 3) + ' ' + H.code.slice(3)) + '</b></li><li>Put the file somewhere it can stay, then open it. It connects by itself.</li></ol><p class="help">If the page won\'t open, Windows Firewall on <b>this</b> PC is probably blocking it. Allow BBR Viewer Cards on private networks. You can also <a href="/api/helper.exe" download>save the helper here</a> and carry it over on a USB stick.</p><div class="actions">' + again + forget + '</div>';
+  else h = '<p role="status"><b style="color:#ffb020">Not connected.</b> Check ' + esc(H.pc || 'your gaming PC') + ' is on and the BBR Monitor Helper is running there. Lights out can\'t start until it is.</p><div class="actions">' + again + forget + '</div>';
+  if (H.door) h = '<p>' + err(H.door) + '</p>' + h; if (TM.farSig !== h) { TM.farSig = h; $('tmFar').innerHTML = h; }
+}
+$('tmFar').addEventListener('click', async (e) => { const b = e.target.closest('[data-tmh]'); if (!b) return; if (b.dataset.tmh === 'forget' && !await ask('Disconnect your gaming PC? You\'ll need a new code to connect it again.')) return; tmDo({ helper: b.dataset.tmh }, 'tmMonMsg'); });
+document.querySelectorAll('[name=tmW]').forEach((x) => { x.onchange = (e) => { $('tmMonMsg').textContent = ''; tmDo({ monitor: { where: e.target.value } }, 'tmMonMsg'); }; });
 $('tmNow').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.tms) return tmDo({ action: 'start', id: b.dataset.tms }); if (b.dataset.tmq) return tmDo({ action: 'drop', id: b.dataset.tmq }); if (b.dataset.tma) tmDo({ action: b.dataset.tma, secs: b.dataset.s }); });
 $('tmFind').onclick = () => { $('tmMonMsg').textContent = 'Looking...'; tmDo({ action: 'mon-list' }, 'tmMonMsg'); };
 $('tmList').addEventListener('change', (e) => { const x = (TM.mons || [])[+e.target.value]; if (x) { e.target.blur(); tmDo({ monitor: { id: x.id, name: x.name || 'Monitor ' + (+e.target.value + 1), how: x.ddc ? $('tmHow').value : 'cover' } }, 'tmMonMsg'); } });

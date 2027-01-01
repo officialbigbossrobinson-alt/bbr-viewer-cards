@@ -1615,7 +1615,7 @@ function dockState() {
   try { st.counters = counters.all().list.map((c) => ({ name: c.name, tonight: c.tonight })); } catch (e) { /* ignore */ }
   try { st.squad = squadDock(); } catch (e) { /* ignore */ }
   try { const R = replay.state(); st.replay = { err: R.lastCapture && !R.lastCapture.ok && Date.now() - R.lastCapture.at < 120000 ? R.lastCapture.error : null, wanted: replayWanted && Date.now() - replayWanted.at < 45000 && !R.playing ? replayWanted.n : 0, look: R.settings.look, on: R.settings.on, playing: R.playing, jobs: (R.jobs || []).filter((j) => /^(waiting|clipping|processing|downloading|saved)$/.test(j.status) || Date.now() - j.at < 120000).slice(0, 5), clipsReady: R.clipsReady, recent: R.clips.slice(0, 12).map((c) => ({ id: c.id, n: c.n, label: c.label, thumb: c.thumb, secs: c.secs, star: c.star, tonight: c.tonight, by: c.by, auto: c.auto, ok: c.ok })), pos: R.playing ? { cursor: R.playing.cursor || 0, duration: R.playing.duration || 0, frozen: !!R.playing.frozen } : null, style: replay.style(), secs: R.settings.secs, speed: R.settings.speed, labels: R.settings.labels, error: R.error, last: R.clips[0] || null }; } catch (e) { /* ignore */ }
-  try { const T = timed.payload(); st.timed = { on: timed.S().on, now: T.now, cur: T.cur, next: T.next.length, first: (T.next[0] || {}).name || '', defs: timed.defs().filter((d) => d.on && (!d.monitor || monitor.ready())).map((d) => ({ id: d.id, name: d.name, kind: d.kind, secs: d.secs })), monitor: monitor.ready() ? monitor.is : null }; } catch (e) { /* ignore */ }
+  try { const T = timed.payload(); st.timed = { on: timed.S().on, now: T.now, cur: T.cur, next: T.next.length, first: (T.next[0] || {}).name || '', defs: timed.defs().filter((d) => d.on && (!d.monitor || monitor.ready())).map((d) => ({ id: d.id, name: d.name, kind: d.kind, secs: d.secs })), monitor: monitor.ready() ? monitor.now() : null }; } catch (e) { /* ignore */ }
   try { const c = challenges.data().list[0]; if (c) st.challenge = { id: c.id, name: c.name, left: c.left, total: c.total, unit: c.unit, paused: !!c.paused }; } catch (e) { /* ignore */ }
   // v29: the simple dock (Live / Replay / Games / Fix it)
   st.botMuted = !!cfg.botMuted; st.botFlood = !!(sayRate.warned && Date.now() - sayRate.warned < 120000); st.panic = !!cfg.panic;
@@ -1765,6 +1765,9 @@ rewards.gameSpin = (kind, o) => { const r = gameSpin.start(kind, o); if (r.error
 
 // ---------- v59 timed power-ups + the gaming monitor (lib/timed.js, lib/monitor.js) ----------
 const monitor = new (require('./lib/monitor').Monitor)({ cfg: () => cfg, saveCfg: () => saveCfg(), dir: DATA, script: path.join(__dirname, 'tools', 'monitor.ps1'), feed: (a, b) => feedAdd(a, b) });
+// v60: the monitor can be on the gaming PC: the helper app there asks this one what to do (lib/helper.js). Its own LAN door, next to the phone's.
+const helper = monitor.helper = new (require('./lib/helper').Helper)({ cfg: () => cfg, saveCfg: () => saveCfg(), port: PORT + 2, exe: path.join(__dirname, 'tools', 'helper', 'BBR-Monitor-Helper.exe'), feed: (a, b) => feedAdd(a, b) });
+helper.open();
 const timed = new (require('./lib/timed').Timed)({ cfg: () => cfg, saveCfg: () => saveCfg(), file: path.join(DATA, 'timed.json'), push: (a) => push(a), sayAll: (m) => sayAll(m), feed: (a, b) => feedAdd(a, b), monitor, away: () => sceneHeld });
 rewards.timed = timed; connectHooks.push(() => timed.payload());
 if (monitor.leftover()) setTimeout(() => monitor.rescue(), 4000).unref();   // the PC went off while the monitor was dark
@@ -2263,7 +2266,7 @@ async function systemCheck(o) {
       }
       BT.MODES.shootout.timing = saveT;
       try { const r = BT.simulateRace([{ display: 'a', ovr: 60, stats: {} }, { display: 'b', ovr: 50, stats: {} }, { display: 'c', ovr: 70, stats: {} }], [0, 2, 0], BT.raceSetup({ game: 'ATS' })); B(r && r.order ? 'ok' : 'bad', 'Truck race', r && r.order ? 'finished, winner #' + (r.order[0] + 1) : 'no result'); } catch (e) { B('bad', 'Truck race', 'crashed: ' + e.message); }
-      try { const s = timed.state(); B(monitor.is === 'stuck' ? 'bad' : 'ok', 'Timed power-ups', s.settings.on ? s.defs.filter((d) => d.on).length + ' ready' + (monitor.ready() ? ', monitor chosen' : ', no monitor chosen') : 'off'); } catch (e) { B('bad', 'Timed power-ups', e.message); }
+      try { const s = timed.state(); B(monitor.now() === 'stuck' ? 'bad' : 'ok', 'Timed power-ups', s.settings.on ? s.defs.filter((d) => d.on).length + ' ready' + (monitor.ready() ? ', monitor chosen' : ', no monitor chosen') + (monitor.far ? helper.up() ? ', gaming PC connected' : ', gaming PC not connected' : '') : 'off'); } catch (e) { B('bad', 'Timed power-ups', e.message); }
       try { const G = require('./lib/gamespin'); B(G.FORMATIONS.length === 29 && G.FORMATIONS.every((f) => G.dots(f).length === 11) && ['formation', 'position'].every((k) => gameSpin.pool(k, 'x').on.length > 0) ? 'ok' : 'bad', 'Formation and position spin', G.FORMATIONS.length + ' formations, ' + G.POSITIONS.length + ' positions'); } catch (e) { B('bad', 'Formation and position spin', e.message); }
       try { const x = tdraw.state(); B(x && x.explain.steps.length === 3 ? 'ok' : 'bad', 'Tier giveaways', x.settings.on ? !x.settings.needTicket ? 'on: card level only, no tickets' : 'on: ' + x.holders.filter((h) => h.t > 0).length + ' people hold a ticket' : 'off'); } catch (e) { B('bad', 'Tier giveaways', e.message); }
       try { const v = cup.view(); B(v && v.phase ? 'ok' : 'bad', 'Penalty cup', v.phase === 'idle' ? 'ready to open' : v.phase); } catch (e) { B('bad', 'Penalty cup', e.message); }
@@ -4176,11 +4179,13 @@ const server = http.createServer(async (req, res) => {
       }
       return send(res, 200, await ealState());
     }
+    if (p === '/api/helper.exe') { const x = helper.file(); return x ? (res.writeHead(200, helper.fileHead(x)), res.end(x)) : send(res, 404, { error: 'The helper file is missing' }); }
     if (p === '/api/timed') {
       if (req.method === 'POST') {
         const b = await readBody(req); let r = {};
         if (b.settings && typeof b.settings === 'object') { timed.set(b.settings); r = { msg: 'Saved' }; }
         if (b.monitor && typeof b.monitor === 'object') { monitor.set(b.monitor); r = { msg: 'Saved' }; }
+        if (b.helper) r = helper.act(b.helper);
         if (b.def) r = timed.put(b.def);
         const A = { start: () => timed.buy(String(b.id || ''), { secs: b.secs, now: true }), go: () => timed.go(), pause: () => timed.pause(), add: () => timed.add(b.secs), done: () => timed.finish(), stop: () => timed.stop(), clear: () => timed.clear(), drop: () => timed.drop(String(b.id || '')), del: () => timed.del(String(b.id || '')), reset: () => timed.reset(),
           mercy: () => timed.mercy({}), double: () => timed.double({}), 'mon-list': async () => { const x = await monitor.list(); return x.error ? x : { monitors: x.list, msg: x.list.length + ' monitor' + (x.list.length === 1 ? '' : 's') + ' found' }; }, 'mon-test': () => { const x = timed.st.cur && timed.st.cur.monitor ? { error: 'It\'s in use right now' } : monitor.off(8); return x.error ? x : { msg: 'It goes off for a few seconds, then comes back by itself' }; }, 'mon-back': () => monitor.rescue() };
