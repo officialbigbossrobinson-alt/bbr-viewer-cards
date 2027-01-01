@@ -3,7 +3,7 @@
 SRC=$(cd "$(dirname "$0")/.." && pwd); D=${BBR_TESTDIR:-/tmp/bbr-test}; P=${PORT:-3111}
 [ -f $D/pid ] && kill $(cat $D/pid) 2>/dev/null; sleep .6
 [ "$1" = fresh ] && rm -rf $D; mkdir -p $D
-rsync -a --delete --exclude pid --exclude config.json --exclude data --exclude .git --exclude node_modules --exclude server.log ${SRC}/ $D/ 2>/dev/null || cp -r ${SRC}/{lib,public,server.js,package.json,textures} $D/ 2>/dev/null
+rsync -a --delete --exclude pid --exclude config.json --exclude data --exclude .git --exclude node_modules --exclude server.log ${SRC}/ $D/ 2>/dev/null || cp -r ${SRC}/{lib,public,server.js,package.json,textures,sounds,tools} $D/ 2>/dev/null
 python3 - "$D/server.js" <<'P'
 import sys
 p=sys.argv[1]; s=open(p).read()
