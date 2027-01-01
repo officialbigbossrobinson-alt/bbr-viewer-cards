@@ -103,13 +103,13 @@ class Off {
   public void Save() { Conf.Write(F, J.Text(new Dictionary<string, object> { { "id", id }, { "how", how }, { "contrast", contrast }, { "brightness", brightness }, { "until", until } })); }
   public static Off Load() { try { var d = J.Parse(File.ReadAllText(F)); if (d == null) return null; return new Off { id = J.Str(d, "id"), how = J.Str(d, "how"), contrast = (int)J.Num(d, "contrast", -1), brightness = (int)J.Num(d, "brightness", -1), until = J.Num(d, "until", 0) }; } catch { return null; } }
   public static void Clear() { try { File.Delete(F); } catch { } }
-  public bool Back() {
+  public bool Back(int tries = 50) {
     if (how == "cover") return true;
     if (how == "dark") {
-      bool a = contrast < 0 || Screens.Retry(25, () => { var m = Screens.Find(id); return m != null && Screens.Set(m.h, 0x12, (uint)contrast); });
-      bool b = brightness < 0 || Screens.Retry(25, () => { var m = Screens.Find(id); return m != null && Screens.Set(m.h, 0x10, (uint)brightness); }); return a && b;
+      bool a = contrast < 0 || Screens.Retry(Math.Min(25, tries), () => { var m = Screens.Find(id); return m != null && Screens.Set(m.h, 0x12, (uint)contrast); });
+      bool b = brightness < 0 || Screens.Retry(Math.Min(25, tries), () => { var m = Screens.Find(id); return m != null && Screens.Set(m.h, 0x10, (uint)brightness); }); return a && b;
     }
-    return Screens.Retry(50, () => { var m = Screens.Find(id); return m != null && Screens.Set(m.h, 0xD6, 1); });
+    return Screens.Retry(tries, () => { var m = Screens.Find(id); return m != null && Screens.Set(m.h, 0xD6, 1); });
   }
 }
 
@@ -190,7 +190,7 @@ class Engine {
       bool on = w != null && w.Live && Up && w.job != skip && w.job != bad;
       try {
         if (cur != null && (!on || w.job != job || lb)) TurnOn();
-        else if (lb) { var m = Any(); if (m != null && m.Back()) { Off.Clear(); Say("on", ""); } }
+        else if (lb) { bool left = Off.Load() != null; var m = Any(); if (m != null && m.Back(left ? 50 : 3)) { Off.Clear(); Say("on", ""); } }
         else if (cur == null && on) TurnOff(w);
         else if (cur != null) { long u = Off.Now() + w.Left; if (Math.Abs(u - cur.until) > 1500) { cur.until = u; cur.Save(); } }
       } catch (Exception e) { Say(Is, e.Message); if (on) bad = w.job; if (cur != null) TurnOn(); }
