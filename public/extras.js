@@ -244,6 +244,9 @@
   .xmmw{position:absolute;left:50%;top:200px;transform:translateX(-50%);z-index:12;text-align:center;padding:18px 50px;border-radius:18px;border:4px solid #f6d77a;background:rgba(14,12,6,.95);font-family:'Barlow Condensed',sans-serif;color:#fff;pointer-events:none;box-shadow:0 30px 80px rgba(0,0,0,.6)}
   .xmmw small{display:block;font-size:26px;letter-spacing:8px;color:#f6d77a}.xmmw b{display:block;font-size:96px;line-height:1}.xmmw span{font-family:Inter,sans-serif;font-size:20px;color:#e6dcc0}
   #stage.no-squadSheet .xmm,#stage.no-squadSheet .xmmw{display:none}
+  .xea{position:absolute;left:660px;top:640px;width:600px;z-index:12;border-radius:14px;overflow:hidden;background:rgba(8,14,26,.96);border:2px solid #f6d77a;font-family:'Barlow Condensed',sans-serif;color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.55);pointer-events:none}
+  .xea .h{padding:14px 24px 12px;background:#14213a}.xea .h small{display:block;font-size:20px;color:#f6d77a;text-transform:capitalize}.xea .h b{display:block;font-size:46px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xea .h span{font-size:22px;color:#b9c6df}
+  .xea .g{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;padding:14px 24px 16px}.xea .g div{text-align:center}.xea .g b{display:block;font-size:42px;line-height:1}.xea .g small{font-size:17px;color:#b9c6df}
   .xsh{position:absolute;left:700px;top:150px;width:520px;z-index:12;border-radius:18px;overflow:hidden;border:3px solid #ff3b3b;background:rgba(22,6,6,.96);font-family:'Barlow Condensed',sans-serif;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.6);pointer-events:none}
   .xsh .h{padding:12px 22px;background:linear-gradient(90deg,#b30000,#ff3b3b)}.xsh .h small{display:block;font-size:18px;letter-spacing:6px;color:#ffd2d2}.xsh .h b{font-size:52px;line-height:1}
   .xsh .l{padding:8px 22px 14px}.xsh .r{display:flex;align-items:center;gap:14px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}
@@ -265,7 +268,7 @@
   #stage.no-rnPill .rnp,#stage.no-drones .rnd,#stage.no-raidTaunt .rnt,#stage.no-camFrames .cfx,#stage.no-giftAllTime .al-gift,#stage.no-giftAllTime .al-gm{display:none!important}
   `;
   let stage, show = {}, layout = {}, layEl, res = null, resEl = null, scores = [], scEl = null, scI = 0, scT = null, sg = null, sgEl = null, lastN = null;
-  const TYPES = /^(motm|shame|replay|squad|squadsheet|redcard|bossrecord|bossturn|mvp|mvprace|chat|chatcfg|counters|counterHit|showcfg|layout|results|fulltime|scores|scoresPanel|subgoal|hype|gamebanner|featured|breaking)$/;
+  const TYPES = /^(motm|eastats|shame|replay|squad|squadsheet|redcard|bossrecord|bossturn|mvp|mvprace|chat|chatcfg|counters|counterHit|showcfg|layout|results|fulltime|scores|scoresPanel|subgoal|hype|gamebanner|featured|breaking)$/;
   const on = (k) => show[k] !== false;
   const SEL = { timed: '.tpw', bp: '.xbp', squadSheet: '.xsq', redCard: '.xred', mvpRace: '.xmr', chat: '.xchat', challenges: '.chw', rnPill: '.rnp', results: '.xr', scores: '.xs', subGoal: '.xg', nextTimer: '.nbt' };
   function init(o) {
@@ -650,6 +653,16 @@
       setTimeout(() => el.remove(), 7100);
     }
   }
+  // ---------- v60 a player's real Pro Clubs stats ----------
+  function eaStats(a) {
+    if (!on('squadSheet')) return;
+    document.querySelectorAll('.xea').forEach((x) => x.remove());
+    const el = document.createElement('div'); el.className = 'xea';
+    el.innerHTML = '<div class="h"><small>' + esc(a.club) + (a.pos ? ' · ' + esc(a.pos) : '') + ' · ' + (a.src === 'season' ? 'this season' : 'saved matches') + '</small><b>' + esc(a.viewer || a.name) + '</b>' + (a.viewer && a.viewer.toLowerCase() !== a.name.toLowerCase() ? '<span>' + esc(a.name) + '</span>' : '') + '</div><div class="g">' + a.rows.map((r) => '<div><b>' + esc(r[1]) + '</b><small>' + esc(r[0]) + '</small></div>').join('') + '</div>';
+    stage.appendChild(el);
+    el.animate([{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none', offset: 0.04 }, { opacity: 1, offset: 0.95 }, { opacity: 0 }], { duration: a.secs * 1000, fill: 'forwards' });
+    setTimeout(() => el.remove(), a.secs * 1000 + 100);
+  }
   // ---------- Hall of Shame (all-time red card offenders) ----------
   function shame(a) {
     if (!on('redCard')) return;
@@ -695,6 +708,7 @@
       case 'redcard': return redcard(a);
       case 'shame': return shame(a);
       case 'motm': return motm(a);
+      case 'eastats': return eaStats(a);
       case 'replay': return replayEv(a);
       case 'bossrecord': case 'bossturn': return;
       case 'mvp': return mvp(a);

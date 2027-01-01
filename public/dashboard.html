@@ -719,6 +719,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
     <button data-go="counters" data-grp="game" type="button">GODFATHER meter</button>
     <button data-go="bp" data-grp="game" type="button">Blood pressure</button>
     <button data-go="squad" data-grp="game" type="button">Matchday squad</button>
+    <button data-go="eaclubs" data-grp="game" type="button">Real club stats</button>
     <button data-go="redcard" data-grp="game" type="button">Red card rule</button>
     <button data-go="challenges" data-grp="game" type="button">Challenges</button>
     <button data-go="timed" data-grp="game" type="button">Timed power-ups</button>
@@ -2421,6 +2422,49 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
       <label class="tog"><input type="checkbox" id="sqdPred"> Bench predictions (!predict 2-1): exact score +2, right result +1</label>
       <label class="tog"><input type="checkbox" id="sqdAuto"> New team sheet by itself when I log a result</label>
       <div class="actions"><button class="primary" id="sqdSave">Save</button></div>
+    </section>
+
+    <section data-tab="eaclubs" class="card">
+      <h2>Real club stats</h2>
+      <p class="help">Gets your club's matches and squad from EA by itself. Viewers type <b>!ea</b> and their EA name, then their card shows their real games, goals, assists and rating. Chat: <b>!clubstats</b> for your own, <b>!clubstats NAME</b> for anyone in the club.</p>
+      <div class="actions"><button class="primary" id="eaCheck">Get the latest now</button><span class="state" id="eaMsg" role="status"></span></div>
+      <div id="eaClubs"></div>
+      <div class="actions"><input id="eaFind" placeholder="Club name in game, or its ID" aria-label="Find a club" style="width:260px"><button id="eaFindBtn">Find club</button></div>
+      <div id="eaFound"></div>
+    </section>
+    <section data-tab="eaclubs" class="card">
+      <h2>Link viewers to EA names <span id="eaWait" style="color:var(--muted);font-size:15px"></span></h2>
+      <p class="help">Someone whose stream name is exactly their EA name is linked by itself. Everyone else waits here for your OK, so nobody can claim another player's stats.</p>
+      <div id="eaPend"></div>
+      <div class="actions"><input id="eaV" list="viewerList" placeholder="Viewer" aria-label="Viewer" style="width:180px"><input id="eaN" list="eaNames" placeholder="Their EA name" aria-label="EA name" style="width:180px"><datalist id="eaNames"></datalist><button id="eaLink">Link them</button></div>
+    </section>
+    <section data-tab="eaclubs" class="card">
+      <h2>What it does while you're live</h2>
+      <p class="help">Only for matches played on that stream. Anything you've already tapped isn't counted twice, and results and red cards can be undone as usual. EA can take a few minutes to post a match.</p>
+      <label class="tog"><input type="checkbox" data-ea="on"> Real club stats on</label>
+      <label class="tog"><input type="checkbox" data-ea="results"> Log results by itself: score, scorers, season table, man of the match vote</label>
+      <label class="tog"><input type="checkbox" data-ea="reds"> Count red cards and give the ban</label>
+      <label class="tog"><input type="checkbox" data-ea="pens"> Count penalties given away on the meter</label>
+      <div class="actions"><label>Meter <select id="eaPm"></select></label><label>Their EA name <input id="eaPe" list="eaNames" style="width:180px"></label></div>
+      <label class="tog"><input type="checkbox" data-ea="points"> Card points: 1 each for a goal, an assist, a clean sheet (keepers and defenders) and EA's man of the match</label>
+      <div class="actions"><label>Most points from one match <input type="number" id="eaMax" min="0" max="5" style="width:70px"></label></div>
+      <p class="help">These share the daily limit with battle points, so regulars can't run away with it.</p>
+      <label class="tog"><input type="checkbox" data-ea="chat"> Tell chat who got points</label>
+    </section>
+    <section data-tab="eaclubs" class="card wide">
+      <h2>Players</h2>
+      <div class="tablewrap"><table class="mini"><thead><tr><th>Player</th><th>Viewer</th><th>Games</th><th>Goals</th><th>Assists</th><th>Rating</th><th>MOTM</th><th>Reds</th><th>Pens given away</th><th></th></tr></thead><tbody id="eaRows"></tbody></table></div>
+      <p class="help">Games to red cards are EA's totals for this season. Pens given away come from the matches saved here.</p>
+    </section>
+    <section data-tab="eaclubs" class="card wide">
+      <h2>Latest matches</h2>
+      <div class="tablewrap"><table class="mini"><thead><tr><th>When</th><th>Score</th><th>Opponent</th><th>Scorers</th><th>What the app did</th></tr></thead><tbody id="eaM"></tbody></table></div>
+    </section>
+    <section data-tab="ballon" class="card wide">
+      <h2>Form guide from EA</h2>
+      <p class="help">This season's real numbers, best form first. Form is rating first, then goals, assists and MOTMs per game, for anyone with 10 games or more. It's a guide for picking nominees and doesn't touch the vote.</p>
+      <div class="tablewrap"><table class="mini"><thead><tr><th>Player</th><th>Form</th><th>Games</th><th>Goals</th><th>Assists</th><th>Rating</th><th>MOTM</th><th>Reds</th><th>Pens given away</th><th></th></tr></thead><tbody id="eaForm"></tbody></table></div>
+      <p class="state" id="eaFormMsg" role="status"></p>
     </section>
 
     <section data-tab="boss" class="card">
@@ -4567,6 +4611,35 @@ $('sqdAddBtn').onclick = async () => { await viewerList(); const k = keyFor($('s
 $('sqdSave').onclick = async () => { loadSquad(await post('/api/squad', { settings: { size: +$('sqdSize').value, maxInRow: +$('sqdRow').value, benchPoints: +$('sqdBench').value, matchMins: +$('sqdMins').value, clubName: $('sqdClub').value, overflowName: $('sqdOver').value, open: $('sqdOpen').checked, kick: $('sqdKick').checked, youtube: $('sqdYt').checked, tierFirst: $('sqdTier').checked, bossIn: $('sqdBoss').checked, overflow: $('sqdOverOn').checked, predictions: $('sqdPred').checked, autoNext: $('sqdAuto').checked } })); $('sqdState').textContent = 'Saved'; };
 setInterval(() => { if (document.querySelector('[data-tab="squad"]:not(.hide)')) loadSquad(); }, 6000);
 
+// ---- v60 real club stats from EA ----
+let EA = null;
+async function loadEa(d) {
+  d = d || await fetch('/api/eaclubs').then((x) => x.json()).catch(() => null); if (!d || !d.settings) return; EA = d; const S = d.settings, busy = document.activeElement && document.activeElement.id;
+  $('eaClubs').innerHTML = S.clubs.length ? d.clubs.map((c) => '<p><b>' + esc(c.name) + '</b> <span class="help">ID ' + c.id + (c.season ? ' · Division ' + c.season.div + ', ' + c.season.pts + ' points · ' + c.season.w + ' won, ' + c.season.d + ' drawn, ' + c.season.l + ' lost' : '') + ' · ' + c.squad + ' in the squad</span> <button data-eax="' + c.id + '">Remove</button></p>').join('') : '<p class="help">No club yet. Find yours below.</p>';
+  $('eaClubs').querySelectorAll('[data-eax]').forEach((b) => { b.onclick = async () => { if (await ask('Stop following this club?')) loadEa(await post('/api/eaclubs', { settings: { clubs: S.clubs.filter((c) => c.id !== b.dataset.eax) } })); }; });
+  if (!$('eaMsg').dataset.keep) $('eaMsg').textContent = d.error ? d.error + '. It tries again by itself' : d.checked ? 'Checked ' + new Date(d.checked).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : 'Not checked yet';
+  document.querySelectorAll('[data-ea]').forEach((x) => { x.checked = !!S[x.dataset.ea]; x.onchange = async () => loadEa(await post('/api/eaclubs', { settings: { [x.dataset.ea]: x.checked } })); });
+  if (busy !== 'eaMax') $('eaMax').value = S.maxPts; if (busy !== 'eaPe') $('eaPe').value = S.pensEa;
+  if (busy !== 'eaPm') { const c = await fetch('/api/counters').then((x) => x.json()).catch(() => ({})); $('eaPm').innerHTML = (c.list || []).map((x) => '<option value="' + esc(x.id) + '"' + (x.id === S.pensMeter ? ' selected' : '') + '>' + esc(x.name) + '</option>').join(''); }
+  $('eaNames').innerHTML = d.table.map((r) => '<option value="' + esc(r.name) + '">').join('');
+  $('eaWait').textContent = d.pending.length ? '· ' + d.pending.length + ' waiting' : '';
+  $('eaPend').innerHTML = d.pending.map((p) => '<p><b>' + esc(p.display) + '</b> <span class="help">' + esc(p.platform) + '</span> says they are <b>' + esc(p.name) + '</b> <button class="primary" data-eay="' + esc(p.key) + '">OK</button><button data-ean="' + esc(p.key) + '">No</button></p>').join('') || '<p class="help">Nobody waiting.</p>';
+  for (const [a, yes] of [['eay', true], ['ean', false]]) $('eaPend').querySelectorAll('[data-' + a + ']').forEach((b) => { b.onclick = async () => eaSay(await post('/api/eaclubs', { answer: { key: b.dataset[a], yes } })); });
+  const cells = (r) => '<td>' + r.apps + '</td><td>' + r.g + '</td><td>' + r.a + '</td><td>' + r.r.toFixed(1) + '</td><td>' + r.mom + '</td><td>' + (r.rc ? '<b style="color:#ff8080">' + r.rc + '</b>' : 0) + '</td><td>' + (r.pen ? '<b style="color:#ff8080">' + r.pen + '</b>' : 0) + '</td>';
+  $('eaRows').innerHTML = d.table.map((r) => '<tr><td><b>' + esc(r.name) + '</b> <small class="help">' + esc(r.pos) + (r.src === 'saved' ? ', saved matches only' : '') + '</small></td><td>' + (r.viewer ? esc(r.viewer) + ' <button data-eau="' + esc(r.key) + '">Unlink</button>' : '<span class="help">not linked</span>') + '</td>' + cells(r) + '<td><button data-eas="' + esc(r.name) + '">Show on stream</button></td></tr>').join('') || '<tr><td colspan="10" class="help">Fills in after the first check.</td></tr>';
+  $('eaRows').querySelectorAll('[data-eau]').forEach((b) => { b.onclick = async () => eaSay(await post('/api/eaclubs', { link: { key: b.dataset.eau, name: '' } })); });
+  $('eaRows').querySelectorAll('[data-eas]').forEach((b) => { b.onclick = async () => eaSay(await post('/api/eaclubs', { show: b.dataset.eas }), b.dataset.eas + ' is on stream'); });
+  $('eaM').innerHTML = d.matches.map((m) => '<tr><td>' + new Date(m.ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</td><td><b style="color:' + ['#3dff9a', '#c9ced6', '#ff8080'][m.res] + '">' + 'WDL'[m.res] + ' ' + m.us + '-' + m.them + '</b></td><td>' + esc(m.opp) + ' <small class="help">' + esc(m.type) + '</small></td><td>' + esc(m.scorers.join(', ')) + '</td><td class="help">' + esc(m.note || (m.live ? 'Counted' : 'Saved only')) + '</td></tr>').join('') || '<tr><td colspan="5" class="help">No matches yet.</td></tr>';
+  $('eaForm').innerHTML = d.table.filter((r) => r.score).sort((a, b) => b.score - a.score).map((r) => '<tr><td><b>' + esc(r.viewer || r.name) + '</b>' + (r.viewer ? ' <small class="help">' + esc(r.name) + '</small>' : '') + '</td><td style="color:#f6d77a;font-weight:700">' + r.score.toFixed(1) + '</td>' + cells(r) + '<td><button data-eab="' + esc(r.name) + '">Add as nominee</button></td></tr>').join('') || '<tr><td colspan="10" class="help">Nobody has 10 games yet, or the club stats haven\'t loaded.</td></tr>';
+  $('eaForm').querySelectorAll('[data-eab]').forEach((b) => { b.onclick = async () => { const x = d.table.find((y) => y.name === b.dataset.eab), k = (x.key || '').split(':'); const q = await post('/api/ballon', { action: 'add', nom: { name: x.viewer || x.name, pos: { goalkeeper: 'GK', defender: 'DEF', midfielder: 'MID', forward: 'FWD' }[x.pos] || '', club: (S.clubs[0] || {}).name || '', acc: k.length > 1 ? { [k[0]]: k.slice(1).join(':') } : {} } }); $('eaFormMsg').textContent = q.error || q.msg || 'Added'; if (window.blLoad) window.blLoad(); }; });
+}
+function eaSay(r, ok) { $('eaMsg').dataset.keep = 1; $('eaMsg').textContent = r.error && !r.ok ? r.error : ok || r.msg || 'Saved'; setTimeout(() => { delete $('eaMsg').dataset.keep; }, 6000); loadEa(r.settings ? r : null); }
+$('eaCheck').onclick = async () => { $('eaMsg').dataset.keep = 1; $('eaMsg').textContent = 'Asking EA…'; $('eaCheck').disabled = true; const r = await post('/api/eaclubs', { check: true }); $('eaCheck').disabled = false; eaSay(r, r.added ? r.added + ' new' : 'Up to date'); };
+$('eaFindBtn').onclick = async () => { $('eaFound').innerHTML = '<p class="help">Looking…</p>'; const r = await post('/api/eaclubs', { search: $('eaFind').value }); if (!r.found) { $('eaFound').innerHTML = '<p class="help">' + esc(r.error || 'Nothing found') + '</p>'; return; } $('eaFound').innerHTML = r.found.map((c, i) => '<p><b>' + esc(c.name) + '</b> <span class="help">ID ' + c.id + (c.line ? ' · ' + esc(c.line) : '') + '</span> <button data-eaa="' + i + '">Follow</button></p>').join('') || '<p class="help">No club with that name this season. Check the spelling in game, or use its ID.</p>'; $('eaFound').querySelectorAll('[data-eaa]').forEach((b) => { b.onclick = async () => { const c = r.found[+b.dataset.eaa]; $('eaFound').innerHTML = ''; await post('/api/eaclubs', { settings: { clubs: EA.settings.clubs.filter((x) => x.id !== c.id).concat({ id: c.id, name: c.name }) } }); $('eaCheck').click(); }; }); };
+$('eaLink').onclick = async () => { await viewerList(); const k = keyFor($('eaV').value); if (!k) return eaSay({ error: 'Viewer not found' }); const r = await post('/api/eaclubs', { link: { key: k, name: $('eaN').value } }); if (r.ok) $('eaV').value = $('eaN').value = ''; eaSay(r); };
+$('eaMax').onchange = async () => eaSay(await post('/api/eaclubs', { settings: { maxPts: +$('eaMax').value } })); $('eaPe').onchange = async () => eaSay(await post('/api/eaclubs', { settings: { pensEa: $('eaPe').value } })); $('eaPm').onchange = async () => eaSay(await post('/api/eaclubs', { settings: { pensMeter: $('eaPm').value } }));
+setInterval(() => { if (document.querySelector('[data-tab="eaclubs"]:not(.hide)')) loadEa(); }, 8000);
+
 // ---- beat the boss ----
 async function loadBoss(d) {
   d = d || await fetch('/api/boss').then((x) => x.json()); const S = d.settings, st = d.status || {};
@@ -5563,6 +5636,7 @@ function showTab(t) {
   if (t === 'cardedit') { loadCheck(); if (CE.key) ceOpen(); }
   if (t === 'redcard') { loadRed(); loadOff(); }
   if (t === 'squad') { loadSquad(); viewerList(); }
+  if (t === 'eaclubs' || t === 'ballon') { loadEa(); viewerList(); }
   if (t === 'boss') loadBoss();
   if (t === 'teampens') { loadTp(); loadP3(); }
   if (t === 'cup') loadCup();

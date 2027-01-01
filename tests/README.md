@@ -17,3 +17,4 @@ Run both before every release. `tests/lib.js` has the helpers.
 `node tests/v60-cupcam.js`: cup ties put the game and camera in the corner box and back again, with a pretend OBS (no playwright needed).
 `node tests/v60-monthly.js`: the monthly draw, from the first ticket to the winner. `SHOTS=/tmp/x/` saves pictures.
 `node tests/v60-cost.js`: the giveaway meter's percentage bar.
+`node tests/v60-eaclubs.js`: real Pro Clubs stats, with a pretend EA: linking, cards, auto results, reds, pens, points and the pages.

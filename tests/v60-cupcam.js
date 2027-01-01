@@ -58,7 +58,7 @@ const tie = () => ev("penPreview({})"), stop = () => ev("battle.cancel ? battle.
   const r = await post('/api/cup', { action: 'test', n: 4 }); ok(!r.error, 'a test cup starts', r.error || r.msg);
   const on = await until(() => ev("battle.fx && battle.fx.cup && battle.phase !== 'idle'"), 60000, 300); ok(on, 'a cup tie is on');
   ok(await until(() => boxed(B), 4000), 'the camera shrinks into the top right box', T(2));
-  ok(near(T(1).positionX, B.x) && Math.abs(T(1).scaleX - 0.33) < 0.001, 'the game fills the same box');
+  ok(await until(() => near(T(1).positionX, B.x) && Math.abs(T(1).scaleX - 0.33) < 0.001, 2000), 'the game fills the same box', T(1));   // the move may still be on its last frame
   ok(near(T(3).scaleX, 1), 'the BBR overlay stays full size'); ok(last() && last().show, 'the battle screen is drawn round the box');
   await ev('cup.cancel()').catch(() => {}); await stop(); ok(await until(home, 6000), 'everything goes back after the tie', T(2));
 
