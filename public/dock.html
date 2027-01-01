@@ -202,9 +202,9 @@
           '<div class="g3">' + B('/control/gmeter-pause', G.paused ? '▶ RESUME' : '❚❚ PAUSE', '', ' style="border-color:#f5c400;color:#f6d77a"') + B('/control/gmeter-restart', 'RESTART') + B('/control/gmeter-stop', 'STOP', '', ' style="border-color:#ff8080;color:#ff8080"') + '</div>' +
           '<div class="g3">' + B('/control/gmeter-addtime?mins=-10', '−10 min') + B('/control/gmeter-addtime?mins=10', '+10 min') + B('/control/gmeter-addtime?hours=1', '+1 hour') + '</div></div>';
       } else
-      h += '<div class="card ' + (G.hit ? 'g' : 'y') + '"><div class="hd"><span class="t">' + esc(G.title) + ' · ' + G.value + ' / ' + G.goal + ' ' + esc(G.unit || '') + '</span><span class="muted">' + gl + (G.entries ? ' · ' + G.entries + ' in' : '') + '</span></div>' +
+      h += '<div class="card ' + (G.hit ? 'g' : 'y') + '"><div class="hd"><span class="t">' + esc(G.title) + ' · ' + (G.secret ? G.value + '%' : G.value + ' / ' + G.goal + ' ' + esc(G.unit || '')) + '</span><span class="muted">' + gl + (G.entries ? ' · ' + G.entries + ' in' : '') + '</span></div>' +
         (G.winner ? '<span>Winner: <b>' + esc(G.winner.name) + '</b></span>' : '') +
-        '<div class="g3">' + B('/control/gmeter-minus', '−1') + B('/control/gmeter-add', '+1', '', ' style="border-color:#3dff9a;color:#3dff9a"') + B('/control/gmeter-add?n=5', '+5') + '</div>' +
+        '<div class="g3">' + B('/control/gmeter-minus', G.secret ? '−1%' : '−1') + B('/control/gmeter-add', G.secret ? '+1%' : '+1', '', ' style="border-color:#3dff9a;color:#3dff9a"') + B('/control/gmeter-add?n=5', G.secret ? '+5%' : '+5') + '</div>' +
         '<div class="g3">' + B('/control/gmeter-pause', G.paused ? '▶ RESUME' : '❚❚ PAUSE', '', ' style="border-color:#f5c400;color:#f6d77a"') + B('/control/gmeter-restart', 'RESTART', '', '', ) + B('/control/gmeter-stop', 'STOP', '', ' style="border-color:#ff8080;color:#ff8080"') + '</div>' +
         '<div class="g3">' + B('/control/gmeter-minus1', '−1 min') + B('/control/gmeter-plus1', '+1 min') + B('/control/gmeter-pick', 'Pick winner', '', ' data-ask="Pick a random winner from everyone who entered?"') + '</div></div>';
     }

@@ -2083,7 +2083,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
           <div id="gmMeterBox"><h3 class="sub">Change the meter</h3>
           <div class="actions"><button data-gma="-5">−5</button><button data-gma="-1">−1</button><button data-gma="1" style="border-color:var(--ui);color:var(--ui)">+1</button><button data-gma="5">+5</button><button data-gma="10">+10</button>
             <label style="margin:0">Set to <input type="number" id="gmSetV" min="0" style="width:90px"></label><button id="gmSetVB">Set</button>
-            <label style="margin:0">Goal <input type="number" id="gmGoalV" min="1" style="width:90px"></label><button id="gmGoalB">Set goal</button></div></div>
+            <label class="gmPts" style="margin:0">Goal <input type="number" id="gmGoalV" min="1" style="width:90px"></label><button id="gmGoalB" class="gmPts">Set goal</button></div></div>
           <h3 class="sub">Change the clock</h3>
           <div class="actions"><button data-gmt="-600">−10 min</button><button data-gmt="-60">−1 min</button><button data-gmt="60">+1 min</button><button data-gmt="600">+10 min</button><button data-gmt="3600">+1 hour</button></div>
           <div class="actions"><label style="margin:0">Set to <input type="number" id="gmTh" min="0" max="72" style="width:64px"> h <input type="number" id="gmTm" min="0" max="59" style="width:64px"> min <input type="number" id="gmTs" min="0" max="59" style="width:60px"> s</label><button id="gmTB">Set clock</button>
@@ -2095,11 +2095,36 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
       </div>
       <p class="help">Pause = the clock stops and nothing counts until you resume. Stop = hidden (the number is kept). Restart = back to 0, entries cleared, clock from the top. Stream Deck: <code>/control/gmeter-toggle</code>, <code>/control/gmeter-pause</code>, <code>/control/gmeter-stop</code>, <code>/control/gmeter-restart</code>, <code>/control/gmeter-add?n=5</code>, <code>/control/gmeter-minus</code>, <code>/control/gmeter-plus1</code>, <code>/control/gmeter-pick</code>.</p>
     </section>
+    <!-- v60: private cost target. Only this panel has the amounts (/api/gmeter/money) -->
+    <section data-tab="gmeter" class="card wide" id="gcBox">
+      <h2>Cover what the giveaway costs <span class="help">only you see this</span></h2>
+      <p class="help">Type what the giveaway costs you. Subs, gift subs, bits, Kicks and Super Chats fill the meter with what <b>you</b> really get for them, and when it's covered the giveaway list opens and people can enter. Viewers only see a bar and a percentage: no amounts on stream, in chat or on the dock. Don't show this page on stream.</p>
+      <label class="tog" style="font-size:16px;font-weight:700"><input type="checkbox" id="gcOn"> <span>Use a private cost target</span></label>
+      <div class="cc-grid">
+        <label><span>Giveaway cost (<span class="gcCur">£</span>)</span> <input type="number" id="gcCost" min="1" step="0.01"></label>
+        <label>Your Twitch sub share <select id="gcShare"><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="">My own values</option></select></label>
+        <label>When it's covered <select id="gcThen"><option value="open">Open the giveaway</option><option value="tell">I'll start it myself</option></select></label>
+      </div>
+      <div class="actions"><button class="primary" id="gcSave">Save</button><span class="state" id="gcMsg"></span></div>
+      <div id="gcLive" hidden>
+        <div class="ss-clock"><span id="gcNum" style="font-size:44px"></span><small id="gcNeed"></small></div>
+        <div class="actions"><label style="margin:0">Add or take off by hand (<span class="gcCur">£</span>) <input type="number" id="gcAdd" step="0.01" style="width:100px" placeholder="e.g. 10"></label><button id="gcAddB">Add</button><span class="help">For a tip from somewhere else. Use a minus to take off.</span></div>
+        <div id="gcLog" class="help" style="max-height:130px;overflow:auto"></div>
+      </div>
+      <details style="margin-top:12px"><summary><b>What each one is worth to you</b> (estimates: check them against your Twitch payouts)</summary>
+        <div class="cc-grid" id="gcRates">
+          <label>Normal sub (T1) <input type="number" step="0.01" min="0" data-gcr="t1"></label><label>T2 sub <input type="number" step="0.01" min="0" data-gcr="t2"></label><label>T3 sub <input type="number" step="0.01" min="0" data-gcr="t3"></label><label>Prime sub <input type="number" step="0.01" min="0" data-gcr="prime"></label><label>100 bits <input type="number" step="0.01" min="0" data-gcr="bits100"></label>
+          <label>Kick sub <input type="number" step="0.01" min="0" data-gcr="kickSub"></label><label>100 Kicks <input type="number" step="0.01" min="0" data-gcr="kicks100"></label><label>YouTube membership <input type="number" step="0.01" min="0" data-gcr="ytMember"></label><label>YouTube Super Chat share (%) <input type="number" step="1" min="0" max="100" id="gcYt"></label>
+        </div>
+        <p class="help">These are the same rates as <b>Your earnings</b>, shown in your own money, so changing one changes both. Prime pays a fixed amount per country, usually less than a normal sub. Subs from cheaper countries, and bits spent through add-ons, can pay less too, so add a bit on top of the cost to be safe.</p>
+        <div class="actions"><button id="gcRSave">Save values</button><span class="state" id="gcRMsg"></span></div>
+      </details>
+    </section>
     <section data-tab="gmeter" class="card wide">
       <h2>Meter settings</h2>
       <div class="cc-grid">
         <label class="gmM">What fills it <select id="gmPreset"></select></label>
-        <label class="gmM">Goal <input type="number" id="gmGoal" min="1"></label>
+        <label class="gmM gmPts">Goal <input type="number" id="gmGoal" min="1"></label>
         <label>Clock: hours <input type="number" id="gmHours" min="0" max="72"></label>
         <label>Clock: minutes (all 0 = no clock) <input type="number" id="gmMins" min="0" max="600"></label>
         <label>Clock: seconds <input type="number" id="gmSecs" min="0" max="59"></label>
@@ -2119,7 +2144,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
         <label>Prize <input id="gmPrize" maxlength="60" placeholder="e.g. 1 MONTH GAME PASS"></label>
         <label class="gmM">Line under the meter <input id="gmSub" maxlength="80"></label>
         <label>How to enter <input id="gmEnter" maxlength="60"></label>
-        <label class="gmM">What it counts <input id="gmUnit" maxlength="24"></label>
+        <label class="gmM gmPts">What it counts <input id="gmUnit" maxlength="24"></label>
         <label>Above the clock <input id="gmTL" maxlength="30"></label>
         <label class="gmM">When the goal is hit <input id="gmDone" maxlength="60"></label>
         <label>When time's up <input id="gmUp" maxlength="60"></label>
@@ -3810,6 +3835,27 @@ $('sgwSave').onclick = async () => {
 // ===== v33: Giveaway meter =====
 const GM = { d: null, form: 0, skew: 0 };
 const gmPost = async (b) => { const r = await post('/api/gmeter', b); if (r.msg) $('gmMsg').textContent = r.msg; gmLoad(r); return r; };
+// v60: the private cost target (amounts come from their own address, never from the meter's)
+const GC = { form: 0 }, gcM = (d, n) => d.currency + (+n || 0).toFixed(2);
+async function gcLoad(d) {
+  d = d || await fetch('/api/gmeter/money').then((x) => x.json()).catch(() => null); if (!d) return; GC.d = d;
+  document.querySelectorAll('.gcCur').forEach((x) => { x.textContent = d.currency; });
+  $('gcLive').hidden = !d.on;
+  const G = GM.d || {}, off = G.enabled === false ? 'The meter is turned off: tick "turned on" at the top' : G.mode === 'timer' ? 'Countdown only has no target: pick a meter type at the top' : !G.on ? 'Not running yet: press START at the top' : G.paused ? 'Paused: nothing counts' : '';
+  $('gcNum').textContent = gcM(d, d.value) + ' of ' + gcM(d, d.cost);
+  $('gcNeed').textContent = (d.hit ? 'Covered!' : gcM(d, d.left) + ' to go: about ' + [d.need.subs != null && d.need.subs + ' subs', d.need.bits != null && d.need.bits.toLocaleString('en-GB') + ' bits'].filter(Boolean).join(' or ')) + (off ? ' · ' + off : '');
+  $('gcLog').innerHTML = d.log.slice(0, 15).map((x) => '<div>' + new Date(x.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ' · <b>' + (x.amount < 0 ? '−' : '+') + esc(gcM(d, Math.abs(x.amount))) + '</b> ' + esc(x.what) + '</div>').join('') || 'Nothing counted yet.';
+  if (!GC.form) { GC.form = 1; $('gcOn').checked = d.on; $('gcCost').value = d.cost; $('gcShare').value = d.share; $('gcThen').value = d.then; $('gcYt').value = d.ytShare; document.querySelectorAll('[data-gcr]').forEach((i) => { i.value = d.rates[i.dataset.gcr]; i.dataset.was = i.value; }); }
+}
+const gcPost = async (b, m) => { const d = await post('/api/gmeter/money', b); GC.form = 0; await gcLoad(d); if (m) $(m).textContent = 'Saved'; GM.form = 0; gmLoad(); };
+$('gcSave').onclick = async () => {
+  const on = $('gcOn').checked, d = GC.d || {}; if (!(+$('gcCost').value > 0)) { $('gcMsg').textContent = 'Type what the giveaway costs'; return; }
+  if (on !== !!d.on && GM.d && GM.d.on && GM.d.value > 0 && !await ask('The meter is running. Switching starts it again from 0. Switch now?')) return;
+  gcPost({ on, cost: +$('gcCost').value, then: $('gcThen').value, share: $('gcShare').value === String(d.share) ? '' : $('gcShare').value }, 'gcMsg');
+};
+$('gcAddB').onclick = async () => { const n = +$('gcAdd').value; if (!n) return; $('gcAdd').value = ''; await gcLoad(await post('/api/gmeter/money', { add: n })); gmLoad(); };
+// only the values you changed are sent, so the others keep their exact rate
+$('gcRSave').onclick = () => { const rates = {}; document.querySelectorAll('[data-gcr]').forEach((i) => { if (i.value !== '' && i.value !== i.dataset.was) rates[i.dataset.gcr] = +i.value; }); gcPost({ rates, ytShare: $('gcYt').value }, 'gcRMsg'); };
 function gmFit() { const f = $('gmPrev'); if (!f) return; const w = f.parentNode.getBoundingClientRect().width; f.style.transform = 'scale(' + (w / 1920) + ')'; }
 async function gmLoad(r) {
   r = r || await fetch('/api/gmeter').then((x) => x.json()).catch(() => null); if (!r) return; GM.d = r; GM.skew = (r.now || Date.now()) - Date.now();
@@ -3817,10 +3863,13 @@ async function gmLoad(r) {
   if ($('gmPrev').src === 'about:blank' || !/gmeter/.test($('gmPrev').src)) $('gmPrev').src = '/gmeter?force=1&sound=0';
   gmFit();
   const TM = r.mode === 'timer';
-  $('gmNum').textContent = TM ? (r.words.title + (r.words.prize ? ' · ' + r.words.prize : '')) : r.value + ' / ' + r.goal + ' ' + (r.words.unit || '');
+  $('gmNum').textContent = TM ? (r.words.title + (r.words.prize ? ' · ' + r.words.prize : '')) : r.secret ? r.value + '%' : r.value + ' / ' + r.goal + ' ' + (r.words.unit || '');
   $('gmNum').style.fontSize = TM ? '28px' : '';
   $('gmMeterBox').style.display = TM ? 'none' : '';
   document.querySelectorAll('.gmM').forEach((x) => { x.style.display = TM ? 'none' : ''; });
+  if (r.secret) document.querySelectorAll('.gmPts').forEach((x) => { x.style.display = 'none'; }); else document.querySelectorAll('#gmMeterBox .gmPts').forEach((x) => { x.style.display = ''; });
+  document.querySelectorAll('[data-gma]').forEach((b) => { const n = +b.dataset.gma; b.textContent = (n < 0 ? '−' : '+') + Math.abs(n) + (r.secret ? '%' : ''); });
+  gcLoad();
   $('gmEnabled').checked = r.enabled !== false;
   if (!$('gmMode').options.length) $('gmMode').innerHTML = Object.entries(r.modes).map(([k, n]) => '<option value="' + k + '">' + esc(n) + '</option>').join('');
   if (document.activeElement !== $('gmMode')) $('gmMode').value = r.mode;
@@ -5504,7 +5553,7 @@ function showTab(t) {
   if (t === 'replay') { loadReplay(); roCheck().catch(() => {}); }
   if (t === 'bp') loadBp();
   if (t === 'starting') { loadSs(); loadSw(); loadSsMusic(); }
-  if (t === 'gmeter') { GM.form = 0; gmLoad(); }
+  if (t === 'gmeter') { GM.form = 0; GC.form = 0; gmLoad(); }
   if (t === 'sgw') { SGW.form = 0; sgLoad(); }
   if (t === 'theme') loadTheme();
   if (t === 'media') { loadMedia(); if (window.loadMm) window.loadMm(); }

@@ -126,8 +126,8 @@ window.GMETER = (function () {
     el.innerHTML = '<div class="bx"><div class="hd"><span class="ic">' + iconOf(L) + '</span><b>' + esc(W.title) + '</b><i>' + tag + '</i></div>' +
       (W.prize ? '<div class="pz">' + esc(W.prize) + '</div>' : '') +
       '<div class="bar"><div class="fill" style="width:' + pct + '%"></div><div class="head" style="left:' + pct + '%">' + iconOf(L) + '</div><div class="pc">' + Math.round(a.pct || 0) + '%</div></div>' +
-      '<div class="nums"><b>' + fmtN(a.value) + '<small>/ ' + fmtN(a.goal) + '</small></b><span>' + esc(W.unit || '') + '</span></div>' +
-      (a.winner ? '<div class="win"><small>WINNER</small><b>' + esc(a.winner.name) + '</b></div>' : a.ended ? '<div class="ban">' + esc(W.timeUp) + '</div>' : a.hit ? '<div class="ban">' + esc(W.done) + '</div>' : (W.sub ? '<div class="ln">' + esc(W.sub) + '</div>' : '')) +
+      (a.secret ? '' : '<div class="nums"><b>' + fmtN(a.value) + '<small>/ ' + fmtN(a.goal) + '</small></b><span>' + esc(W.unit || '') + '</span></div>') +
+      (a.winner ? '<div class="win"><small>WINNER</small><b>' + esc(a.winner.name) + '</b></div>' : a.ended ? '<div class="ban">' + esc(W.timeUp) + '</div>' : a.hit ? '<div class="ban">' + esc(W.done) + '</div>' : (W.sub ? '<div class="ln"' + (a.secret ? ' style="padding-top:12px"' : '') + '>' + esc(W.sub) + '</div>' : '')) +
       (W.enter && !a.ended && !a.winner ? '<div class="ln en">' + esc(W.enter) + '</div>' : '') +
       (a.hasTimer && !a.hideClock ? '<div class="tm"><span>' + esc(a.ended ? 'TIME' : W.timer) + '</span><b></b></div>' : '') +
       (a.showEntries && a.entries ? '<div class="ent"><em>' + a.entries + '</em> ENTERED' + (a.recent && a.recent.length ? ' · ' + a.recent.map(esc).join(', ') : '') + '</div>' : '') + '</div>';
@@ -139,7 +139,8 @@ window.GMETER = (function () {
     const hb = el.querySelector('.hd b'); if (hb) { let fs = 36; while (hb.scrollWidth > hb.clientWidth + 1 && fs > 22) { fs -= 2; hb.style.fontSize = fs + 'px'; } }
     if (fresh || a.fx === 'show' || L !== lastLook) el.animate([{ opacity: 0, transform: el.style.transform + ' translateY(-30px)' }, { opacity: 1, transform: el.style.transform }], { duration: 500, easing: 'cubic-bezier(.2,1.2,.4,1)' });
     lastLook = L;
-    if (a.fx === 'bump' && lastVal != null && a.value > lastVal) {
+    if (a.fx === 'bump' && a.secret) { el.querySelector('.bx').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: 400 }); snd('ding'); }
+    else if (a.fx === 'bump' && lastVal != null && a.value > lastVal) {
       const p = document.createElement('div'); p.className = 'pop'; p.textContent = '+' + fmtN(a.value - lastVal); el.appendChild(p);
       p.animate([{ opacity: 0, transform: 'translateY(10px) scale(.6)' }, { opacity: 1, transform: 'translateY(-10px) scale(1.1)', offset: 0.25 }, { opacity: 0, transform: 'translateY(-50px)' }], { duration: 1500, fill: 'forwards' });
       el.querySelector('.bx').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: 400 });

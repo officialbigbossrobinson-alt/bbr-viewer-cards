@@ -1019,6 +1019,44 @@ function onBanned(platform, e) {
   return out;
 }
 gmeter.ext = () => (sgw.S().showOnTimer ? sgw.payload() : null);
+// v60 private cost target: worth = the same rates as Your earnings. Hitting it opens the giveaway list (a round that
+// already had its winner is cleared first, so last time's names aren't in this draw)
+gmeter.worth = (kind, n, i) => { const pf = i.platform || 'twitch'; if (!/^(sub|gift|bits)$/.test(kind)) return 0; return earnings.value([0, pf, kind !== 'bits' ? kind : pf === 'kick' ? 'kicks' : pf === 'youtube' ? 'sc' : 'bits', n, i.tier || 1], earnings.S()); };
+gmeter.openList = () => { if (sgw.st.open) return; if (!sgw.S().on) sgw.set({ on: true }); if (sgw.st.winners.length) sgw.clear(); sgw.open(); };
+gmeter.pickList = () => { const r = sgw.pick(); return r.error ? r : { ok: true, winner: { name: r.winner.display, platform: r.winner.platform, at: r.winner.at } }; };
+// Twitch says a sub is Prime in a separate message around the same time, and Prime pays less: wait a few seconds for it
+const gmPrime = new Map(), GM_WAIT = 5000;
+function gmSubInfo(e) { const k = String(e.login).toLowerCase(), x = gmPrime.get(k); if (x && x.run) { clearTimeout(x.t); gmPrime.delete(k); x.run(e); } else { gmPrime.set(k, { info: e, at: Date.now() }); if (gmPrime.size > 200) gmPrime.delete(gmPrime.keys().next().value); } }
+function gmSupport(platform, kind, n, e) {
+  const who = e.display || e.login, v = gmeter.isCost() && !e.anonymous ? store.get(platform, e.login) : null;
+  if (gmeter.isCost() && (QUIET.on || (v && v.test))) return;   // the app's own checks aren't money
+  if (!gmeter.isCost() || platform !== 'twitch' || kind !== 'sub') return gmeter.event(kind, n, who, { platform, tier: e.tier });
+  if (!gmeter.counting()) return;
+  const k = String(e.login).toLowerCase(), x = gmPrime.get(k), round = gmeter.st.startedAt;
+  const run = (i) => { if (gmeter.isCost() && gmeter.st.startedAt === round) gmeter.event('sub', 1, who, { platform, tier: (i ? i.prime : v && v.subPrime) ? 'prime' : (i && i.tier) || e.tier || 1 }); };
+  if (x && x.info && Date.now() - x.at < 60000) { gmPrime.delete(k); return run(x.info); }
+  if (x && x.run) return;   // the same sub told twice
+  gmPrime.set(k, { run, t: setTimeout(() => { gmPrime.delete(k); run(null); }, GM_WAIT) });
+}
+// the private panel: amounts in the streamer's own money. Rates are the ones on Your earnings (kept there in dollars)
+const GM_RATES = { t1: ['twT1', 1], t2: ['twT2', 1], t3: ['twT3', 1], prime: ['twPrime', 1], bits100: ['bit', 100], kickSub: ['kickSub', 1], kicks100: ['kick', 100], ytMember: ['ytMember', 1] };
+const GM_SHARE = { 50: [2.5, 5, 12.5], 60: [3, 6, 15], 70: [3.5, 7, 17.5] };
+function gmMoney() {
+  const E = earnings.S(), M = gmeter.money(), rates = {}; for (const [k, [f, x]] of Object.entries(GM_RATES)) rates[k] = Math.round(E[f] * x * E.fx * 100) / 100;
+  const share = Object.keys(GM_SHARE).find((k) => GM_SHARE[k].every((u, i) => Math.abs(u - E[['twT1', 'twT2', 'twT3'][i]]) < 0.001)) || '';
+  const per = (usd) => (usd * E.fx > 0 ? Math.ceil(M.left / (usd * E.fx) - 1e-6) : null);
+  return Object.assign(M, { currency: E.currency, rates, ytShare: E.ytShare, share, need: { subs: per(E.twT1), bits: per(E.bit) } });
+}
+function gmMoneySet(b) {
+  const E = earnings.S(), n = {};
+  if (GM_SHARE[b.share]) ['twT1', 'twT2', 'twT3'].forEach((f, i) => { n[f] = GM_SHARE[b.share][i]; });
+  if (b.rates && E.fx > 0) for (const [k, [f, x]] of Object.entries(GM_RATES)) if (b.rates[k] != null && b.rates[k] !== '' && +b.rates[k] >= 0) n[f] = Math.round(+b.rates[k] / x / E.fx * 1e6) / 1e6;
+  if (b.ytShare != null && b.ytShare !== '' && +b.ytShare >= 0) n.ytShare = Math.min(100, +b.ytShare);
+  if (Object.keys(n).length) earnings.set(n);
+  if (b.cost != null || b.then) gmeter.setMoney(b);
+  if (typeof b.on === 'boolean' && b.on !== gmeter.isCost()) gmeter.set({ preset: b.on ? 'cost' : 'subs' });
+  if (gmeter.isCost() && isFinite(+b.add) && +b.add) gmeter.addMoney(+b.add, 'by hand');
+}
 // v38: Ballon d'Or (lib/ballon.js): chat votes once per stream until the closing date; results hidden until you show them
 const ballon = new (require('./lib/ballon').Ballon)({ file: path.join(DATA, 'ballon.json'), push: (m) => push(m), say: (pf, m) => say(pf, m), sayAll: (m) => sayAll(m), streamNo: () => streamNo(), botcheck, live: () => isLive(),
   viewer: (pf, login) => { const v0 = store.get(pf, login); if (!v0) return null; const v = store.primary(v0) || v0; return { key: v.key, display: v.display, streams: v.streams || 0 }; },
@@ -1644,7 +1682,7 @@ function dockState() {
   try { st.playoffs = playoffs.state(); } catch (e) { /* ignore */ }
   try { const P = spin.payload(); st.spin = { phase: P.phase, winner: P.winner, spinEndsAt: P.spinEndsAt, claimEndsAt: P.claimEndsAt, cmd: P.cmd, test: P.test, now: P.now }; } catch (e) { /* ignore */ }
   try { const X = sgw.state(); st.sgw = { open: X.open, count: X.count, cmd: X.settings.cmd, needMins: X.settings.needMins, on: X.settings.on, winners: X.winners.slice(0, 3), entries: X.entries.slice(0, 400).map((e) => ({ key: e.key, d: e.display, p: e.platform, m: e.mins, h: !!e.byHand })) }; } catch (e) { /* ignore */ }
-  try { const G = gmeter.payload(); st.gmeter = { mode: G.mode, enabled: G.enabled, prize: G.words.prize, on: G.on, running: G.running, paused: G.paused, ended: G.ended, left: G.left, endsAt: G.endsAt, value: G.value, goal: G.goal, hit: G.hit, entries: G.entries, title: G.words.title, unit: G.words.unit, hasTimer: G.hasTimer, winner: G.winner }; } catch (e) { /* ignore */ }
+  try { const G = gmeter.payload(); st.gmeter = { mode: G.mode, enabled: G.enabled, prize: G.words.prize, on: G.on, running: G.running, paused: G.paused, ended: G.ended, left: G.left, endsAt: G.endsAt, value: G.value, goal: G.goal, secret: G.secret, hit: G.hit, entries: G.entries, title: G.words.title, unit: G.words.unit, hasTimer: G.hasTimer, winner: G.winner }; } catch (e) { /* ignore */ }
   try { const B = screens.brbState(); st.brb = { on: B.on, running: B.running, left: B.left, look: B.look }; st.bigcam = screens.bigState().name; st.linksNext = screens.linksNext(); st.musicMuted = !!cfg.musicMuted; } catch (e) { /* ignore */ }
   try { st.nextBattleMs = battlesOff() || cfg.battlesEnabled === false || cfg.battlesPaused ? null : nextInMs(); } catch (e) { /* ignore */ }
   st.battlesOff = battlesOff();
@@ -3339,10 +3377,11 @@ function wire(src, platform) {
   src.on('ban', (e) => onBanned(platform, e));
   // v33: the giveaway meter counts these too
   src.on('follow', (e) => { try { gmeter.event('follow', 1, e.display || e.login); } catch (x) { /* ignore */ } });
-  src.on('sub', (e) => { try { if (!e.isGift) gmeter.event('sub', 1, e.display || e.login); } catch (x) { /* ignore */ } });
-  src.on('resub', (e) => { try { gmeter.event('sub', 1, e.display || e.login); } catch (x) { /* ignore */ } });
-  src.on('gift', (e) => { try { gmeter.event('gift', e.total || 1, e.display || e.login); } catch (x) { /* ignore */ } });
-  src.on('cheer', (e) => { try { gmeter.event('bits', e.bits || 0, e.display || e.login); } catch (x) { /* ignore */ } });
+  src.on('sub', (e) => { try { if (!e.isGift) gmSupport(platform, 'sub', 1, e); } catch (x) { /* ignore */ } });
+  src.on('resub', (e) => { try { gmSupport(platform, 'sub', 1, e); } catch (x) { /* ignore */ } });
+  src.on('gift', (e) => { try { gmSupport(platform, 'gift', e.total || 1, e); } catch (x) { /* ignore */ } });
+  src.on('subinfo', (e) => { try { gmSubInfo(e); } catch (x) { /* ignore */ } });
+  src.on('cheer', (e) => { try { gmSupport(platform, 'bits', e.bits || 0, e); } catch (x) { /* ignore */ } });
   // monthly draw: channel targets count all support, personal extras (if on) count your own
   const md = (e, kind, n) => { try { mdraw.support(e.anonymous ? null : PRIM(store.get(platform, e.login)), kind, n); } catch (x) { console.error('[mdraw]', x.message); } };
   src.on('sub', (e) => { if (!e.isGift) md(e, 'subs', 1); }); src.on('resub', (e) => md(e, 'subs', 1)); src.on('gift', (e) => md(e, 'subs', e.total || 1)); src.on('cheer', (e) => md(e, 'bits', e.bits || 0));
@@ -4306,6 +4345,8 @@ const server = http.createServer(async (req, res) => {
       }
       return send(res, 200, sgw.state());
     }
+    // v60: the private cost target's amounts: for the dashboard only, no viewer page may ever load this
+    if (p === '/api/gmeter/money') { if (req.method === 'POST') gmMoneySet(await readBody(req) || {}); return send(res, 200, gmMoney()); }
     if (p === '/api/gmeter') {
       if (req.method === 'POST') {
         const b = await readBody(req); let msg = null;
