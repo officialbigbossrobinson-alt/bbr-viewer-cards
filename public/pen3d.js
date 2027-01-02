@@ -353,7 +353,7 @@ window.PEN3D = (function () {
     frameJobs.push((tt) => { const dt = (tt - t1) / 1000; G3.players().forEach((pl) => { if (pl.a.loop && pl.t0 != null) pl.a.t = pl.t0 + dt; }); });
     const job = (tt) => { if (still !== p || cur) return; p.shift = (tt - t1) / 1000; KICKS.apply(p, T0); }; job.kick = true; frameJobs.push(job);
     KICKS.netReset(); KICKS.apply(p, T0); G3.action(false);
-    G3.cam(KICKS.cam(p, cfg.liveCam === 'ball' ? 'boot' : 'tv', -9), cur ? 0 : 1400); cur = null;
+    G3.cam(KICKS.cam(p, cfg.liveCam === 'ball' ? 'boot' : 'tv', -9), 0); cur = null;   // a clean cut: gliding over from the line-up went through the players
     if (zonesEl) { zonesEl.style.opacity = fkSpot && a.pickBy !== 'spot' ? 0 : 1; zonesEl.querySelectorAll('.zone').forEach((z) => { z.style.background = 'transparent'; }); }
   }
   function kick2(k, onArrive) {

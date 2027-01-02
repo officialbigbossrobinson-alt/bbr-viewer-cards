@@ -18,3 +18,5 @@ Run both before every release. `tests/lib.js` has the helpers.
 `node tests/v60-monthly.js`: the monthly draw, from the first ticket to the winner. `SHOTS=/tmp/x/` saves pictures.
 `node tests/v60-cost.js`: the giveaway meter's percentage bar.
 `node tests/v60-eaclubs.js`: real Pro Clubs stats, with a pretend EA: linking, cards, the on-screen panel, the ticker, !clubstats, auto results, reds, pens, points and the pages.
+`node tests/v63-freekick.js`: the free kick shootout: what chat types, the odds, whole games in both pick modes, settings and buttons (no playwright needed).
+`tests/v63-flights.js`: paste into the console of a test overlay once a 3D game has been on screen. Thousands of random kicks: every result from the server must have a flight that ends that way.

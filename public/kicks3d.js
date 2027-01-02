@@ -99,7 +99,7 @@ window.KICKS = (function () {
     const h = 1 / 480, out = [], ev = { list: [] }; let p = s.p0.slice(), v = s.v.slice(), w = s.w.slice(), q = [0.2, 0.1, 0.3, 0.9], kn = s.kn, touched = false, held = false; q = qn(q);
     const posts = [[[P.cx - P.gw, 0, P.gz + 0.2], [P.cx - P.gw, P.gh, P.gz + 0.2]], [[P.cx + P.gw, 0, P.gz + 0.2], [P.cx + P.gw, P.gh, P.gz + 0.2]], [[P.cx - P.gw, P.gh, P.gz + 0.2], [P.cx + P.gw, P.gh, P.gz + 0.2]]];
     let lastPost = -1;
-    for (let i = 0, t = 0; t < 5.5; i++, t += h) {
+    for (let i = 0, t = 0; t < (s.until || 5.5); i++, t += h) {
       if (i % 4 === 0) out.push({ p: p.slice(), q: q.slice(), v: v.slice() });
       if (held) continue;
       if (s.touch && !touched && t >= s.touch.t) { touched = true; ev.list.push({ t, k: 'glove' }); kn = null; if (s.touch.hold) { held = true; ev.hold = t; continue; } v = s.touch.v(v); w = s.touch.w || scl(w, -0.3); }
@@ -149,7 +149,7 @@ window.KICKS = (function () {
     if (fk && sc.wall !== 0) { const n = sc.wall || 4, gm = [SX(sc.cover == null ? -24 : sc.cover), P.gz], d = norm([gm[0] - p0[0], 0, gm[1] - p0[2]]), c = [p0[0] + d[0] * 101.7, p0[2] + d[2] * 101.7], sd = [d[2], -d[0]], J0 = sc.jump == null ? 6.2 : sc.jump, jt = sc.jt == null ? 0.02 : sc.jt;
       wall = []; for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 5.1, H = J0 * (0.85 + rn() * 0.3), v0 = Math.sqrt(2 * g * H), t0 = jt + rn() * 0.05, T = 2 * v0 / g; wall.push({ p: [c[0] + sd[0] * o, c[1] + sd[1] * o], yaw: Math.atan2(p0[0] - c[0], p0[2] - c[1]) * 180 / Math.PI, t0, T, jump: (t) => { const u = t - t0; return H && u > 0 && u < T ? v0 * u - g * u * u / 2 : 0; }, k: i }); } }
     if (sc.low) { const d = norm(L.v), q = sc.spin[0]; w[0] = q * d[2]; w[1] = 0; w[2] = -q * d[0]; }   // topspin in the direction it is going
-    const S0 = { p0, v: L.v, w, kn: sc.kn, wall, rn: rnd(5) }; const free = simulate(S0); if (sc.low) { const n = free.out.findIndex((o) => o.p[2] >= P.gz); if (n > 0) L.T = n / free.rate; }
+    const S0 = { p0, v: L.v, w, kn: sc.kn, wall, rn: rnd(5), until: sc.until }; const free = simulate(S0); if (sc.want && sc.want !== 'block' && free.ev.list.some((x) => x.k === 'wall')) return { res: 'block', quick: true }; if (sc.low) { const n = free.out.findIndex((o) => o.p[2] >= P.gz); if (n > 0) L.T = n / free.rate; }
     // the keeper reads the real flight and goes to where the ball will be
     const kp = { type: sc.keep, pos: [P.cx - (sc.kx || 0), P.gz - 1.5], off: [0, 0, 0] }; let touch = null;
     const want = sc.keep === 'go' ? 'wrong' : sc.keep, central = sc.keep === 'rooted';   // go = dives to sc.kt whatever the ball does; rooted = stays up and is beaten
@@ -259,7 +259,7 @@ window.KICKS = (function () {
       case 'side': { const k = p.kp.sd || 1; return { eye: [P.cx - k * 52, 11, P.gz - 62], at: [lerp(P.cx, b[0], 0.65), 7 + b[1] * 0.25, P.gz - 3], fov: 34 }; }
       case 'taker': { const T = G3.player('T'), h = T.pp ? G3.jointWorld(T.pp, SK.hips) : [p.p0[0], 9, p.p0[2]]; return { eye: [h[0] - 14, 9, h[2] + 46], at: [h[0], 8, h[2]], fov: 43 }; }
       case 'strike': return { eye: [p.p0[0] - 27, 5, p.p0[2] + 13], at: [p.p0[0] + 1, 6.5, p.p0[2] - 2 + smooth(t / 0.4) * 10], fov: 40 };
-      case 'wall': { const e = (p.p0[0] < P.cx ? 1 : -1) * 40; return { eye: [p.p0[0] + f[0] * 62 + s[0] * e, 13, p.p0[2] + f[2] * 62 + s[2] * e], at: lerp3([p.p0[0] + f[0] * 100, 10, p.p0[2] + f[2] * 100], [b[0], Math.min(b[1], 16), b[2]], smooth(t / 0.9) * 0.22), fov: 46 }; }
+      case 'wall': { const e = (p.p0[0] < P.cx ? -1 : 1) * 40; return { eye: [p.p0[0] + f[0] * 62 + s[0] * e, 13, p.p0[2] + f[2] * 62 + s[2] * e], at: lerp3([p.p0[0] + f[0] * 100, 10, p.p0[2] + f[2] * 100], [b[0], Math.min(b[1], 16), b[2]], smooth(t / 0.9) * 0.22), fov: 46 }; }
       default: if (p.fk) return { eye: lerp3(o(176, 35, -7), o(156, 32, -7), sm), at: lerp3([P.cx + (p.p0[0] - P.cx) * 0.22, -19, P.gz], [lerp(P.cx, b[0], 0.3), -4 + b[1] * 0.15, P.gz], smooth((t - 0.05) / 0.75)), fov: lerp(20.5, 14, smooth((t - 0.05) / 0.75)) };   // zooms in with the ball
         return { eye: lerp3([P.cx - 9, 27, P.spotZ - 122], [P.cx - 8, 23, P.spotZ - 98], sm), at: lerp3([P.cx, -3.5, P.gz], [lerp(P.cx, b[0], 0.3), 0 + b[1] * 0.12, P.gz], sm), fov: 25 };
     }
@@ -304,7 +304,8 @@ window.KICKS = (function () {
   // tries a few flights until one really ends the way the server said. o: { spot, blow, rnd }
   function fromKick(k, o) {
     o = o || {}; const r = o.rnd || Math.random; let p = null, n = 0;
-    while (n < 80) { n++; const sc = scene(k, o, r); if (n > 15 && sc.spot && k.result !== 'block') sc.jump = Math.min(sc.jump == null ? 6.2 : sc.jump, Math.max(0, 6.2 - (n - 15) * 0.2)); p = plan(sc);  const okPost = !p.post || k.result === 'miss' || k.result === 'goal'; if (p.res === k.result && !p.leak && okPost && (p.arr < 1.7 || n > 50)) { p.tries = n; p.ok = true; return finish(p); } }
+    while (n < 80) { n++; const sc = scene(k, o, r); if (n > 15 && sc.spot && k.result !== 'block') sc.jump = Math.min(sc.jump == null ? 6.2 : sc.jump, Math.max(0, 6.2 - (n - 15) * 0.2)); sc.want = k.result; sc.until = 2.2; p = plan(sc); if (p.quick) continue; const okPost = !p.post || k.result === 'miss' || k.result === 'goal'; if (p.res === k.result && !p.leak && okPost && (p.arr < 1.7 || n > 50)) { sc.until = 0; p = plan(sc); if (p.res !== k.result || p.leak) continue; p.tries = n; p.ok = true; return finish(p); } }
+    if (p.quick || p.sc.until) { const sc = p.sc || scene(k, o, r); sc.until = 0; sc.want = null; p = plan(sc); }
     console.warn('KICKS: no clean flight for', JSON.stringify(k)); p.tries = n; p.ok = false; return finish(p);
   }
   function finish(p) { p.scored = p.goal; return p; }
