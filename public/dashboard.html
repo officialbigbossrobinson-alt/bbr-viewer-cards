@@ -730,6 +730,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
     <button data-go="battles" data-grp="battles" type="button">Battles</button>
     <button data-go="boss" data-grp="battles" type="button">Beat the Boss</button>
     <button data-go="teampens" data-grp="battles" type="button">Team shootout</button>
+    <button data-go="freekick" data-grp="battles" type="button">Free kicks</button>
     <button data-go="penlook" data-grp="battles" type="button">Weather, pitch &amp; versus</button>
     <button data-go="cup" data-grp="battles" type="button">Penalty cup</button>
     <button data-go="tuning" data-grp="battles" type="button">Game tuning</button>
@@ -918,6 +919,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
       <div class="state" id="hubState"></div>
       <div class="bt-hub">
         <div class="bt-c"><b>Penalty shootout</b><span>1 v 1 · two viewers vs the AI keeper</span><div><button class="primary" data-hub="shootout">Start</button><button data-hubt="shootout">Test</button></div></div>
+        <div class="bt-c"><b>Free kick shootout</b><span>1 v 1 · over the wall, a new spot every round</span><div><button class="primary" data-hub="freekick">Start</button><button data-hubt="freekick">Test</button><a href="#" data-goto="freekick">Settings</a></div></div>
         <div class="bt-c"><b>Team shootout 2 v 2</b><span>two-a-side · about 3 minutes</span><div><button class="primary" data-hubtp="2">Start</button><button data-hubtpt="2">Test</button><a href="#" data-goto="teampens">Settings</a></div></div>
         <div class="bt-c"><b>Team shootout 3 v 3</b><span>sides take turns · about 4 minutes</span><div><button class="primary" data-hubtp="3">Start</button><button data-hubtpt="3">Test</button><a href="#" data-goto="teampens">Settings</a></div></div>
         <div class="bt-c"><b>Team shootout 5 v 5</b><span>the big one · about 7 minutes</span><div><button class="primary" data-hubtp="5">Start</button><button data-hubtpt="5">Test</button><a href="#" data-goto="teampens">Settings</a></div></div>
@@ -950,7 +952,7 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
       <label class="tog adv"><input id="bLive" type="checkbox"> Manual live mode (only if live detection isn't working)</label>
       <h3 class="sub">How each battle works</h3>
       <p class="help"><b>Penalty Shootout</b> (2 players vs the AI keeper): type <code>L</code> <code>C</code> or <code>R</code> on your kick, no pick = a miss. Chat puts them off with <code>!boo</code> <code>!horn</code> <code>!flash</code> <code>!laser</code> <code>!flare</code> <code>!firework</code> or backs them with <code>!chant</code>. Watch the composure meter.<br></p>
-      <p class="help adv">Join lasts 30s (the shootout starts early with 2 players), then 15s to boost. Card points (each = +1 to the lowest stat, max 5 a day): shootout 3 / 1. Mods can type <code>!battle</code>, <code>!battle shootout</code> or <code>!battle team</code>.</p>
+      <p class="help adv">Join lasts 30s (the shootout starts early with 2 players), then 15s to boost. Card points (each = +1 to the lowest stat, max 5 a day): shootout 3 / 1. Mods can type <code>!battle</code>, <code>!battle shootout</code>, <code>!battle freekick</code> or <code>!battle team</code>.</p>
       <div class="actions">
         <button id="bSave">Save</button>
         <button class="primary" data-start="shootout">Start shootout now</button>
@@ -2533,6 +2535,21 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
       <label class="tog"><input type="checkbox" id="bbSubs"> Subs get picked first</label>
       <div class="actions"><button class="primary" id="bbSave">Save</button><button id="bbReset">New Boss season (form, record, bounty)</button></div>
     </section>
+    <section data-tab="freekick" class="card">
+      <h2>Free kick shootout</h2>
+      <p class="help">Two viewers, one free kick each per round from the same spot, with a four-man wall and an AI keeper. Most goals wins, then sudden death. Card points and tickets are the same as a 1 v 1 penalty shootout.</p>
+      <label>How chat picks a free kick <select data-fk="pick"><option value="shot">A shot and a side: !curl L, !dip R, !low L, !knuckle R</option><option value="spot">A spot, same as penalties: LT, RT, L, R, LB, RB</option></select></label>
+      <label>Free kicks each <select data-fk="kicks"><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+      <label>When the battle timer starts a 1 v 1 <select data-fk="auto"><option value="off">Always penalties</option><option value="mix">Mix: sometimes free kicks</option><option value="always">Always free kicks</option></select></label>
+      <div class="actions"><button type="button" class="primary" id="fkOpen">Open free kicks now</button><button type="button" id="fkTry">Preview on the overlay</button><button type="button" id="fkStop">Stop</button></div>
+      <p class="state" id="fkMsg" role="status" aria-live="polite"></p>
+      <p class="help">In the preview made-up players shoot by themselves: nothing goes to chat or onto cards. The camera and replays are in <a href="#" data-goto="teampens">Team shootout › 3D stadium</a>, the odds in <a href="#" data-goto="tuning">Game tuning</a>.</p>
+    </section>
+    <section data-tab="freekick" class="card">
+      <h2>The four shots</h2>
+      <p class="help"><b>!curl</b> bends round or over the wall. The safe choice.<br><b>!dip</b> goes up and drops late. Misses over the bar more, beats the keeper more.<br><b>!low</b> skids under the wall if they jump. If they stay down it's blocked.<br><b>!knuckle</b> has no spin and wobbles. Hard to hold, easy to miss.</p>
+      <p class="help">The wall guards the side nearest the ball and the keeper stands on the other. Towards the wall risks a block, away from it is closer to the keeper. The same shot to the same side twice running is read.</p>
+    </section>
     <section data-tab="penlook" class="card" style="grid-column:1/-1">
       <h2>Weather, pitch and versus</h2>
       <p class="help">Every penalty shootout (1 v 1, teams, Beat the Boss and the cup) gets its own weather and pitch, picked at random from what you tick here.</p>
@@ -2752,6 +2769,8 @@ button.primary:hover{background:linear-gradient(135deg,#7F9BFF,#AB82FF);border-c
       <label class="tog"><input type="checkbox" id="p3On"> <span>Use the 3D stadium</span></label>
       <label>3D quality <select id="p3Q"><option value="high">High: full sharpness, 60 fps all the time</option><option value="balanced">Balanced (recommended): 85% sharpness, 60 fps when the ball moves, 30 fps while chat aims</option><option value="performance">Performance: 70% sharpness, 30 fps (use if OBS still drops frames)</option></select></label>
       <label>Time of day <select id="p3Tod"><option value="random">Random every game (recommended)</option><option value="day">Afternoon</option><option value="golden">Golden hour</option><option value="dusk">Dusk</option><option value="night">Night, under the lights</option></select></label>
+      <label class="tog"><input type="checkbox" id="p3New"> <span>New kicking, saves and ball physics (untick for the old animations; free kicks always use the new ones)</span></label>
+      <label>Camera for the live kick <select id="p3Live2"><option value="taker">Behind the taker (recommended)</option><option value="ball">Low, next to the ball</option><option value="goal">Behind the goal</option></select></label>
       <label class="tog"><input type="checkbox" id="p3Cams"> <span>Camera director: cuts to the goal-scorer or the keeper after each kick</span></label>
       <label class="tog"><input type="checkbox" id="p3Replays"> <span>Slow-motion replay of every kick (ball cam for goals, reverse angle through the net for saves and misses) · adds about 2 seconds per kick</span></label>
       <label class="tog"><input type="checkbox" id="p3Light"> <span>Use the classic scene when Light graphics is on (OBS was dropping frames)</span></label>
@@ -4751,14 +4770,14 @@ function tpClubs(sel) {
 let P3 = { set: 0 };
 async function loadP3(d) {
   d = d || await fetch('/api/pen3d').then((x) => x.json()); const S = d.settings, g = d.live;
-  if (!P3.set) { P3.set = 1; $('p3On').checked = S.on; $('p3Cams').checked = S.cams; $('p3Replays').checked = S.replays; $('p3Light').checked = S.lightClassic; $('p3Credit').checked = S.credit; $('p3Pre').checked = S.preload; $('p3Q').value = S.quality || 'balanced'; $('p3Tod').value = S.tod || 'random'; }
+  if (!P3.set) { P3.set = 1; $('p3On').checked = S.on; $('p3Cams').checked = S.cams; $('p3Replays').checked = S.replays; $('p3Light').checked = S.lightClassic; $('p3Credit').checked = S.credit; $('p3Pre').checked = S.preload; $('p3Q').value = S.quality || 'balanced'; $('p3Tod').value = S.tod || 'random'; $('p3New').checked = S.newKicks; $('p3Live2').value = S.liveCam; }
   $('p3Live').innerHTML = d.missing && d.missing.length ? '<b style="color:#ff8080">Missing files in public/3d: ' + esc(d.missing.join(', ')) + '</b>'
     : !g ? 'Overlay not reporting yet (open or refresh the BBR overlay in OBS).'
     : g.error ? '<b style="color:#ff8080">3D off in the overlay:</b> ' + esc(g.error) + ' · the classic scene is used.'
     : !g.ready ? 'The overlay is loading the stadium…'
     : '<b style="color:#3dff9a">Ready in the overlay</b>' + (g.use ? '' : ' · classic scene in use right now (' + (!S.on ? 'switched off' : 'Light graphics is on') + ')') + (g.stats && g.stats.fps ? ' · last game: ' + g.stats.fps + ' fps, ' + (Math.round(g.stats.ms * 10) / 10) + ' ms a frame' : '') + ' · ' + Math.round(d.kickMs / 100) / 10 + ' s between kicks';
 }
-$('p3Save').onclick = async () => { P3.set = 0; const r = await post('/api/pen3d', { settings: { on: $('p3On').checked, cams: $('p3Cams').checked, replays: $('p3Replays').checked, lightClassic: $('p3Light').checked, credit: $('p3Credit').checked, preload: $('p3Pre').checked, quality: $('p3Q').value, tod: $('p3Tod').value } }); $('p3Saved').textContent = 'Saved'; loadP3(r); };
+$('p3Save').onclick = async () => { P3.set = 0; const r = await post('/api/pen3d', { settings: { on: $('p3On').checked, cams: $('p3Cams').checked, replays: $('p3Replays').checked, lightClassic: $('p3Light').checked, credit: $('p3Credit').checked, preload: $('p3Pre').checked, quality: $('p3Q').value, tod: $('p3Tod').value, newKicks: $('p3New').checked, liveCam: $('p3Live2').value } }); $('p3Saved').textContent = 'Saved'; loadP3(r); };
 $('p3Test1').onclick = async () => { const r = await post('/api/battle', { action: 'test', mode: 'shootout' }).catch(() => ({})); $('p3Saved').textContent = (r && r.error) || 'Test 1 v 1 started: watch the overlay'; };
 $('p3Test3').onclick = () => tpRun({ test: { size: 3 } }, 'Test 3 v 3 started: watch the overlay');
 async function loadBot(d) {
@@ -4942,6 +4961,13 @@ document.addEventListener('change', (e) => {
 $('plAll').onclick = () => plDo({ settings: { pitch: Object.keys(PL.d.pitch) } }); $('plTry').onclick = () => plDo({ preview: { wx: $('plTw').value, pitch: $('plTp').value, vs: $('plTv').checked } }); $('plStop').onclick = () => plDo({ stop: true });
 $('plBSave').onclick = () => plDo({ settings: { boards: $('plBoards').value.split('\n') } });
 $('plVs').onclick = async () => { const r = await post('/api/battle', { action: 'start', mode: 'versus' }).catch(() => ({})); $('plMsg').textContent = r.ok ? 'Open: chat types !join' : 'A game is already running, or battles are off'; };
+
+// ---------- free kicks ----------
+async function fkDo(b) { const r = await post('/api/freekick', b).catch(() => ({ error: 'The app is restarting. Try again.' })); $('fkMsg').innerHTML = r.error ? err(r.error) : esc(r.msg || ''); if (r.settings) loadFk(r); }
+async function loadFk(d) { d = d || await fetch('/api/freekick').then((x) => x.json()).catch(() => null); if (!d || !d.settings) return; document.querySelectorAll('[data-fk]').forEach((e) => { e.value = d.settings[e.dataset.fk]; }); }
+document.addEventListener('change', (e) => { const k = e.target.dataset && e.target.dataset.fk; if (k) fkDo({ settings: { [k]: k === 'kicks' ? +e.target.value : e.target.value } }); });
+$('fkTry').onclick = () => fkDo({ preview: true }); $('fkStop').onclick = () => fkDo({ stop: true });
+$('fkOpen').onclick = async () => { const r = await post('/api/battle', { action: 'start', mode: 'freekick' }).catch(() => ({})); $('fkMsg').textContent = r.ok ? 'Open: chat types !join' : 'A game is already running, or battles are off'; };
 
 // ---------- v49 penalty cup ----------
 const CP = { d: null, sig: '' };
@@ -5159,7 +5185,7 @@ async function loadLive() {
   document.querySelectorAll('[data-tg]').forEach((b) => { b.onclick = async () => { const r = await post('/api/live', { toggle: { id: b.dataset.tg, on: !d.toggles[b.dataset.tg] } }); if (r.error) $('ldState').textContent = r.error; loadLive(); }; });
   const n = d.next || {}, inMin = n.inMs != null ? Math.ceil(n.inMs / 60000) : null;
   $('ldNext').innerHTML = '<div style="flex-grow:1"><div class="help" style="margin:0">NEXT BATTLE</div><b>' + (d.battle !== 'idle' ? 'A battle is on now' : n.paused ? 'Battles paused' : esc(n.label || d.nextMode || '') + (inMin != null ? ' in ' + inMin + ' min' : '')) + '</b></div>' +
-    '<button class="primary" data-run="start">Start now</button><button data-run="delay">+5 min</button><select id="ldSwap" aria-label="Swap the next game"><option value="">Swap game…</option><option value="shootout">Penalty shootout</option><option value="teampens">Team shootout</option></select>';
+    '<button class="primary" data-run="start">Start now</button><button data-run="delay">+5 min</button><select id="ldSwap" aria-label="Swap the next game"><option value="">Swap game…</option><option value="shootout">Penalty shootout</option><option value="freekick">Free kicks</option><option value="teampens">Team shootout</option></select>';
   $('ldNext').querySelectorAll('[data-run]').forEach((b) => { b.onclick = () => runTile(b.dataset.run); });
   $('ldSwap').onchange = async () => { if ($('ldSwap').value) { await post('/api/live', { swap: $('ldSwap').value }); loadLive(); } };
   const pins = d.pins || PIN_DEFAULT;
@@ -5731,6 +5757,7 @@ function showTab(t) {
   if (t === 'teampens') { loadTp(); loadP3(); }
   if (t === 'cup') loadCup();
   if (t === 'penlook') loadPl();
+  if (t === 'freekick') loadFk();
   if (t === 'tdraw') loadTd();
   if (t === 'mdraw') loadMw();
   if (t === 'gspin') loadGs();

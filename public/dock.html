@@ -382,7 +382,7 @@
     let h = guardCard(d) + lobbyCard(d) + bossKick(d) + gameCard(d);
     const busy = !!(d.lobby || d.game);
     h += '<h3>START A GAME</h3><div class="g2">' +
-      B('/control/start?mode=shootout', 'PENALTIES 1 v 1', 'bc', ' style="min-height:60px"' + (busy ? ' disabled' : '')) + B('/control/start?mode=versus', 'KEEPER v SHOOTER', 'bc', ' style="min-height:60px"' + (busy ? ' disabled' : '')) + B('/control/teampens-open', 'TEAM SHOOTOUT', 'bc', ' style="min-height:60px"' + (busy ? ' disabled' : '')) +
+      B('/control/start?mode=shootout', 'PENALTIES 1 v 1', 'bc', ' style="min-height:60px"' + (busy ? ' disabled' : '')) + B('/control/start?mode=freekick', 'FREE KICKS 1 v 1', 'bc', ' style="min-height:60px"' + (busy ? ' disabled' : '')) + B('/control/start?mode=versus', 'KEEPER v SHOOTER', 'bc', ' style="min-height:60px"' + (busy ? ' disabled' : '')) + B('/control/teampens-open', 'TEAM SHOOTOUT', 'bc', ' style="min-height:60px"' + (busy ? ' disabled' : '')) +
       B('/control/teampens-2', 'TEAM 2 v 2', 'bc', ' style="min-height:60px"' + (busy ? ' disabled' : '')) + B('/control/boss-start', 'BEAT THE BOSS', 'bc', ' style="min-height:60px;border-color:#ff6b7d;color:#ffb3bc;background:#2a1012"' + (busy ? ' disabled' : '')) +
       B('/control/toggle', d.gamesOpts && d.gamesOpts.battlesPaused ? 'AUTO GAMES: OFF' : 'AUTO GAMES: ON', 'bc', ' style="min-height:60px"') + B('/control/battles-off', 'BATTLES OFF COMPLETELY', 'bc', ' style="min-height:60px;border-color:#ff6b7d;color:#ffb3bc" data-ask="Switch battles off completely? Nothing can start and !join is ignored until you turn them back on."') + '</div>';
     // v49 the cup, and the FC 27 spins

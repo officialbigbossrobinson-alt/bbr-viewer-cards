@@ -1,12 +1,15 @@
-Version 62: chat fantasy league and the back page.
+Version 62: chat fantasy league, the back page, better penalties and free kicks.
 
 - NEW: Chat fantasy league (Game night > Chat fantasy league). Viewers type !pick and three of your club players, and EA's real match stats score them all week. There's nothing for you to press, and it's free to play.
 - NEW: after each match you play while live, the points and the table show on screen and chat gets the scores. !fantasy shows someone's own team, !fantasy top the table.
 - Picks count from the next kick-off, so nobody can pick after seeing who scored. Each week starts on Monday at 6am, and the winner gets 3 card points.
 - NEW: The back page (Game night > The back page). A newspaper page writes itself after each match, with the real score, scorers and your photo. It shows for 15 seconds, then goes to your Discord as a picture if your Discord address is saved on Scenes & goals.
 - NEW: !backpage gives chat the headline and the link to the picture. Try a made-up win, draw or loss from its page.
-- The two take turns, and wait for a battle, a replay or a draw to finish. If EA is more than 12 minutes late with a match they stay off screen, so they don't cover your next game.
-- Both have their own switches, including in Screen switches, and buttons for the Stream Deck.
+- Those two take turns, and wait for a battle, a replay or a draw to finish. If EA is more than 12 minutes late with a match they stay off screen, so they don't cover your next game.
+- The fantasy league and back page have their own switches, including in Screen switches, and buttons for the Stream Deck.
+- NEW: penalties look better. Proper run-ups, the keeper's hands go to the ball, the ball curls, dips, bounces and comes back off the post, and the net moves where it's hit. There's a slow-motion replay after each kick.
+- NEW: Free kick shootout (Battles > Free kicks, the dock, or !battle freekick). Two viewers shoot over a four-player wall, from a new spot each round. They type !curl, !dip, !low or !knuckle with L or R. Most goals wins.
+- You can choose the camera, or go back to the old penalty animations, in Battles > Team shootout > 3D stadium. The battle timer only starts free kicks if you switch that on.
 
 Version 61: club stats on screen, in the ticker and in chat.
 

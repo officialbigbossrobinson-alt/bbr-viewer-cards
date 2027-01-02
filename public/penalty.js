@@ -531,7 +531,7 @@ window.PEN = (function () {
     SFX.play('boom', 0); SFX.play('whoosh', 0.1); SFX.play('cheer', 0.4, 3);
     const upd = () => {
       const left = Math.max(0, Math.ceil((a.endsAt - Date.now()) / 1000));
-      bar('<b>' + esc(f[0].display) + '</b> vs <b>' + esc(f[1].display) + '</b>' + (a.vs ? ' · keeper v shooter · ' : ' vs the AI keeper · ') + left + 's to buy ON TARGET shots',
+      bar('<b>' + esc(f[0].display) + '</b> vs <b>' + esc(f[1].display) + '</b>' + (a.fk ? ' · free kicks · ' : a.vs ? ' · keeper v shooter · ' : ' vs the AI keeper · ') + left + 's to buy ON TARGET shots',
         'Cheer bits, Kicks or a Super Chat with a player\'s name: 100 = 1 kick that can\'t go wide or over (max 5) + steadier nerves · players: sub or gift for +2');
     };
     upd();
@@ -560,6 +560,9 @@ window.PEN = (function () {
       big('BEAT THE BOSS', '#ff3b3b', 2400);
       bar('<b>' + esc(a.fighters[0].display) + '</b> vs <b style="color:#ff6b6b">THE BOSS</b> · penalty shootout',
         '<b>' + esc(a.fighters[0].display) + '</b>: type <b>L</b>, <b>C</b> or <b>R</b> to shoot on your kick. AI keepers in both goals. Most goals from 5 wins. Beat him and take the bounty.');
+    } else if (a.fk) {
+      big('FREE KICKS', a.accent, 2400);
+      bar('<b>' + esc(a.fighters[0].display) + '</b> v <b>' + esc(a.fighters[1].display) + '</b> · free kick shootout · best of ' + (a.need || 5), 'A new spot every round, the same for both. The wall guards one side, the keeper stands on the other. Two the same running and the keeper reads it.');
     } else if (a.vs) {
       big(a.cup ? a.cup.round : 'KEEPER v SHOOTER', a.accent, 2400);
       bar('<b>' + esc(a.fighters[0].display) + '</b> v <b>' + esc(a.fighters[1].display) + '</b> · one shoots, the other dives, then they swap', 'Both type <b>L</b>, <b>C</b> or <b>R</b> (add T or B). Change your mind as often as you like: <b>only your last pick before the whistle counts</b>. Everyone can see what you typed, so bluff!');
@@ -581,7 +584,8 @@ window.PEN = (function () {
     else { resetPositions(); idle(); dressPlayers(a.s); }
     const f = data.fighters, sh = f[a.s], kpr = f[1 - a.s];
     $('#score').textContent = a.score[0] + ' – ' + a.score[1];
-    objs.zones.style.opacity = 1;
+    objs.zones.style.opacity = a.fk && a.pickBy !== 'spot' ? 0 : 1;
+    if (!G) classicWall(a);
     objs.zones.querySelectorAll('.zone').forEach((z) => { z.style.background = 'transparent'; });
     data.locks = {}; data.vsN = {};
     setBoosts(a.shields || []);
@@ -601,6 +605,7 @@ window.PEN = (function () {
       const picked = data.locks.dir ? (({ T: 'TOP ', B: 'BOTTOM ' }[data.locks.h] || '') + ({ L: 'LEFT', C: 'CENTRE', R: 'RIGHT' }[data.locks.dir])) : null;
       const kp = a.vs ? kpr.display + ' in goal' : 'the AI keeper';
       if (a.vs) return vsBar(a, sh, kpr, myComp);
+      if (a.fk) return fkBar(a, sh, myComp, tok, left, total);
       bar((a.teams ? '<b style="color:' + a.teams.sides[a.s].color + '">' + esc(a.teams.sides[a.s].name) + '</b> · ' : '') + (a.sd || (!a.teams && a.round > (data.need || 5)) ? '<b style="color:#ff4d5e">SUDDEN DEATH</b> · ' : 'Kick ' + a.round + ' · ') + '<b>' + esc(a.s === 1 && data.boss ? 'THE BOSS' : sh.display) + '</b> vs ' + esc(kp),
         '<div class="locks"><span class="lk' + (picked ? ' on' : '') + '">' + (picked ? 'AIMING ' + picked : data.boss && a.s === 1 ? 'THE BOSS IS PICKING' : 'Type L / C / R · add T or B (LT, RB) · P, PL, PR = Panenka') + '</span>' +
         '<span class="lk' + (tok ? ' on' : '') + '">' + (tok ? tok + ' ON TARGET' : 'No on-target shots') + '</span>' +
@@ -613,6 +618,20 @@ window.PEN = (function () {
     sc.to({ yaw: a.s === 0 ? 4 : -4, dist: 2050, tz: 420, ty: 60, pitch: 12 }, 900);
     SFX.play('whistle', 0.15);
   }
+
+  // free kicks: what to type, and how far out it is
+  function fkBar(a, sh, myComp, tok, left, total) {
+    const L = data.locks || {}, side = { L: 'LEFT', C: 'CENTRE', R: 'RIGHT' }[L.dir];
+    bar((a.sd ? '<b style="color:#ff4d5e">SUDDEN DEATH</b> · ' : 'Free kick ' + a.round + ' · ') + '<b>' + esc(sh.display) + '</b>' + (a.spot ? ' · ' + a.spot.d + ' metres' : ''),
+      '<div class="locks"><span class="lk' + (side ? ' on' : '') + '">' + (side ? esc(L.name || '') + ' ' + side : a.pickBy === 'spot' ? 'Type LT, RT, L, R, LB or RB' : '!curl · !dip · !low · !knuckle + L or R') + '</span><span class="lk' + (tok ? ' on' : '') + '">' + (tok ? tok + ' ON TARGET' : 'No on-target shots') + '</span>' + (a.must ? '<span class="lk must">MUST SCORE</span>' : '') + (myComp != null && myComp < 35 ? '<span class="lk must">NERVES!</span>' : '') + '</div>' +
+      '<div style="margin-top:3px"><b>No pick = miss</b> · Crowd: !boo !horn !flash · !chant to back them</div><div class="timer" style="margin-top:6px"><i style="width:' + (100 * left / Math.max(1, total)) + '%"></i></div>');
+  }
+  // the classic (non-3D) scene gets a simple wall
+  function classicWall(a) {
+    if (!objs.wall && a.fk) { objs.wall = [0, 1, 2, 3].map(() => { const w = S3D.person({ kit: '#3557c4', shorts: '#fff', scale: 1.5, number: '5' }); sc.add(w); return w; }); }
+    (objs.wall || []).forEach((w, i) => { w.style.display = a.fk ? '' : 'none'; if (a.fk) S3D.place(w, (a.spot && a.spot.x < 0 ? -1 : 1) * 95 + (i - 1.5) * 58, 0, 560); });
+  }
+  const fkHow = (k) => k.noPick ? 'No shot picked in time' : '<b>' + esc(k.shotName) + '</b> ' + ({ L: 'left', C: 'down the middle', R: 'right' }[k.dir] || '') + ' from ' + k.spot.d + ' metres' + (k.same ? ' · <b>same again, and the keeper read it</b>' : '') + (k.shield ? ' · <b>on-target shot used</b>' : '');
 
   // v51 keeper v shooter: both pick in secret-ish (chat is public), change as often as they like, and the last pick before the whistle counts
   function vsBar(a, sh, kp, myComp) {
@@ -708,14 +727,14 @@ window.PEN = (function () {
     data.locks = data.locks || {};
     data.locks[a.role] = true;
     if (a.dir) {
-      data.locks.dir = a.dir; data.locks.h = a.h || 'M';
+      data.locks.dir = a.dir; data.locks.h = a.h || 'M'; data.locks.name = a.shotName || '';
       if (objs.zones) objs.zones.querySelectorAll('.zone').forEach((z) => { const on = a.zone ? z.dataset.z === a.zone : z.dataset.d === a.dir; z.style.background = on ? 'rgba(52,227,154,.45)' : 'transparent'; });
     }
     SFX.play('pop'); SFX.play('tick', 0.05);
     if (a.dir) {
       const li = document.createElement('div');
       li.className = 'lockin';
-      li.textContent = 'LOCKED IN: ' + ({ T: 'TOP ', B: 'BOTTOM ' }[a.h] || '') + ({ L: 'LEFT', C: 'CENTRE', R: 'RIGHT' }[a.dir] || a.dir);
+      li.textContent = 'LOCKED IN: ' + (a.shotName ? a.shotName + ' ' : '') + ({ T: 'TOP ', B: 'BOTTOM ' }[a.h] || '') + ({ L: 'LEFT', C: 'CENTRE', R: 'RIGHT' }[a.dir] || a.dir);
       root.appendChild(li); setTimeout(() => { li.style.opacity = '0'; setTimeout(() => li.remove(), 500); }, 1600);
     }
   }
@@ -744,7 +763,7 @@ window.PEN = (function () {
     const tg = ZONE[k.target] || ZONE.BM;
     const sideOf = (z) => (z && z[1] === 'L' ? -1 : z && z[1] === 'R' ? 1 : 0);
     const F = k.pan ? 1000 : 560;   // v48: a Panenka floats in slowly
-    const save = k.result === 'save', goal = k.result === 'goal';
+    const save = k.result === 'save', goal = k.result === 'goal', blocked = k.result === 'block';
     // where the keeper goes
     let kp;
     if (save) kp = reachPose(tg[0], tg[1]);
@@ -754,16 +773,16 @@ window.PEN = (function () {
     const dir = Math.sign(kp.rot) || 0;
     later(() => { if (tok === poseTok) poseTo(kp, (k.pan ? 560 : F) - 90, 'out'); }, 90);
     // the ball: into the gloves on a save, otherwise to its target
-    const ballEnd = save ? (() => { const h = hands(kp); return [h[0], h[1] - 14, h[2]]; })() : k.result === 'miss' ? [tg[0], tg[1], -60] : [tg[0], tg[1], -14];
+    const ballEnd = save ? (() => { const h = hands(kp); return [h[0], h[1] - 14, h[2]]; })() : blocked ? [(k.spot.x < 0 ? -1 : 1) * 95, k.shot === 'low' ? 15 : 130, 585] : k.result === 'miss' ? [tg[0], tg[1], -60] : [tg[0], tg[1], -14];
     if (k.pan) bar('<b>' + esc(sh.display) + '</b> goes for the <b>PANENKA</b>…', '');
-    await flight([0, 15, SPOT_Z], ballEnd, F, k.pan ? 150 : k.target[0] === 'T' || /^OVER/.test(k.target) ? 70 : k.target[0] === 'M' ? 45 : 25, k.pan ? 0 : tg[0] * 0.08);
+    await flight([0, 15, SPOT_Z], ballEnd, blocked ? 260 : k.fk ? F + 140 : F, blocked ? 0 : k.fk ? (k.shot === 'low' ? 0 : 130) : k.pan ? 150 : k.target[0] === 'T' || /^OVER/.test(k.target) ? 70 : k.target[0] === 'M' ? 45 : 25, k.pan ? 0 : tg[0] * 0.08);
     if (tok !== poseTok) return;
     $('#score').textContent = k.score[0] + ' – ' + k.score[1];
     data.kicks.push(k);
     dots(data.kicks);
     const DN = { L: 'LEFT', C: 'CENTRE', R: 'RIGHT' };
     const kd = k.dive === 'STAY' ? 'stayed central' : 'dived ' + (sideOf(k.dive) < 0 ? 'left' : sideOf(k.dive) > 0 ? 'right' : 'centre');
-    const how = k.noPick ? 'No direction picked in time, so the shot was scuffed' + (k.crowd ? ' · the crowd got to them' : '') : (k.pan ? 'A <b>PANENKA</b>, chipped ' + (k.dir === 'L' ? 'left' : k.dir === 'R' ? 'right' : 'down the middle') : 'Shot <b>' + ({ T: 'TOP ', B: 'BOTTOM ' }[k.h] || '') + (DN[k.dir] || '') + '</b>') + ' · keeper ' + kd + (k.shield ? ' · <b>on-target shot used</b>' : '') + (k.nerves && k.result !== 'goal' ? ' · <b>nerves got to them</b>' : '');
+    const how = k.fk ? fkHow(k) : k.noPick ? 'No direction picked in time, so the shot was scuffed' + (k.crowd ? ' · the crowd got to them' : '') : (k.pan ? 'A <b>PANENKA</b>, chipped ' + (k.dir === 'L' ? 'left' : k.dir === 'R' ? 'right' : 'down the middle') : 'Shot <b>' + ({ T: 'TOP ', B: 'BOTTOM ' }[k.h] || '') + (DN[k.dir] || '') + '</b>') + ' · keeper ' + kd + (k.shield ? ' · <b>on-target shot used</b>' : '') + (k.nerves && k.result !== 'goal' ? ' · <b>nerves got to them</b>' : '');
     setBoosts(k.shields || []);
     heart(false);
     later(() => setComp(k.comp, k.compBefore), 900);
@@ -835,6 +854,9 @@ window.PEN = (function () {
         for (let i = 0; i < 2; i++) { await poseTo(Object.assign({}, READY, { aL: 8, aR: 8, fwd: 80, sq: 0 }), 150, 'out'); SFX.play('glove'); await poseTo(Object.assign({}, READY, { aL: 22, aR: 22, fwd: 80, sq: 0 }), 150, 'out'); }
         await poseTo(READY, 350);
       }
+    } else if (blocked) {
+      SFX.play('thud'); SFX.play('ooh', 0.1); big('BLOCKED!', '#ffb020', 1800); bar('<b>BLOCKED</b> by the wall!', how); takerReact(false);
+      flight(ballEnd, [ballEnd[0] * 3, 15, 980], 800, 70, 0); await wait(900); await poseTo(READY, 350);
     } else {
       if (!/^OVER/.test(k.target) && Math.random() < 0.5) SFX.play('post');
       SFX.play('ooh', 0.1);
@@ -858,26 +880,28 @@ window.PEN = (function () {
     bar('<b>' + esc(sh.display) + '</b> steps up…', '');
     PEN3D.whistle(); SFX.play('whistle', 0);
     const by = k.vs ? esc(k.keeper) : 'the AI keeper', kw = k.vs ? esc(k.keeper) + (k.kPicked ? '' : ' (no pick)') : 'keeper';
-    const p = PEN3D.kick(k, () => {
+    const p = PEN3D.kick(k, (np) => {   // np: the flight, when the new kick action drew it
       if (!root) return;
       $('#score').textContent = k.score[0] + ' – ' + k.score[1];
       data.kicks.push(k);
       dots(data.kicks);
       const DN = { L: 'LEFT', C: 'CENTRE', R: 'RIGHT' }, sideOf = (z) => (z && z[1] === 'L' ? -1 : z && z[1] === 'R' ? 1 : 0);
       const kd = k.dive === 'STAY' ? 'stayed central' : 'dived ' + (sideOf(k.dive) < 0 ? 'left' : sideOf(k.dive) > 0 ? 'right' : 'centre');
-      const how = k.noPick ? 'No direction picked in time, so the shot was scuffed' + (k.crowd ? ' · the crowd got to them' : '') : (k.pan ? 'A <b>PANENKA</b>, chipped ' + (k.dir === 'L' ? 'left' : k.dir === 'R' ? 'right' : 'down the middle') : 'Shot <b>' + ({ T: 'TOP ', B: 'BOTTOM ' }[k.h] || '') + (DN[k.dir] || '') + '</b>') + ' · ' + kw + ' ' + kd + (k.shield ? ' · <b>on-target shot used</b>' : '') + ((k.nerves || k.sd) && k.result === 'miss' ? ' · <b>nerves got to them</b>' : '');
+      const how = k.fk ? fkHow(k) : k.noPick ? 'No direction picked in time, so the shot was scuffed' + (k.crowd ? ' · the crowd got to them' : '') : (k.pan ? 'A <b>PANENKA</b>, chipped ' + (k.dir === 'L' ? 'left' : k.dir === 'R' ? 'right' : 'down the middle') : 'Shot <b>' + ({ T: 'TOP ', B: 'BOTTOM ' }[k.h] || '') + (DN[k.dir] || '') + '</b>') + ' · ' + kw + ' ' + kd + (k.shield ? ' · <b>on-target shot used</b>' : '') + ((k.nerves || k.sd) && k.result === 'miss' ? ' · <b>nerves got to them</b>' : '');
       setBoosts(k.shields || []);
       heart(false);
       later(() => setComp(k.comp, k.compBefore), 900);
       if (k.result === 'goal') {
-        SFX.play('net'); SFX.play('cheer', 0.05, 2.6); big('GOAL!', data.accent, 1800); sc.shake(10, 500);
+        if (np && np.post) SFX.play('post'); SFX.play('net', 0.05); SFX.play('cheer', 0.05, 2.6); big('GOAL!', data.accent, 1800); sc.shake(np ? 5 : 10, 500);
         bar('<b>GOAL!</b> ' + esc(sh.display) + ' scores', how);
       } else if (k.result === 'save') {
         SFX.play('glove'); SFX.play('ooh', 0.1); if (k.hold) SFX.play('cheer', 0.5, 1.6); sc.shake(5, 300);
         big(k.hold ? 'CAUGHT!' : 'SAVED!', '#f2f5f7', 1800); bar('<b>' + (k.hold ? 'CAUGHT' : 'SAVED') + '</b> by ' + by + '!', how);
+      } else if (k.result === 'block') {
+        SFX.play('thud'); SFX.play('ooh', 0.1); sc.shake(4, 250); big('BLOCKED!', '#ffb020', 1800); bar('<b>BLOCKED</b> by the wall!', how);
       } else {
-        if (!/^OVER/.test(k.target) && Math.random() < 0.5) SFX.play('post'); SFX.play('ooh', 0.1);
-        big('MISSED!', '#ff5d6c', 1800); bar(esc(sh.display) + (k.noPick ? ' <b>didn\'t pick a side</b> and misses!' : ' <b>misses</b>!'), how);
+        if (np ? np.post : !/^OVER/.test(k.target) && Math.random() < 0.5) SFX.play('post'); SFX.play('ooh', 0.1);
+        big(np && np.post ? 'OFF THE WOODWORK!' : 'MISSED!', '#ff5d6c', 1800); bar(esc(sh.display) + (k.noPick ? ' <b>didn\'t pick a side</b> and misses!' : ' <b>misses</b>!'), how);
       }
     });
     later(() => SFX.play('kick'), p ? Math.round(p.C) : 700);
@@ -896,7 +920,7 @@ window.PEN = (function () {
     const res = document.createElement('div');
     res.className = 'res';
     res.innerHTML = '<div class="' + BBR.wrapClass(w.tier) + '"><div class="wcard">' + BBR.render(Object.assign({}, w, { ribbon: a.cup && a.cup.round === 'FINAL' ? 'CHAMPION' : 'WINNER' }), { accent: a.accent }) + '</div></div>' +
-      '<div style="display:flex;flex-direction:column;gap:8px"><div class="rk">' + (a.cup ? (a.cup.round === 'FINAL' ? 'WINS ' + esc(a.cup.cup).toUpperCase() : a.cup.round === 'THIRD PLACE' ? 'TAKES THIRD PLACE' : 'THROUGH TO THE NEXT ROUND') : 'SHOOTOUT WINNER') + '</div><div class="rn" style="font-size:' + (w.display.length <= 10 ? 96 : w.display.length <= 14 ? 72 : 56) + 'px">' + esc(w.display) + '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:8px"><div class="rk">' + (a.cup ? (a.cup.round === 'FINAL' ? 'WINS ' + esc(a.cup.cup).toUpperCase() : a.cup.round === 'THIRD PLACE' ? 'TAKES THIRD PLACE' : 'THROUGH TO THE NEXT ROUND') : a.fk ? 'FREE KICK WINNER' : 'SHOOTOUT WINNER') + '</div><div class="rn" style="font-size:' + (w.display.length <= 10 ? 96 : w.display.length <= 14 ? 72 : 56) + 'px">' + esc(w.display) + '</div>' +
       '<div class="rs">' + a.score[a.winner] + ' – ' + a.score[1 - a.winner] + ' vs ' + esc(l.display) + (a.vs && a.saves ? ' · ' + a.saves[a.winner] + (a.saves[a.winner] === 1 ? ' save' : ' saves') : '') + '</div>' +
       '<div class="rr">' + (a.cup && a.cup.test ? 'Test cup: nothing is saved to cards.</div></div>' : 'Card boost: +' + a.rewards.win + ' to their two lowest stats. ' + esc(l.display) + ' gets +' + a.rewards.lose + ' for taking part.</div></div>');
     const colors = [a.accent, T.color, '#ffffff', '#ffb020'];
